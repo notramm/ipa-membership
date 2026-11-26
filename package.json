@@ -1,0 +1,7 @@
+{
+  "name": "ipa-membership",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared", "server", "client"],
+  "engines": { "node": ">=24" }
+}
