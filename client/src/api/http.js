@@ -1,6 +1,9 @@
 export default async function fetchApi(path, options = {}) {
   const res = await fetch(`/api/v1${path}`, {
-    headers: { 'Content-Type': 'application/json', ...options.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers
+    },
     ...options
   });
   const body = await res.json().catch(() => ({}));
@@ -33,4 +36,50 @@ export async function submitApplication(formData, idempotencyKey) {
     throw err;
   }
   return body.data;
+}
+
+export async function getCsrfToken() {
+  const data = await fetchApi('/auth/csrf');
+  return data.csrfToken;
+}
+
+export async function loginAdmin(email, password) {
+  return fetchApi('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+}
+
+export async function logoutAdmin() {
+  return fetchApi('/auth/logout', { method: 'POST' });
+}
+
+export async function getMe() {
+  return fetchApi('/auth/me');
+}
+
+export async function fetchApplications({ name = '', page = 1, limit = 20 }) {
+  const params = new URLSearchParams();
+  if (name) params.set('name', name);
+  if (page) params.set('page', page);
+  if (limit) params.set('limit', limit);
+  return fetchApi(`/admin/applications?${params.toString()}`);
+}
+
+export async function fetchApplicationDetail(id) {
+  return fetchApi(`/admin/applications/${id}`);
+}
+
+export async function revealApplicationPan(id, csrfToken) {
+  return fetchApi(`/admin/applications/${id}/pan-reveal`, {
+    method: 'POST',
+    headers: { 'X-CSRF-Token': csrfToken }
+  });
+}
+
+export async function deleteApplication(id, csrfToken) {
+  return fetchApi(`/admin/applications/${id}`, {
+    method: 'DELETE',
+    headers: { 'X-CSRF-Token': csrfToken }
+  });
 }

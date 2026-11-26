@@ -1,0 +1,140 @@
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { seedAdmin } from '../server/scripts/seedAdmin.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -> delete', () => {
+  const adminEmail = 'admin-e2e@example.com';
+  const adminPassword = 'superpassword123456';
+  const applicantName = 'Kavita ' + Math.random().toString(36).replace(/[^a-zA-Z]/g, '').slice(0, 6);
+
+  test.beforeAll(async () => {
+    await seedAdmin(adminEmail, 'E2E Admin', adminPassword);
+  });
+
+  test('completes full public and admin lifecycle', async ({ page }) => {
+    // ----------------------------------------------------
+    // 1. Public Submission
+    // ----------------------------------------------------
+    await page.goto('/apply');
+    await expect(page.locator('.site-header__title')).toBeVisible();
+
+    // Fill Step 1
+    await page.fill('#fullName', applicantName);
+    await page.fill('#dateOfBirth', '1995-10-10');
+    await page.check('input[value="FEMALE"]');
+    await page.fill('#pan', 'ABCDE7777K');
+    await page.fill('#contactNo', '+919876543210');
+    await page.fill('#email', 'kavita@example.com');
+    await page.fill('#address', 'Plot 104, Jubilee Hills, Hyderabad');
+    await page.fill('#country', 'India');
+    await page.fill('#profession', 'Senior Journalist');
+
+    const photoPath = path.resolve(__dirname, 'fixtures/photo.jpg');
+    const signaturePath = path.resolve(__dirname, 'fixtures/signature.png');
+
+    const fileInputs = page.locator('input[type="file"]');
+    await fileInputs.nth(0).setInputFiles(photoPath);
+    await fileInputs.nth(1).setInputFiles(signaturePath);
+
+    await page.click('button:has-text("Next: Background →")');
+
+    // Fill Step 2
+    await expect(page.locator('h2:has-text("Office Details")')).toBeVisible();
+    await page.fill('#joinReason', 'Advancing ethical media and community-driven reportage.');
+    await page.click('button:has-text("Next: Terms & Declaration →")');
+
+    // Fill Step 3
+    await expect(page.locator('h2:has-text("Terms and Conditions")')).toBeVisible();
+    await page.check('input[name="termsAccepted"]');
+    await page.check('input[name="privacyConsented"]');
+    await page.check('input[name="ageConfirmed"]');
+    await page.check('input[name="noCriminalBackgroundDeclared"]');
+    await page.fill('#declarationName', applicantName.toLowerCase());
+    await page.fill('#place', 'Hyderabad');
+
+    await page.click('button:has-text("Review Application →")');
+
+    // Review & Submit
+    await expect(page.locator('h2:has-text("Review Your Application")')).toBeVisible();
+    await expect(page.getByRole('cell', { name: applicantName, exact: true })).toBeVisible();
+    await page.click('button:has-text("Submit Application")');
+
+    // Assert Success Screen
+    await expect(page).toHaveURL(/\/apply\/success/);
+    const srNo = await page.locator('.success-box__sr').innerText();
+    expect(srNo).toMatch(/^IPA-\d{4}-\d{6}$/);
+
+    // ----------------------------------------------------
+    // 2. Admin Login
+    // ----------------------------------------------------
+    await page.goto('/admin/login');
+    await expect(page.locator('h2:has-text("Admin Login")')).toBeVisible();
+
+    await page.fill('#email', adminEmail);
+    await page.fill('#password', adminPassword);
+    await page.click('button:has-text("Log In")');
+
+    // Redirected to /admin/applications
+    await expect(page).toHaveURL(/\/admin\/applications/);
+    await expect(page.locator('h2:has-text("Submitted Applications")')).toBeVisible();
+
+    // ----------------------------------------------------
+    // 3. Name Search
+    // ----------------------------------------------------
+    await page.fill('input[placeholder="Search by applicant name…"]', 'kavita');
+    await page.waitForTimeout(400); // debounce wait
+
+    const tableRow = page.locator('table tbody tr').first();
+    await expect(tableRow).toContainText(srNo);
+    await expect(tableRow).toContainText(applicantName);
+
+    // ----------------------------------------------------
+    // 4. View Detail
+    // ----------------------------------------------------
+    await tableRow.locator('a:has-text("View")').click();
+    await expect(page).toHaveURL(/\/admin\/applications\//);
+
+    // Assert applicant details and masked PAN
+    await expect(page.locator('h2')).toContainText(srNo);
+    await expect(page.locator('text=****777K')).toBeVisible();
+    await expect(page.locator('img[alt="Applicant"]')).toBeVisible();
+    await expect(page.locator('img[alt="Signature"]')).toBeVisible();
+
+    // Reveal PAN
+    await page.click('button:has-text("Reveal PAN")');
+    await expect(page.locator('text=ABCDE7777K')).toBeVisible();
+
+    // ----------------------------------------------------
+    // 5. Printable A4 View
+    // ----------------------------------------------------
+    await page.click('a:has-text("Printable A4 View")');
+    await expect(page).toHaveURL(/\/print$/);
+    await expect(page.locator('text=MEMBERSHIP REGISTRATION FORM')).toBeVisible();
+    await expect(page.locator(`text=${srNo}`)).toBeVisible();
+    await expect(page.locator('text=Signature of Chairman')).toBeVisible();
+    await expect(page.locator('text=Signature of Secretary')).toBeVisible();
+
+    // ----------------------------------------------------
+    // 6. Delete
+    // ----------------------------------------------------
+    await page.click('a:has-text("Back to Application")');
+    await page.click('button:has-text("Delete")');
+
+    // Confirm dialog
+    await expect(page.locator('text=Confirm Application Deletion')).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(srNo)).toBeVisible();
+    await page.click('button:has-text("Yes, Delete Permanently")');
+
+    // Redirected back to list
+    await expect(page).toHaveURL(/\/admin\/applications/);
+    await page.fill('input[placeholder="Search by applicant name…"]', applicantName);
+    await page.waitForTimeout(500);
+
+    await expect(page.locator(`text=${srNo}`)).not.toBeVisible();
+    await expect(page.locator('text=No applications match your search.')).toBeVisible();
+  });
+});

@@ -5,14 +5,18 @@
   "scripts": {
     "db:migrate": "node scripts/migrate.js",
     "storage:init": "node scripts/initStorage.js",
+    "seed:admin": "node scripts/seedAdmin.js",
     "start": "node src/index.js",
     "test": "vitest run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.758.0",
     "@ipa/shared": "*",
+    "argon2": "^0.45.2",
+    "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.4.7",
     "express": "^5.0.1",
+    "express-session": "^1.19.0",
     "multer": "^2.5.0",
     "pg": "^8.13.3",
     "sharp": "^0.35.5",
