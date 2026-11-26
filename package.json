@@ -13,11 +13,16 @@
   "scripts": {
     "db:migrate": "npm run --workspace=@ipa/server db:migrate",
     "storage:init": "npm run --workspace=@ipa/server storage:init",
-    "dev": "npm run --workspace=@ipa/server start",
+    "dev": "concurrently -n server,client -c blue,green \"npm run --workspace=@ipa/server start\" \"npm run --workspace=@ipa/client dev\"",
+    "dev:server": "npm run --workspace=@ipa/server start",
+    "dev:client": "npm run --workspace=@ipa/client dev",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "lint": "eslint ."
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^10.0.7",
     "eslint": "^9.21.0",
     "vitest": "^3.0.7"
   }

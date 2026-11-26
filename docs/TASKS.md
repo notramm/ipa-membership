@@ -6,7 +6,7 @@
   Gate: human compares terms.js with the photos.
 - [x] **2 Submission API** — upload checks, PAN encryption, idempotency, transaction.
   Gate: API tests for submit pass.
-- [ ] **3 Public form** — 3 steps, review, success, terms, privacy placeholder.
+- [x] **3 Public form** — 3 steps, review, success, terms, privacy placeholder.
   Gate: e2e submit passes at 360px.
 - [ ] **4 Admin** — seed script, login, sessions, CSRF, lockout, name search, detail, images, PAN reveal, print, delete.
   Gate: full e2e passes.

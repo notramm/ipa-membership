@@ -1,0 +1,167 @@
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { Field, Input } from '../../../components/FormField.jsx';
+import { TERMS_AND_CONDITIONS, CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '@ipa/shared';
+import { Link } from 'react-router-dom';
+
+export default function Step3Terms({ data, onBack, onNext }) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setFocus
+  } = useForm({
+    defaultValues: {
+      termsVersion: CURRENT_TERMS_VERSION,
+      privacyVersion: CURRENT_PRIVACY_VERSION,
+      ...data
+    }
+  });
+
+  useEffect(() => {
+    const firstError = Object.keys(errors)[0];
+    if (firstError) setFocus(firstError);
+  }, [errors, setFocus]);
+
+  return (
+    <form onSubmit={handleSubmit(onNext)} noValidate>
+      <div className="form-body">
+        <div className="form-section">
+          <h2 className="form-section__title">Terms and Conditions</h2>
+          <div className="alert alert--info" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+            <strong>{TERMS_AND_CONDITIONS.title}</strong>
+            <ol style={{ marginTop: '0.5rem', paddingLeft: '1.2rem' }}>
+              {TERMS_AND_CONDITIONS.rules.map(r => (
+                <li key={r.number} style={{ marginBottom: '0.4rem', fontSize: '0.82rem' }}>
+                  {r.text}
+                </li>
+              ))}
+            </ol>
+            <div style={{ marginTop: '0.75rem', fontSize: '0.82rem' }}>
+              <strong>ADMISSION FEE &amp; SUBSCRIPTION</strong>
+              <table style={{ marginTop: '0.4rem', borderCollapse: 'collapse', width: '100%' }}>
+                <thead>
+                  <tr>
+                    <th style={{ border: '1px solid #ccc', padding: '4px 8px', background: '#f4f7fc' }}>Executive Member</th>
+                    <th style={{ border: '1px solid #ccc', padding: '4px 8px', background: '#f4f7fc' }}>Annual Subscription</th>
+                    <th style={{ border: '1px solid #ccc', padding: '4px 8px', background: '#f4f7fc' }}>Foreign Member</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style={{ border: '1px solid #ccc', padding: '4px 8px', textAlign: 'center' }}>
+                      {TERMS_AND_CONDITIONS.admissionFeeClause.admissionFee}
+                    </td>
+                    <td style={{ border: '1px solid #ccc', padding: '4px 8px', textAlign: 'center' }}>
+                      {TERMS_AND_CONDITIONS.admissionFeeClause.annualSubscription}
+                    </td>
+                    <td style={{ border: '1px solid #ccc', padding: '4px 8px', textAlign: 'center' }}>
+                      {TERMS_AND_CONDITIONS.admissionFeeClause.foreignMember}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p style={{ marginTop: '0.4rem', fontStyle: 'italic', fontSize: '0.78rem' }}>
+                (Fee information is for display only. No payment is collected through this form.)
+              </p>
+            </div>
+          </div>
+
+          <div className="field" style={{ marginTop: '0.5rem' }}>
+            <label className="field__checkbox-label">
+              <input
+                type="checkbox"
+                {...register('termsAccepted', { required: 'You must accept the Terms and Conditions' })}
+              />
+              <span>I have read and accept the <Link to="/terms" target="_blank" className="link">Terms and Conditions</Link></span>
+            </label>
+            {errors.termsAccepted && (
+              <span className="field__error" role="alert">{errors.termsAccepted.message}</span>
+            )}
+          </div>
+
+          <div className="field">
+            <label className="field__checkbox-label">
+              <input
+                type="checkbox"
+                {...register('privacyConsented', { required: 'You must consent to the privacy notice' })}
+              />
+              <span>I consent to the collection of my personal data as described in the <Link to="/privacy" target="_blank" className="link">Privacy Notice</Link></span>
+            </label>
+            {errors.privacyConsented && (
+              <span className="field__error" role="alert">{errors.privacyConsented.message}</span>
+            )}
+          </div>
+        </div>
+
+        <div className="form-section">
+          <h2 className="form-section__title">Declaration</h2>
+          <p style={{ fontSize: '0.84rem', marginBottom: '0.75rem', lineHeight: '1.6' }}>
+            {TERMS_AND_CONDITIONS.declarationText}
+          </p>
+
+          <div className="field">
+            <label className="field__checkbox-label">
+              <input
+                type="checkbox"
+                {...register('ageConfirmed', { required: 'You must confirm you are at least 18 years of age' })}
+              />
+              <span>I confirm I am at least 18 years of age</span>
+            </label>
+            {errors.ageConfirmed && (
+              <span className="field__error" role="alert">{errors.ageConfirmed.message}</span>
+            )}
+          </div>
+
+          <div className="field">
+            <label className="field__checkbox-label">
+              <input
+                type="checkbox"
+                {...register('noCriminalBackgroundDeclared', {
+                  required: 'You must declare that you have no criminal background'
+                })}
+              />
+              <span>I declare that I have no criminal background</span>
+            </label>
+            {errors.noCriminalBackgroundDeclared && (
+              <span className="field__error" role="alert">{errors.noCriminalBackgroundDeclared.message}</span>
+            )}
+          </div>
+
+          <Field id="declarationName" label="Full Name (as declaration)" required
+            error={errors.declarationName?.message}
+            hint="Must match the name you entered on Page 1">
+            <Input
+              id="declarationName"
+              error={errors.declarationName}
+              placeholder="Your full name"
+              {...register('declarationName', { required: 'Declaration name is required' })}
+            />
+          </Field>
+
+          <Field id="place" label="Place" required error={errors.place?.message}>
+            <Input
+              id="place"
+              error={errors.place}
+              placeholder="City / Town"
+              {...register('place', {
+                required: 'Place is required',
+                maxLength: { value: 150, message: 'Too long' }
+              })}
+            />
+          </Field>
+
+          {/* Hidden version fields */}
+          <input type="hidden" value={CURRENT_TERMS_VERSION} {...register('termsVersion')} />
+          <input type="hidden" value={CURRENT_PRIVACY_VERSION} {...register('privacyVersion')} />
+        </div>
+      </div>
+
+      <div className="form-nav">
+        <button type="button" className="btn btn--outline" onClick={onBack}>← Back</button>
+        <button type="submit" className="btn btn--primary">Review Application →</button>
+      </div>
+    </form>
+  );
+}
+

@@ -60,20 +60,26 @@ const optionalString = (maxLen) =>
     .nullable()
     .transform(v => (v === '' ? null : v));
 
-const optionalNumber = z.coerce
-  .number()
-  .min(0, { message: 'Must be between 0 and 100' })
-  .max(100, { message: 'Must be between 0 and 100' })
-  .optional()
-  .nullable();
+const optionalNumber = z.preprocess(
+  v => (v === '' || v === null || v === undefined ? null : v),
+  z.coerce
+    .number()
+    .min(0, { message: 'Must be between 0 and 100' })
+    .max(100, { message: 'Must be between 0 and 100' })
+    .optional()
+    .nullable()
+);
 
-const optionalYear = z.coerce
-  .number()
-  .int()
-  .min(LIMITS.MIN_YEAR, { message: `Year must be between ${LIMITS.MIN_YEAR} and current year` })
-  .max(new Date().getFullYear(), { message: `Year cannot be in the future` })
-  .optional()
-  .nullable();
+const optionalYear = z.preprocess(
+  v => (v === '' || v === null || v === undefined ? null : v),
+  z.coerce
+    .number()
+    .int()
+    .min(LIMITS.MIN_YEAR, { message: `Year must be between ${LIMITS.MIN_YEAR} and current year` })
+    .max(new Date().getFullYear(), { message: `Year cannot be in the future` })
+    .optional()
+    .nullable()
+);
 
 export const step1Schema = z.object({
   fullName: z
