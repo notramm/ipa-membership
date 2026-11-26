@@ -53,4 +53,4 @@ This pack uses SILO (`pgsty/silo`), a community fork that keeps the S3 API.
 - The app uses the standard S3 API, so you can switch storage later.
 
 ## Before real users
-Close every BLOCKER in docs/OPEN_QUESTIONS.md and the production list in docs/SECURITY_PRIVACY.md.
+Close the open items in docs/OPEN_QUESTIONS.md and the production list in docs/SECURITY_PRIVACY.md.

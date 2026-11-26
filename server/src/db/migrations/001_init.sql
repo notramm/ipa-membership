@@ -1,25 +1,18 @@
 -- ipa_membership : initial schema. Never edit after it is applied; add 002_*.sql.
 BEGIN;
 
-CREATE TYPE user_role AS ENUM ('ADMIN','SECRETARY','CHAIRMAN');
-CREATE TYPE application_status AS ENUM
-  ('SUBMITTED','UNDER_REVIEW','SECRETARY_APPROVED','APPROVED','REJECTED','CANCELLED');
-CREATE TYPE payment_status AS ENUM
-  ('PENDING_VERIFICATION','VERIFIED','FAILED','REFUND_DUE','REFUNDED');
-CREATE TYPE file_kind AS ENUM ('PHOTO','SIGNATURE','PAYMENT_RECEIPT');
+CREATE TYPE file_kind AS ENUM ('PHOTO','SIGNATURE');
 
-CREATE TABLE staff_users (
+CREATE TABLE admin_users (
   id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   email         TEXT NOT NULL,
   full_name     TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  role          user_role NOT NULL,
-  is_active     BOOLEAN NOT NULL DEFAULT TRUE,
   failed_logins INT NOT NULL DEFAULT 0,
   locked_until  TIMESTAMPTZ,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX staff_users_email_uq ON staff_users (lower(email));
+CREATE UNIQUE INDEX admin_users_email_uq ON admin_users (lower(email));
 
 CREATE SEQUENCE application_sr_seq;
 
@@ -30,8 +23,6 @@ CREATE TABLE applications (
      lpad(nextval('application_sr_seq')::text, 6, '0')),
   idempotency_key UUID NOT NULL UNIQUE,
   request_hash    TEXT NOT NULL,
-  status          application_status NOT NULL DEFAULT 'SUBMITTED',
-  version         INT NOT NULL DEFAULT 1,
 
   -- page 1
   full_name       TEXT NOT NULL CHECK (char_length(full_name) BETWEEN 2 AND 120),
@@ -41,7 +32,6 @@ CREATE TABLE applications (
   pan_iv          BYTEA,
   pan_tag         BYTEA,
   pan_last4       CHAR(4),
-  pan_hash        TEXT,
   contact_no      TEXT NOT NULL CHECK (contact_no ~ '^\+[1-9][0-9]{7,14}$'),
   email           TEXT NOT NULL CHECK (char_length(email) <= 254),
   address         TEXT NOT NULL CHECK (char_length(address) <= 500),
@@ -81,19 +71,11 @@ CREATE TABLE applications (
   privacy_version    TEXT NOT NULL,
   consented_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
 
-  rejection_reason TEXT,
-  rejected_at      TIMESTAMPTZ,
-  approved_at      TIMESTAMPTZ,
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
 
-  CONSTRAINT pan_all_or_none CHECK (num_nulls(pan_ciphertext,pan_iv,pan_tag,pan_last4,pan_hash) IN (0,5))
+  CONSTRAINT pan_all_or_none CHECK (num_nulls(pan_ciphertext,pan_iv,pan_tag,pan_last4) IN (0,4))
 );
-CREATE INDEX applications_status_idx ON applications (status, created_at DESC);
-CREATE INDEX applications_email_idx  ON applications (lower(email));
--- one live application per PAN
-CREATE UNIQUE INDEX applications_live_pan_uq ON applications (pan_hash)
-  WHERE pan_hash IS NOT NULL AND status NOT IN ('REJECTED','CANCELLED');
+CREATE INDEX applications_created_idx ON applications (created_at DESC);
 
 CREATE TABLE application_files (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -106,42 +88,6 @@ CREATE TABLE application_files (
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (application_id, kind)
 );
-
-CREATE TABLE payments (
-  id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  application_id UUID NOT NULL UNIQUE REFERENCES applications(id) ON DELETE RESTRICT,
-  currency       CHAR(3) NOT NULL DEFAULT 'INR' CHECK (currency = 'INR'),
-  amount_paise   INT NOT NULL CHECK (amount_paise > 0),
-  method         TEXT NOT NULL CHECK (method IN ('UPI','BANK_TRANSFER','CASH')),
-  reference_no   TEXT,
-  status         payment_status NOT NULL DEFAULT 'PENDING_VERIFICATION',
-  verified_by    BIGINT REFERENCES staff_users(id),
-  verified_at    TIMESTAMPTZ,
-  refund_due_on  DATE,
-  refunded_at    TIMESTAMPTZ,
-  refund_reference TEXT,
-  CONSTRAINT ref_required CHECK (method = 'CASH' OR reference_no IS NOT NULL)
-);
-CREATE UNIQUE INDEX payments_reference_uq ON payments (method, upper(reference_no))
-  WHERE reference_no IS NOT NULL;
-
--- replaces the paper "Signature of Chairman / Secretary" lines
-CREATE TABLE audit_log (
-  id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  application_id UUID REFERENCES applications(id) ON DELETE RESTRICT,
-  actor_id       BIGINT REFERENCES staff_users(id),
-  action         TEXT NOT NULL,
-  from_status    application_status,
-  to_status      application_status,
-  note           TEXT,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX audit_log_app_idx ON audit_log (application_id, created_at);
-
-CREATE FUNCTION audit_log_is_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN RAISE EXCEPTION 'audit_log is append-only'; END $$;
-CREATE TRIGGER audit_log_no_change BEFORE UPDATE OR DELETE ON audit_log
-  FOR EACH ROW EXECUTE FUNCTION audit_log_is_append_only();
 
 -- table shape required by connect-pg-simple
 CREATE TABLE user_sessions (

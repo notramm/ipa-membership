@@ -5,22 +5,21 @@ Not legal advice. A lawyer and a CA must review before launch.
 ## Data and reason
 | Data | Reason | Handling |
 |---|---|---|
-| PAN | NOT clear. Client must justify or remove (Q3) | AES-256-GCM, random 12-byte IV, application UUID as AAD; HMAC-SHA256 (separate key) for duplicates; last 4 for display |
-| DOB, sex | Age rule; identity | staff only |
-| Phone, email, address | Contact | staff only |
+| PAN | On paper form; optional | AES-256-GCM, random 12-byte IV, application UUID as AAD; last 4 for display |
+| DOB, sex | Age rule; identity | admin only |
+| Phone, email, address | Contact | admin only |
 | Photo, signature | Identity | private bucket |
 | Criminal background | Rule 1 | self-declared yes only. No documents, no details |
 | Reference person | Vetting | free text, consent warning |
-Aadhaar is not on the form. Do not add it. Warn users not to upload ID documents as receipts.
-Generate the application UUID in Node before encryption, so it can be used as AAD.
+Aadhaar is not on the form. Do not add it. Generate the application UUID in Node before encryption, so it can be used as AAD.
 
 ## Auth
 - argon2id password hashes, min 12 chars
 - express-session + Postgres store; cookie HttpOnly, SameSite=Strict, Secure in production
 - New session ID at login; 30 min idle and 8 h absolute limit
 - Lock for 15 min after 5 failed logins; also rate limit by IP; same error for any bad login
-- Check user is_active and role from DB on each request
-- CSRF token on every staff write and on login
+- Check the admin still exists in DB on each request
+- CSRF token on every admin write and on login
 
 ## Web
 - helmet with a strict CSP; same origin
@@ -46,8 +45,9 @@ Reported main duties start 13 May 2027 (checked 26 Nov 2026; confirm in the offi
 - [ ] HTTPS, trusted proxy setting correct
 - [ ] Encrypted, tested backups for database AND bucket
 - [ ] Separate non-owner DB role; bucket-only storage key
+- [ ] Close the open items in OPEN_QUESTIONS.md
 - [ ] Storage choice reviewed (managed S3 in an Indian region, or a patched self-hosted server with a named owner)
-- [ ] MFA for staff
+- [ ] MFA for admins
 - [ ] Orphan file cleanup, retention job, key-version column
 - [ ] CAPTCHA, dependency audit
 - [ ] Privacy notice and terms approved in writing

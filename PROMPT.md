@@ -24,11 +24,11 @@ what is not done, and any decision you made that the docs did not cover.
 Tick the phase only if its gate passed. If a gate needs me, leave it open and say so.
 ```
 
-## 3. Review (new session after Phases 2, 5 and 6)
+## 3. Review (new session after Phases 2, 4 and 5)
 ```
 Act as a strict reviewer. Do not edit code.
 Check the code against CLAUDE.md, docs/SECURITY_PRIVACY.md and docs/API.md.
-Try to break: uploads, idempotency, role checks, CSRF, status races, refunds, PAN leaks in logs.
+Try to break: uploads, idempotency, admin access, CSRF, delete, name search, PAN leaks in logs.
 List findings by severity with file, line and a way to reproduce. Say what you could not verify.
 ```
 

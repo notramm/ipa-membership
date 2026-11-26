@@ -45,7 +45,7 @@ Text fields max 150 unless stated. All O except joinReason.
 Percent: 0–100, two decimals. CGPA is not supported. Year: 1940 to current year.
 The reference is another person's data. Show: "Add only with that person's permission."
 
-## Step 3 — Terms, payment, declaration (paper pages 2–3)
+## Step 3 — Terms and declaration (paper pages 2–3)
 - Show the full terms (below). Applicant must scroll or open them, then tick.
 | Key | Rule |
 |---|---|
@@ -53,19 +53,16 @@ The reference is another person's data. Show: "Add only with that person's permi
 | noCriminalBackgroundDeclared | must be true. Store only this yes/no |
 | termsAccepted | must be true |
 | privacyConsented | separate box, not pre-ticked, link to privacy notice |
-| paymentMethod (new) | UPI / BANK_TRANSFER / CASH |
-| paymentReference (new) | required unless CASH, 6–40 letters/digits |
-| paymentReceipt (new) | O, JPEG/PNG, max 2 MB |
 | declarationName | R, must match fullName (ignore case and extra spaces) |
 | place | R |
 | date | server sets today's India date |
-| Signature of Chairman / Secretary | not applicant fields. Filled by approval actions: name + date from audit log |
+| Signature of Chairman / Secretary | not applicant fields. Print view shows blank lines, to sign by hand |
 
 ## Terms text
 `shared/src/terms.js` holds the 11 rules, the fee clause and the declaration.
 Transcribe from docs/reference/. A human must compare it line by line.
 Keep the wording as printed until the client approves a corrected version (see OPEN_QUESTIONS.md). Change TERMS_VERSION on every text change.
-Keep the foreign fee line in the text only if the client confirms it; the app never collects it.
+Show all fee lines, including the foreign fee, as printed. Text only; nothing is collected.
 
 ## Fee clause as printed
 Executive Member: At the time of admission Rs 500; Annual Subscription Rs 500; Foreign Member 100$.

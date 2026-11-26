@@ -1,0 +1,178 @@
+import { describe, it, expect } from 'vitest';
+import {
+  isAgeAtLeast18,
+  getIndiaTodayDate,
+  applicationSchema,
+  step1Schema,
+  step3Schema
+} from '../src/applicationSchema.js';
+import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '../src/constants.js';
+
+describe('Age calculation & boundary tests', () => {
+  it('passes if 18th birthday is today', () => {
+    // Reference date: 2026-11-26
+    const refDate = new Date('2026-11-26T12:00:00+05:30');
+    expect(isAgeAtLeast18('2008-11-26', refDate)).toBe(true);
+  });
+
+  it('fails if 18th birthday is tomorrow', () => {
+    const refDate = new Date('2026-11-26T12:00:00+05:30');
+    expect(isAgeAtLeast18('2008-11-27', refDate)).toBe(false);
+  });
+
+  it('handles leap year birthday on Feb 29', () => {
+    // Born 2004-02-29, on 2022-02-28 is under 18, on 2022-03-01 is 18
+    const before18 = new Date('2022-02-28T12:00:00+05:30');
+    const on18 = new Date('2022-03-01T12:00:00+05:30');
+    expect(isAgeAtLeast18('2004-02-29', before18)).toBe(false);
+    expect(isAgeAtLeast18('2004-02-29', on18)).toBe(true);
+  });
+
+  it('correctly uses India timezone near UTC midnight', () => {
+    // At UTC 2026-11-25T19:00:00Z, India time is already 2026-11-26 00:30 IST!
+    const nearMidnight = new Date('2026-11-25T19:00:00.000Z');
+    const indiaDate = getIndiaTodayDate(nearMidnight);
+    expect(indiaDate.day).toBe(26);
+    expect(indiaDate.month).toBe(11);
+    expect(indiaDate.year).toBe(2026);
+
+    expect(isAgeAtLeast18('2008-11-26', nearMidnight)).toBe(true);
+  });
+
+  it('rejects invalid or future dates', () => {
+    const refDate = new Date('2026-11-26T12:00:00+05:30');
+    expect(isAgeAtLeast18('not-a-date', refDate)).toBe(false);
+    expect(isAgeAtLeast18('2030-01-01', refDate)).toBe(false);
+    expect(isAgeAtLeast18('2008-02-31', refDate)).toBe(false); // Invalid Feb date
+  });
+});
+
+describe('PAN and Contact validation', () => {
+  it('accepts valid uppercase PAN and converts lowercase', () => {
+    const valid = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      pan: 'abcde1234f',
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St, New Delhi',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.pan).toBe('ABCDE1234F');
+    }
+  });
+
+  it('allows optional PAN to be omitted or empty', () => {
+    const valid = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St, New Delhi',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(valid.success).toBe(true);
+  });
+
+  it('rejects invalid PAN formats', () => {
+    const invalid = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      pan: 'INVALIDPAN',
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(invalid.success).toBe(false);
+  });
+
+  it('requires phone in E.164 format with plus sign', () => {
+    const invalidNoPlus = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      contactNo: '9876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(invalidNoPlus.success).toBe(false);
+  });
+});
+
+describe('Full Application cross-field validation', () => {
+  const baseValid = {
+    fullName: 'Pooja Verma',
+    dateOfBirth: '1995-05-15',
+    sex: 'FEMALE',
+    pan: 'ABCDE1234F',
+    contactNo: '+919876543210',
+    email: 'pooja@example.com',
+    address: '45 Park Street, Kolkata',
+    country: 'India',
+    profession: 'Reporter',
+    joinReason: 'I want to contribute my reporting skills to public welfare initiatives.',
+    declarationName: 'pooja   verma', // Testing case-insensitive & collapsed whitespace
+    place: 'Kolkata',
+    ageConfirmed: true,
+    noCriminalBackgroundDeclared: true,
+    termsAccepted: true,
+    termsVersion: CURRENT_TERMS_VERSION,
+    privacyConsented: true,
+    privacyVersion: CURRENT_PRIVACY_VERSION
+  };
+
+  it('validates a complete application and accepts matching declarationName with extra spaces', () => {
+    const result = applicationSchema.safeParse(baseValid);
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects if declarationName does not match fullName', () => {
+    const result = applicationSchema.safeParse({
+      ...baseValid,
+      declarationName: 'Different Name'
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].path).toContain('declarationName');
+    }
+  });
+
+  it('rejects if terms or privacy versions are mismatched', () => {
+    const badTerms = step3Schema.safeParse({
+      declarationName: 'Pooja Verma',
+      place: 'Kolkata',
+      ageConfirmed: true,
+      noCriminalBackgroundDeclared: true,
+      termsAccepted: true,
+      termsVersion: 'old-version',
+      privacyConsented: true,
+      privacyVersion: CURRENT_PRIVACY_VERSION
+    });
+    expect(badTerms.success).toBe(false);
+  });
+
+  it('rejects if consents are false', () => {
+    const badConsent = step3Schema.safeParse({
+      declarationName: 'Pooja Verma',
+      place: 'Kolkata',
+      ageConfirmed: false,
+      noCriminalBackgroundDeclared: true,
+      termsAccepted: true,
+      termsVersion: CURRENT_TERMS_VERSION,
+      privacyConsented: true,
+      privacyVersion: CURRENT_PRIVACY_VERSION
+    });
+    expect(badConsent.success).toBe(false);
+  });
+});

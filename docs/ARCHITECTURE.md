@@ -19,16 +19,15 @@ ipa-membership/
 │   └── src/  applicationSchema.js  constants.js  orgConfig.js  terms.js
 ├── server/
 │   ├── package.json
-│   ├── scripts/  setup_db.sql  migrate.js  initStorage.js  seedStaff.js
+│   ├── scripts/  setup_db.sql  migrate.js  initStorage.js  seedAdmin.js
 │   ├── src/
 │   │   ├── index.js  app.js
 │   │   ├── config/env.js            validates env; exit on bad value
 │   │   ├── db/  pool.js  tx.js  migrations/001_init.sql
 │   │   ├── storage/s3Storage.js     put, getStream, delete (only S3 code)
-│   │   ├── routes/  public.routes.js  auth.routes.js  staff.routes.js
+│   │   ├── routes/  public.routes.js  auth.routes.js  admin.routes.js
 │   │   ├── controllers/
-│   │   ├── services/  applicationService.js  applicationWorkflow.js
-│   │   │              paymentService.js  fileService.js  authService.js
+│   │   ├── services/  applicationService.js  fileService.js  authService.js
 │   │   ├── repositories/
 │   │   ├── middleware/  auth.js  csrf.js  rateLimit.js  upload.js  errorHandler.js
 │   │   └── utils/  panCrypto.js  logger.js  indiaDate.js
@@ -39,7 +38,7 @@ ipa-membership/
 │       ├── main.jsx  App.jsx
 │       ├── api/http.js
 │       ├── features/apply/    ApplyPage, steps/, SuccessPage
-│       ├── features/staff/    Login, ApplicationList, ApplicationDetail, PrintView
+│       ├── features/admin/    Login, ApplicationList, ApplicationDetail, PrintView
 │       ├── features/legal/    Terms, Privacy
 │       ├── components/
 │       └── styles/
@@ -52,7 +51,7 @@ ipa-membership/
 3. Server validates data, files, age.
 4. request_hash = SHA-256 of canonical data + file hashes. Same key + same hash: return the original sr_no. Same key + different hash: 409.
 5. Process and upload images.
-6. One DB transaction: application, files, payment, audit_log.
+6. One DB transaction: application and files.
 7. If it fails, delete the uploaded objects. A unique violation on idempotency_key (parallel retry) is then handled as step 4.
 
 If the server crashes between steps 5 and 6, orphan objects remain. Before production, add a cleanup script for objects older than 24h with no DB row.
