@@ -1,0 +1,16 @@
+{
+  "name": "@ipa/shared",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./constants": "./src/constants.js",
+    "./terms": "./src/terms.js",
+    "./orgConfig": "./src/orgConfig.js",
+    "./applicationSchema": "./src/applicationSchema.js"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@ipa/server",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "db:migrate": "node scripts/migrate.js",
+    "storage:init": "node scripts/initStorage.js",
+    "start": "node src/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.758.0",
+    "@ipa/shared": "*",
+    "dotenv": "^16.4.7",
+    "express": "^5.0.1",
+    "pg": "^8.13.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.7"
+  }
+}

@@ -1,6 +1,6 @@
 # Build phases (one at a time)
 
-- [ ] **0 Setup** — workspaces, env validation, migrate + storage:init scripts, /health, lint, test runner.
+- [x] **0 Setup** — workspaces, env validation, migrate + storage:init scripts, /health, lint, test runner.
   Gate: native Postgres and storage reachable, migration runs on empty DB, a put/get/delete works on storage.
 - [ ] **1 Shared rules** — Zod schema, constants, terms.js, orgConfig.js, unit tests.
   Gate: human compares terms.js with the photos.
