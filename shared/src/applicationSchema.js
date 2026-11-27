@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SEX, LIMITS, REGEX, CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from './constants.js';
+import { normalizeISODate } from './formatters.js';
 
 /**
  * Returns today's date in Asia/Kolkata (IST) as { year, month, day }
@@ -90,15 +91,24 @@ export const step1Schema = z.object({
     .regex(REGEX.NAME, 'Please enter a valid name using letters and spaces only'),
 
   dateOfBirth: z
-    .string({ required_error: 'Please enter your date of birth' })
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Please enter your date of birth in YYYY-MM-DD format')
-    .refine(dob => isAgeAtLeast18(dob), {
-      message: 'You must be at least 18 years old to apply'
-    }),
+    .preprocess(v => typeof v === 'string' ? normalizeISODate(v) : v,
+      z.string({ required_error: 'Please enter your date of birth' })
+        .regex(/^\d{4}-\d{2}-\d{2}$/, 'Please enter a valid date of birth')
+        .refine(dob => isAgeAtLeast18(dob), {
+          message: 'You must be at least 18 years old to apply'
+        })
+    ),
 
   sex: z.enum(SEX, {
     errorMap: () => ({ message: 'Please select a gender option' })
   }),
+
+  aadharNumber: z
+    .preprocess(
+      v => typeof v === 'string' ? v.replace(/\s+/g, '') : v,
+      z.string({ required_error: 'Please enter your 12-digit Aadhar number' })
+        .regex(REGEX.AADHAR, 'Please enter a valid 12-digit Aadhar number')
+    ),
 
   pan: z
     .string()
@@ -150,6 +160,19 @@ export const step1Schema = z.object({
   nativePlace: optionalString(LIMITS.MAX_NATIVE_PLACE_LENGTH)
 });
 
+export const referenceItemSchema = z.object({
+  name: z
+    .string({ required_error: 'Please enter reference name' })
+    .trim()
+    .min(2, 'Please enter at least 2 characters for reference name')
+    .max(LIMITS.MAX_NAME_LENGTH, `Name must be ${LIMITS.MAX_NAME_LENGTH} characters or fewer`),
+  contact: z
+    .string({ required_error: 'Please enter reference contact number' })
+    .trim()
+    .min(5, 'Please enter a valid contact number')
+    .max(50, 'Contact number is too long')
+});
+
 export const step2Schema = z.object({
   officeAddressContact: optionalString(LIMITS.MAX_OFFICE_ADDRESS_LENGTH),
   educationalQualification: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
@@ -172,6 +195,10 @@ export const step2Schema = z.object({
     .trim()
     .min(LIMITS.MIN_JOIN_REASON_LENGTH, `Please provide at least ${LIMITS.MIN_JOIN_REASON_LENGTH} characters explaining your reason for joining`)
     .max(LIMITS.MAX_JOIN_REASON_LENGTH, `Reason cannot exceed ${LIMITS.MAX_JOIN_REASON_LENGTH} characters`),
+  references: z
+    .array(referenceItemSchema)
+    .min(2, 'At least 2 references are required')
+    .optional(),
   referencesText: optionalString(LIMITS.MAX_REFERENCES_LENGTH)
 });
 

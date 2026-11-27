@@ -68,6 +68,7 @@ export async function getApplicationById(id) {
     fullName: app.full_name,
     dateOfBirth: app.date_of_birth,
     sex: app.sex,
+    aadharNumber: app.aadhar_number || null,
     panMasked: app.pan_last4 ? `****${app.pan_last4}` : null,
     hasPan: !!app.pan_ciphertext,
     contactNo: app.contact_no,
@@ -111,12 +112,13 @@ export async function getApplicationById(id) {
 }
 
 export async function getApplicationFileStream(applicationId, kind) {
+  const normKind = kind.toUpperCase() === 'AADHAR' ? 'SIGNATURE' : kind.toUpperCase();
   const sql = `
     SELECT object_key, mime_type, size_bytes
     FROM application_files
     WHERE application_id = $1 AND kind = $2
   `;
-  const { rows } = await pool.query(sql, [applicationId, kind.toUpperCase()]);
+  const { rows } = await pool.query(sql, [applicationId, normKind]);
   if (rows.length === 0) {
     const err = new Error(`File ${kind} not found for this application`);
     err.status = 404;

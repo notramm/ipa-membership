@@ -24,6 +24,7 @@ test.describe('Mobile Form Submission at 360px width', () => {
     await page.fill('#fullName', 'Siddharth Roy');
     await page.fill('#dateOfBirth', '1996-08-15');
     await page.check('input[value="MALE"]');
+    await page.fill('#aadharNumber', '123456789012');
     await page.fill('#pan', 'ABCDE1234F');
     await page.fill('#contactNo', '+919876543210');
     await page.fill('#email', 'siddharth@example.com');
@@ -45,6 +46,10 @@ test.describe('Mobile Form Submission at 360px width', () => {
     // 3. Step 2: Background
     await expect(page.locator('h2:has-text("Office Details")')).toBeVisible();
     await page.fill('#joinReason', 'I wish to actively participate in investigative reporting and social work.');
+    await page.fill('#ref-name-0', 'Dr. Ramesh Gupta');
+    await page.fill('#ref-contact-0', '+919811122233');
+    await page.fill('#ref-name-1', 'Sunita Sharma');
+    await page.fill('#ref-contact-1', '+919822233344');
     await page.click('button:has-text("Next: Terms & Declaration →")');
 
     // 4. Step 3: Terms & Declaration
@@ -113,6 +118,7 @@ test.describe('Mobile Form Submission at 360px width', () => {
     await page.fill('#fullName', 'Anil Sharma');
     await page.fill('#dateOfBirth', '1990-01-01');
     await page.check('input[value="MALE"]');
+    await page.fill('#aadharNumber', '123456789012');
     await page.fill('#contactNo', '+919876543210');
     await page.fill('#email', 'anil@example.com');
     await page.fill('#address', 'Test Street, New Delhi');

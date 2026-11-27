@@ -25,7 +25,8 @@ export const REGEX = {
   PAN: /^[A-Z]{5}[0-9]{4}[A-Z]$/,
   PHONE: /^\+[1-9][0-9]{7,14}$/,
   INDIA_PHONE: /^\+91[6-9]\d{9}$/,
-  NAME: /^[\p{L}\s.'-]+$/u
+  NAME: /^[\p{L}\s.'-]+$/u,
+  AADHAR: /^\d{12}$/
 };
 
 export const CURRENT_TERMS_VERSION = 'draft-2';

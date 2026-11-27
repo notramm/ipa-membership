@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchApplicationDetail } from '../../api/http.js';
-import { ORG_CONFIG, formatPhone, formatDate, formatSex } from '@ipa/shared';
+import { ORG_CONFIG, formatPhone, formatDate, formatSex, formatAadhar } from '@ipa/shared';
 
 export default function PrintView() {
   const { id } = useParams();
@@ -90,6 +90,7 @@ export default function PrintView() {
             <div className="print-label">Full Name:</div><div>{d.fullName}</div>
             <div className="print-label">Date of Birth:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth)}</div>
             <div className="print-label">Sex:</div><div>{formatSex(d.sex)}</div>
+            <div className="print-label">Aadhar No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.aadharNumber ? formatAadhar(d.aadharNumber) : '—'}</div>
             <div className="print-label">PAN No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.panMasked || '—'}</div>
             <div className="print-label">Contact No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo)}</div>
             <div className="print-label">Email:</div><div>{d.email}</div>
@@ -148,13 +149,13 @@ export default function PrintView() {
           {d.extracurricular && <><div className="print-label">Extracurricular:</div><div>{d.extracurricular}</div></>}
           {d.awardsCertificates && <><div className="print-label">Awards:</div><div>{d.awardsCertificates}</div></>}
           <div className="print-label">Reason to Join:</div><div>{d.joinReason}</div>
-          {d.referencesText && <><div className="print-label">References:</div><div>{d.referencesText}</div></>}
+          {d.referencesText && <><div className="print-label">References:</div><div style={{ whiteSpace: 'pre-line' }}>{d.referencesText}</div></>}
         </div>
       </div>
 
       {/* Section 3: Declaration & Signatures */}
       <div className="print-section">
-        <div className="print-section-title">Declaration &amp; Signatures</div>
+        <div className="print-section-title">Declaration &amp; Aadhar</div>
         <p style={{ fontSize: '0.8rem', fontStyle: 'italic', marginBottom: '0.85rem', lineHeight: '1.45', color: '#333' }}>
           I, {d.declarationName}, declare that all the information furnished in this form is true to the best of my knowledge and belief. I have read the terms and condition and rules. And I will abide by them and work in the interest of the organization. My membership can be cancelled by the chairman without assigning any reason if my activities or conduct are deemed unfit for the organization or for any other reason. By signing this document I agree to be part of this organization and work for it and ready to obey and follow orders task assigned by the core group under leadership of chairman &amp; founder.
         </p>
@@ -168,14 +169,14 @@ export default function PrintView() {
           <div style={{ textAlign: 'center' }}>
             <img
               src={signatureSrc}
-              alt="Applicant Signature"
+              alt="Applicant Aadhar Card"
               onError={e => {
                 e.currentTarget.style.display = 'none';
               }}
-              style={{ width: '130px', height: '50px', objectFit: 'contain' }}
+              style={{ width: '130px', height: '60px', objectFit: 'contain' }}
             />
             <div style={{ borderTop: '1px solid #000', width: '150px', paddingTop: '0.25rem', marginTop: '0.25rem', fontSize: '0.8rem' }}>
-              Signature of Applicant
+              Applicant Aadhar Card
             </div>
           </div>
         </div>

@@ -55,6 +55,7 @@ describe('Submission API (POST /api/v1/applications)', () => {
     fullName: 'Ananya Roy',
     dateOfBirth: '1998-04-12',
     sex: 'FEMALE',
+    aadharNumber: '123456789012',
     pan: 'ABCDE1234F',
     contactNo: '+919876543210',
     email: 'ananya@example.com',

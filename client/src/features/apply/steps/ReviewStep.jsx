@@ -1,5 +1,5 @@
 import ErrorAlert from '../../../components/ErrorAlert.jsx';
-import { formatPhone, formatDate, formatSex } from '@ipa/shared';
+import { formatPhone, formatDate, formatSex, formatAadhar } from '@ipa/shared';
 
 function Row({ label, value }) {
   if (!value && value !== false) return null;
@@ -39,6 +39,7 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
               <Row label="Name" value={d.fullName} />
               <Row label="Date of Birth" value={formatDate(d.dateOfBirth)} />
               <Row label="Sex" value={formatSex(d.sex)} />
+              <Row label="Aadhar No." value={formatAadhar(d.aadharNumber)} />
               <Row label="PAN No." value={d.pan ? `****${d.pan.slice(-4)}` : '— (not provided)'} />
               <Row label="Contact No." value={formatPhone(d.contactNo)} />
               <Row label="Email" value={d.email} />
@@ -69,18 +70,19 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
               )}
               {sigUrl && (
                 <div style={{ textAlign: 'center' }}>
-                  <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Signature</p>
+                  <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Aadhar Card</p>
                   <img
                     src={sigUrl}
-                    alt="Signature"
+                    alt="Aadhar Card"
                     style={{
-                      maxWidth: '150px',
-                      maxHeight: '60px',
+                      maxWidth: '160px',
+                      maxHeight: '100px',
                       border: '1.5px solid var(--primary-border)',
                       borderRadius: 'var(--radius)',
                       boxShadow: 'var(--shadow-sm)',
                       background: '#fff',
-                      padding: '0.2rem'
+                      padding: '0.2rem',
+                      objectFit: 'contain'
                     }}
                   />
                 </div>
@@ -103,7 +105,14 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
               {d.extracurricular && <Row label="Extracurricular" value={d.extracurricular} />}
               {d.awardsCertificates && <Row label="Awards" value={d.awardsCertificates} />}
               <Row label="Reason for joining" value={d.joinReason} />
-              {d.referencesText && <Row label="References" value={d.referencesText} />}
+              {Array.isArray(d.references) && d.references.length > 0 ? (
+                <Row
+                  label="References"
+                  value={d.references.filter(r => r?.name || r?.contact).map((r, i) => `${i + 1}. ${r.name} (${r.contact})`).join('\n')}
+                />
+              ) : d.referencesText ? (
+                <Row label="References" value={d.referencesText} />
+              ) : null}
             </tbody>
           </table>
         </div>

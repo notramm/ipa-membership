@@ -9,7 +9,7 @@ export const upload = multer({
   storage,
   limits: {
     fileSize: LIMITS.PHOTO_MAX_BYTES, // 2MB max for any file
-    files: 2, // photo + signature
+    files: 3, // photo + signature / aadhar
     fields: 5,
     fieldSize: 100 * 1024 // 100KB for JSON data string
   }
@@ -17,7 +17,8 @@ export const upload = multer({
 
 export const uploadFields = upload.fields([
   { name: 'photo', maxCount: 1 },
-  { name: 'signature', maxCount: 1 }
+  { name: 'signature', maxCount: 1 },
+  { name: 'aadhar', maxCount: 1 }
 ]);
 
 /**
@@ -52,7 +53,7 @@ export function detectMimeType(buffer) {
  * Validates, strips EXIF, auto-rotates, and re-encodes the image using sharp
  */
 export async function processImage(file, kind) {
-  const friendlyKind = kind === 'PHOTO' ? 'photograph' : 'signature';
+  const friendlyKind = kind === 'PHOTO' ? 'photograph' : 'Aadhar card image';
 
   if (!file || !file.buffer) {
     const err = new Error(`Please upload your ${friendlyKind}.`);

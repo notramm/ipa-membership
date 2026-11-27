@@ -74,7 +74,7 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
 
   // 4. Verify and process uploaded images
   const photoFile = files?.photo?.[0];
-  const signatureFile = files?.signature?.[0];
+  const signatureFile = files?.aadhar?.[0] || files?.signature?.[0];
 
   if (!photoFile) {
     const err = new Error('Please upload a recent photograph of yourself.');
@@ -84,7 +84,7 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   }
 
   if (!signatureFile) {
-    const err = new Error('Please upload an image of your signature.');
+    const err = new Error('Please upload your Aadhar card image.');
     err.status = 400;
     err.code = 'SIGNATURE_REQUIRED';
     throw err;
@@ -151,6 +151,11 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   try {
     await client.query('BEGIN');
 
+    let referencesText = data.referencesText;
+    if (!referencesText && Array.isArray(data.references) && data.references.length > 0) {
+      referencesText = data.references.map((r, i) => `${i + 1}. ${r.name.trim()} (${r.contact.trim()})`).join('\n');
+    }
+
     const appRow = await insertApplication(client, {
       id: applicationId,
       idempotencyKey,
@@ -185,7 +190,8 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       extracurricular: data.extracurricular,
       awardsCertificates: data.awardsCertificates,
       joinReason: data.joinReason,
-      referencesText: data.referencesText,
+      referencesText,
+      aadharNumber: data.aadharNumber || null,
       declarationName: data.declarationName,
       place: data.place,
       ageConfirmed: data.ageConfirmed,

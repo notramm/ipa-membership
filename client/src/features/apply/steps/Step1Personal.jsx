@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Field, Input, Select, Textarea } from '../../../components/FormField.jsx';
 import ImageUpload from '../../../components/ImageUpload.jsx';
 import DatePicker from '../../../components/DatePicker.jsx';
+import { normalizeISODate } from '@ipa/shared';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -55,7 +56,9 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
   }, [errors, setFocus]);
 
   function onSubmit(values) {
-    onNext(values);
+    const normalizedDob = normalizeISODate(values.dateOfBirth) || values.dateOfBirth;
+    const cleanAadhar = values.aadharNumber ? values.aadharNumber.replace(/\s+/g, '') : '';
+    onNext({ ...values, dateOfBirth: normalizedDob, aadharNumber: cleanAadhar });
   }
 
   const hasErrors = Object.keys(errors).length > 0 || (!files.photo && Boolean(data.__photoError)) || (!files.signature && Boolean(data.__sigError));
@@ -103,22 +106,45 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             </Field>
           </div>
 
-          <Field id="pan" label="PAN No." error={errors.pan?.message}
-            hint="Optional. Format: ABCDE1234F">
-            <Input
-              id="pan"
-              error={errors.pan}
-              placeholder="e.g. ABCDE1234F"
-              style={{ textTransform: 'uppercase' }}
-              {...register('pan', {
-                pattern: {
-                  value: /^[A-Z]{5}[0-9]{4}[A-Z]$/i,
-                  message: 'Please enter a valid 10-character PAN (e.g. ABCDE1234F)'
-                },
-                setValueAs: v => v ? v.toUpperCase().trim() : ''
-              })}
-            />
-          </Field>
+          <div className="field-row">
+            <Field id="aadharNumber" label="Aadhar Card Number" required error={errors.aadharNumber?.message}
+              hint="12-digit number (e.g. 1234 5678 9012)">
+              <Input
+                id="aadharNumber"
+                error={errors.aadharNumber}
+                placeholder="1234 5678 9012"
+                maxLength={14}
+                {...register('aadharNumber', {
+                  required: 'Please enter your 12-digit Aadhar number',
+                  validate: (v) => {
+                    if (!v) return 'Please enter your 12-digit Aadhar number';
+                    const cleaned = v.replace(/\s+/g, '');
+                    if (!/^\d{12}$/.test(cleaned)) {
+                      return 'Please enter a valid 12-digit Aadhar number';
+                    }
+                    return true;
+                  }
+                })}
+              />
+            </Field>
+
+            <Field id="pan" label="PAN No." error={errors.pan?.message}
+              hint="Optional. Format: ABCDE1234F">
+              <Input
+                id="pan"
+                error={errors.pan}
+                placeholder="e.g. ABCDE1234F"
+                style={{ textTransform: 'uppercase' }}
+                {...register('pan', {
+                  pattern: {
+                    value: /^[A-Z]{5}[0-9]{4}[A-Z]$/i,
+                    message: 'Please enter a valid 10-character PAN (e.g. ABCDE1234F)'
+                  },
+                  setValueAs: v => v ? v.toUpperCase().trim() : ''
+                })}
+              />
+            </Field>
+          </div>
 
           <Field id="contactNo" label="Contact No." required error={errors.contactNo?.message}
             hint="Editable country code (default +91). For +91, enter 10 digits starting with 6–9.">
@@ -241,7 +267,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">Photograph &amp; Signature</h2>
+          <h2 className="form-section__title">Photograph &amp; Aadhar Card</h2>
           <div className="field-row">
             <ImageUpload
               kind="PHOTO"
@@ -256,7 +282,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             />
             <ImageUpload
               kind="SIGNATURE"
-              label="Signature image"
+              label="Aadhar card image"
               required
               value={files.signature ? { preview: files.signature._preview } : null}
               onChange={(file) => {
@@ -272,7 +298,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
       <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
         {hasErrors && (
           <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
-            Please fill in all required fields and upload both your photograph and signature.
+            Please fill in all required fields and upload both your photograph and Aadhar card image.
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>

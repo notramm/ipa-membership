@@ -26,6 +26,7 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await page.fill('#fullName', applicantName);
     await page.fill('#dateOfBirth', '1995-10-10');
     await page.check('input[value="FEMALE"]');
+    await page.fill('#aadharNumber', '123456789012');
     await page.fill('#pan', 'ABCDE7777K');
     await page.fill('#contactNo', '+919876543210');
     await page.fill('#email', 'kavita@example.com');
@@ -45,6 +46,10 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     // Fill Step 2
     await expect(page.locator('h2:has-text("Office Details")')).toBeVisible();
     await page.fill('#joinReason', 'Advancing ethical media and community-driven reportage.');
+    await page.fill('#ref-name-0', 'Dr. Ramesh Gupta');
+    await page.fill('#ref-contact-0', '+919811122233');
+    await page.fill('#ref-name-1', 'Sunita Sharma');
+    await page.fill('#ref-contact-1', '+919822233344');
     await page.click('button:has-text("Next: Terms & Declaration →")');
 
     // Fill Step 3
@@ -121,7 +126,7 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page.locator('h2')).toContainText(srNo);
     await expect(page.locator('text=****777K')).toBeVisible();
     await expect(page.locator('img[alt="Applicant"]').first()).toBeVisible();
-    await expect(page.locator('img[alt="Signature"]')).toBeVisible();
+    await expect(page.locator('img[alt="Aadhar Card"]')).toBeVisible();
 
     // Verify click to zoom / preview photograph in detail view
     await page.click('div[aria-label="Enlarge applicant photograph"]');

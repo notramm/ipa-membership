@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import AdminHeader from '../../components/AdminHeader.jsx';
 import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
-import { formatPhone, formatDate, formatSex } from '@ipa/shared';
+import { formatPhone, formatDate, formatSex, formatAadhar } from '@ipa/shared';
 import {
   fetchApplicationDetail,
   revealApplicationPan,
@@ -285,6 +285,7 @@ export default function ApplicationDetail() {
               <tr><th>Full Name</th><td>{d.fullName || 'Not provided'}</td></tr>
               <tr><th>Date of Birth</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth) || 'Not provided'}</td></tr>
               <tr><th>Sex</th><td>{formatSex(d.sex)}</td></tr>
+              <tr><th>Aadhar No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.aadharNumber ? formatAadhar(d.aadharNumber) : 'Not provided'}</td></tr>
               <tr>
                 <th>PAN No.</th>
                 <td>
@@ -382,17 +383,17 @@ export default function ApplicationDetail() {
             </div>
 
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Applicant Signature</p>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Aadhar Card Image</p>
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Enlarge applicant signature"
-                title="Click to enlarge signature"
-                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
+                aria-label="Enlarge applicant aadhar card"
+                title="Click to enlarge aadhar card"
+                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Aadhar Card` })}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` });
+                    setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Aadhar Card` });
                   }
                 }}
                 style={{
@@ -413,7 +414,7 @@ export default function ApplicationDetail() {
                 {!sigError ? (
                   <img
                     src={signatureSrc}
-                    alt="Signature"
+                    alt="Aadhar Card"
                     onError={() => setSigError(true)}
                     style={{
                       maxWidth: '100%',
@@ -423,17 +424,17 @@ export default function ApplicationDetail() {
                   />
                 ) : (
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-                    Signature Unavailable
+                    Aadhar Card Unavailable
                   </div>
                 )}
               </div>
               <button
                 type="button"
                 className="btn btn--outline"
-                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
+                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Aadhar Card` })}
                 style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
               >
-                Zoom Signature
+                Zoom Aadhar Card
               </button>
             </div>
           </div>
@@ -461,7 +462,7 @@ export default function ApplicationDetail() {
               <tr><th>Extracurricular Activities</th><td>{d.extracurricular || 'Not provided'}</td></tr>
               <tr><th>Awards & Certificates</th><td>{d.awardsCertificates || 'Not provided'}</td></tr>
               <tr><th>Why do you want to join our NGO?</th><td>{d.joinReason || 'Not provided'}</td></tr>
-              <tr><th>Reference Name & Contact No.</th><td>{d.referencesText || 'Not provided'}</td></tr>
+              <tr><th>Reference Name & Contact No.</th><td style={{ whiteSpace: 'pre-line' }}>{d.referencesText || 'Not provided'}</td></tr>
             </tbody>
           </table>
         </div>

@@ -4,9 +4,10 @@ import {
   getIndiaTodayDate,
   applicationSchema,
   step1Schema,
+  step2Schema,
   step3Schema
 } from '../src/applicationSchema.js';
-import { formatPhone, formatDate, formatSex } from '../src/formatters.js';
+import { formatPhone, formatDate, formatSex, normalizeISODate, formatAadhar } from '../src/formatters.js';
 import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '../src/constants.js';
 
 describe('Age calculation & boundary tests', () => {
@@ -48,12 +49,13 @@ describe('Age calculation & boundary tests', () => {
   });
 });
 
-describe('PAN and Contact validation', () => {
+describe('PAN, Aadhar and Contact validation', () => {
   it('accepts valid uppercase PAN and converts lowercase', () => {
     const valid = step1Schema.safeParse({
       fullName: 'Rahul Sharma',
       dateOfBirth: '2000-01-01',
       sex: 'MALE',
+      aadharNumber: '123456789012',
       pan: 'abcde1234f',
       contactNo: '+919876543210',
       email: 'rahul@example.com',
@@ -72,6 +74,7 @@ describe('PAN and Contact validation', () => {
       fullName: 'Rahul Sharma',
       dateOfBirth: '2000-01-01',
       sex: 'MALE',
+      aadharNumber: '123456789012',
       contactNo: '+919876543210',
       email: 'rahul@example.com',
       address: '123 Main St, New Delhi',
@@ -81,11 +84,55 @@ describe('PAN and Contact validation', () => {
     expect(valid.success).toBe(true);
   });
 
+  it('requires a valid 12-digit Aadhar number and strips spaces', () => {
+    const withSpaces = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      aadharNumber: '1234 5678 9012',
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St, New Delhi',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(withSpaces.success).toBe(true);
+    if (withSpaces.success) {
+      expect(withSpaces.data.aadharNumber).toBe('123456789012');
+    }
+
+    const invalidShort = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      aadharNumber: '12345678901', // 11 digits
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St, New Delhi',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(invalidShort.success).toBe(false);
+
+    const missingAadhar = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St, New Delhi',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(missingAadhar.success).toBe(false);
+  });
+
   it('rejects invalid PAN formats', () => {
     const invalid = step1Schema.safeParse({
       fullName: 'Rahul Sharma',
       dateOfBirth: '2000-01-01',
       sex: 'MALE',
+      aadharNumber: '123456789012',
       pan: 'INVALIDPAN',
       contactNo: '+919876543210',
       email: 'rahul@example.com',
@@ -101,6 +148,7 @@ describe('PAN and Contact validation', () => {
       fullName: 'Rahul Sharma',
       dateOfBirth: '2000-01-01',
       sex: 'MALE',
+      aadharNumber: '123456789012',
       contactNo: '9876543210',
       email: 'rahul@example.com',
       address: '123 Main St',
@@ -115,6 +163,7 @@ describe('PAN and Contact validation', () => {
       fullName: 'Rahul Sharma',
       dateOfBirth: '2000-01-01',
       sex: 'MALE',
+      aadharNumber: '123456789012',
       contactNo: '+91876545673', // 9 digits
       email: 'rahul@example.com',
       address: '123 Main St',
@@ -130,6 +179,7 @@ describe('PAN and Contact validation', () => {
       fullName: 'Rahul Sharma',
       dateOfBirth: '2000-01-01',
       sex: 'MALE',
+      aadharNumber: '123456789012',
       contactNo: '+915555555555',
       email: 'rahul@example.com',
       address: '123 Main St',
@@ -145,6 +195,7 @@ describe('PAN and Contact validation', () => {
         fullName: 'Rahul Sharma',
         dateOfBirth: '2000-01-01',
         sex: 'MALE',
+        aadharNumber: '123456789012',
         contactNo: validPhone,
         email: 'rahul@example.com',
         address: '123 Main St',
@@ -160,6 +211,7 @@ describe('PAN and Contact validation', () => {
       fullName: 'John Smith',
       dateOfBirth: '2000-01-01',
       sex: 'MALE',
+      aadharNumber: '123456789012',
       contactNo: '+14155552671',
       email: 'john@example.com',
       address: '123 Market St, San Francisco',
@@ -175,6 +227,7 @@ describe('Full Application cross-field validation', () => {
     fullName: 'Pooja Verma',
     dateOfBirth: '1995-05-15',
     sex: 'FEMALE',
+    aadharNumber: '123456789012',
     pan: 'ABCDE1234F',
     contactNo: '+919876543210',
     email: 'pooja@example.com',
@@ -278,5 +331,83 @@ describe('formatDate and formatSex helpers', () => {
     expect(formatSex('O')).toBe('Other');
     expect(formatSex('')).toBe('Not provided');
     expect(formatSex(null)).toBe('Not provided');
+  });
+
+  it('normalizes DD/MM/YYYY dates to ISO YYYY-MM-DD', () => {
+    expect(normalizeISODate('15/08/1996')).toBe('1996-08-15');
+    expect(normalizeISODate('01-01-2000')).toBe('2000-01-01');
+    expect(normalizeISODate('1996-08-15')).toBe('1996-08-15');
+    expect(normalizeISODate('')).toBe('');
+  });
+
+  it('accepts both DD/MM/YYYY and YYYY-MM-DD in step1Schema and outputs ISO date', () => {
+    const fromDmy = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '15/08/1996',
+      sex: 'MALE',
+      aadharNumber: '123456789012',
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(fromDmy.success).toBe(true);
+    if (fromDmy.success) {
+      expect(fromDmy.data.dateOfBirth).toBe('1996-08-15');
+    }
+
+    const fromIso = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '1996-08-15',
+      sex: 'MALE',
+      aadharNumber: '123456789012',
+      contactNo: '+919876543210',
+      email: 'rahul@example.com',
+      address: '123 Main St',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(fromIso.success).toBe(true);
+    if (fromIso.success) {
+      expect(fromIso.data.dateOfBirth).toBe('1996-08-15');
+    }
+  });
+});
+
+describe('formatAadhar helper', () => {
+  it('formats 12-digit Aadhar number into 3 blocks of 4 digits', () => {
+    expect(formatAadhar('123456789012')).toBe('1234 5678 9012');
+    expect(formatAadhar('1234 5678 9012')).toBe('1234 5678 9012');
+  });
+
+  it('handles invalid or empty aadhar number gracefully', () => {
+    expect(formatAadhar('')).toBe('—');
+    expect(formatAadhar(null)).toBe('—');
+    expect(formatAadhar(undefined)).toBe('—');
+  });
+});
+
+describe('Step 2 References validation', () => {
+  it('accepts 2 or more valid references', () => {
+    const valid = step2Schema.safeParse({
+      joinReason: 'Passionate about journalism and public interest causes.',
+      references: [
+        { name: 'Dr. S. K. Gupta', contact: '+919811122233' },
+        { name: 'Meena Joshi', contact: '+919822233344' }
+      ]
+    });
+    expect(valid.success).toBe(true);
+  });
+
+  it('rejects if fewer than 2 references are provided in the references array', () => {
+    const invalid = step2Schema.safeParse({
+      joinReason: 'Passionate about journalism and public interest causes.',
+      references: [
+        { name: 'Dr. S. K. Gupta', contact: '+919811122233' }
+      ]
+    });
+    expect(invalid.success).toBe(false);
+    expect(invalid.error.issues[0].message).toContain('At least 2 references are required');
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { Field, Input, Textarea } from '../../../components/FormField.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -51,13 +51,27 @@ function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
 export default function Step2Background({ data, onBack, onNext, onClearError }) {
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
     setFocus,
     watch
   } = useForm({
-    defaultValues: data,
+    defaultValues: {
+      ...data,
+      references: (Array.isArray(data?.references) && data.references.length >= 2)
+        ? data.references
+        : [
+            { name: '', contact: '' },
+            { name: '', contact: '' }
+          ]
+    },
     mode: 'onChange'
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'references'
   });
 
   useEffect(() => {
@@ -72,10 +86,22 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
     if (firstError) setFocus(firstError);
   }, [errors, setFocus]);
 
-  const hasErrors = Object.keys(errors).length > 0;
+  function handleFormSubmit(values) {
+    const formattedRefsText = values.references
+      ?.filter(r => r && (r.name || r.contact))
+      ?.map((r, i) => `${i + 1}. ${r.name.trim()} (${r.contact.trim()})`)
+      ?.join('\n') || '';
+
+    onNext({
+      ...values,
+      referencesText: formattedRefsText
+    });
+  }
+
+  const hasErrors = Object.keys(errors).length > 0 || fields.length < 2;
 
   return (
-    <form onSubmit={handleSubmit(onNext)} noValidate>
+    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
       <div className="form-body">
         <div className="form-section">
           <h2 className="form-section__title">Office Details — Page 2</h2>
@@ -214,25 +240,103 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
             />
           </Field>
 
-          <Field id="referencesText" label="Reference Name & Contact No."
-            error={errors.referencesText?.message}
-            hint="Add only with that person's permission.">
-            <Textarea
-              id="referencesText"
-              error={errors.referencesText}
-              rows={2}
-              {...register('referencesText', {
-                maxLength: { value: 500, message: 'Must be 500 characters or fewer' }
-              })}
-            />
-          </Field>
+          <div style={{ marginTop: '1.25rem', borderTop: '1px solid var(--primary-border)', paddingTop: '1.25rem' }}>
+            <div style={{ marginBottom: '0.85rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)', margin: '0 0 0.25rem' }}>
+                References <span style={{ color: '#b91c1c' }}>*</span>
+              </h3>
+              <p className="text-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+                Please provide at least two professional or personal references with their permission.
+              </p>
+            </div>
+
+            {fields.map((field, index) => (
+              <div
+                key={field.id}
+                style={{
+                  border: '1px solid #dcd6c5',
+                  borderRadius: 'var(--radius)',
+                  padding: '1rem',
+                  marginBottom: '0.85rem',
+                  background: '#faf9f6'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                  <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--secondary)' }}>
+                    Reference #{index + 1} {index < 2 && <span style={{ color: '#b91c1c' }}>*</span>}
+                  </span>
+                  {fields.length > 2 && (
+                    <button
+                      type="button"
+                      className="btn btn--outline"
+                      onClick={() => remove(index)}
+                      style={{ padding: '0.2rem 0.55rem', fontSize: '0.75rem', color: '#b91c1c', borderColor: '#fca5a5' }}
+                      aria-label={`Remove reference ${index + 1}`}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+
+                <div className="field-row">
+                  <Field
+                    id={`ref-name-${index}`}
+                    label="Reference Name"
+                    required
+                    error={errors.references?.[index]?.name?.message}
+                  >
+                    <Input
+                      id={`ref-name-${index}`}
+                      placeholder="Full name of reference"
+                      error={errors.references?.[index]?.name}
+                      {...register(`references.${index}.name`, {
+                        required: 'Please enter reference name',
+                        minLength: { value: 2, message: 'Please enter at least 2 characters' },
+                        maxLength: { value: 120, message: 'Must be 120 characters or fewer' }
+                      })}
+                    />
+                  </Field>
+
+                  <Field
+                    id={`ref-contact-${index}`}
+                    label="Contact No."
+                    required
+                    error={errors.references?.[index]?.contact?.message}
+                    hint="Phone number or mobile"
+                  >
+                    <Input
+                      id={`ref-contact-${index}`}
+                      placeholder="e.g. +91 98765 43210"
+                      error={errors.references?.[index]?.contact}
+                      {...register(`references.${index}.contact`, {
+                        required: 'Please enter reference contact number',
+                        minLength: { value: 5, message: 'Please enter a valid contact number' },
+                        maxLength: { value: 50, message: 'Must be 50 characters or fewer' }
+                      })}
+                    />
+                  </Field>
+                </div>
+              </div>
+            ))}
+
+            <div style={{ marginTop: '0.5rem', marginBottom: '1rem' }}>
+              <button
+                type="button"
+                className="btn btn--outline"
+                onClick={() => append({ name: '', contact: '' })}
+                style={{ fontSize: '0.82rem' }}
+              >
+                + Add Another Reference
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
         {hasErrors && (
           <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
-            Please correct the highlighted fields above before proceeding.
+            Please fill in all required fields including your reason for joining and at least 2 references before proceeding.
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>

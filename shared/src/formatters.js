@@ -13,6 +13,18 @@ export function formatPhone(phone) {
 }
 
 /**
+ * Formats a 12-digit Aadhar number as "1234 5678 9012".
+ */
+export function formatAadhar(aadhar) {
+  if (!aadhar || typeof aadhar !== 'string') return '—';
+  const digits = aadhar.replace(/\D/g, '');
+  if (digits.length === 12) {
+    return `${digits.slice(0, 4)} ${digits.slice(4, 8)} ${digits.slice(8, 12)}`;
+  }
+  return aadhar.trim() || '—';
+}
+
+/**
  * Formats an ISO date string (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss...) to DD/MM/YYYY.
  */
 export function formatDate(dateStr) {
@@ -23,6 +35,25 @@ export function formatDate(dateStr) {
     return `${d}/${m}/${y}`;
   }
   return dateStr;
+}
+
+/**
+ * Normalizes a date string in DD/MM/YYYY or YYYY-MM-DD format to ISO YYYY-MM-DD.
+ */
+export function normalizeISODate(val) {
+  if (!val || typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  const dmy = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(trimmed);
+  if (dmy) {
+    const [, d, m, y] = dmy;
+    return `${y.padStart(4, '0')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+  const ymd = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(trimmed);
+  if (ymd) {
+    const [, y, m, d] = ymd;
+    return `${y.padStart(4, '0')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+  return trimmed;
 }
 
 /**

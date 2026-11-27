@@ -36,6 +36,7 @@ describe('Admin & Auth API', () => {
         fullName: 'Bikash Mukherjee',
         dateOfBirth: '1990-03-20',
         sex: 'MALE',
+        aadharNumber: '123456789012',
         pan: 'ABCDE9876F',
         contactNo: '+919876543210',
         email: 'bikash@example.com',
@@ -138,6 +139,7 @@ describe('Admin & Auth API', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.fullName).toBe('Bikash Mukherjee');
+    expect(res.body.data.aadharNumber).toBe('123456789012');
     expect(res.body.data.panMasked).toBe('****876F');
     expect(res.body.data.hasPan).toBe(true);
     expect(res.body.data.files.length).toBe(2);

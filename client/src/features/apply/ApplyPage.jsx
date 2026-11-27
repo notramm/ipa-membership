@@ -9,12 +9,13 @@ import Step3Terms from './steps/Step3Terms.jsx';
 import ReviewStep from './steps/ReviewStep.jsx';
 import { submitApplication } from '../../api/http.js';
 
-import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '@ipa/shared';
+import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION, normalizeISODate } from '@ipa/shared';
 
 const FRIENDLY_FIELD_NAMES = {
   fullName: 'Full Name',
   dateOfBirth: 'Date of Birth',
   sex: 'Gender',
+  aadharNumber: 'Aadhar Card Number',
   pan: 'Permanent Account Number (PAN)',
   contactNo: 'Mobile / Phone Number',
   email: 'Email Address',
@@ -25,6 +26,7 @@ const FRIENDLY_FIELD_NAMES = {
   officeAddressContact: 'Office Address & Contact',
   educationalQualification: 'Educational Qualification',
   joinReason: 'Reason for Joining',
+  references: 'References',
   referencesText: 'References',
   declarationName: 'Name in Declaration',
   place: 'Place of Declaration',
@@ -33,7 +35,7 @@ const FRIENDLY_FIELD_NAMES = {
   ageConfirmed: 'Age Confirmation (18+)',
   noCriminalBackgroundDeclared: 'Criminal Background Declaration',
   photo: 'Recent Photograph',
-  signature: 'Signature Image'
+  signature: 'Aadhar Card Image'
 };
 
 function generateUUID() {
@@ -95,15 +97,16 @@ export default function ApplyPage() {
       return;
     }
     if (!files.signature) {
-      setFormData(prev => ({ ...prev, ...values, __sigError: 'Please upload your signature' }));
+      setFormData(prev => ({ ...prev, ...values, __sigError: 'Please upload your Aadhar card image' }));
       setSubmitError({
-        title: 'Signature Required',
-        message: 'Please upload a clear image of your signature before continuing.'
+        title: 'Aadhar Card Image Required',
+        message: 'Please upload a clear image of your Aadhar card before continuing.'
       });
       window.scrollTo({ top: 300, behavior: 'smooth' });
       return;
     }
-    setFormData(prev => ({ ...prev, ...values, __photoError: '', __sigError: '' }));
+    const normalizedDob = normalizeISODate(values.dateOfBirth) || values.dateOfBirth;
+    setFormData(prev => ({ ...prev, ...values, dateOfBirth: normalizedDob, __photoError: '', __sigError: '' }));
     setSubmitError(null);
     setStep(2);
     window.scrollTo(0, 0);
@@ -132,11 +135,15 @@ export default function ApplyPage() {
 
     try {
       const payload = new FormData();
-      // Strip internal helper keys before sending
+      // Strip internal helper keys before sending and ensure dateOfBirth is normalized
       const { __photoError, __sigError, ...cleanData } = formData;
+      if (cleanData.dateOfBirth) {
+        cleanData.dateOfBirth = normalizeISODate(cleanData.dateOfBirth);
+      }
       payload.append('data', JSON.stringify(cleanData));
       payload.append('photo', files.photo);
       payload.append('signature', files.signature);
+      payload.append('aadhar', files.signature);
 
       const result = await submitApplication(payload, idempotencyKey.current);
       navigate('/apply/success', { state: { srNo: result.srNo } });
@@ -163,7 +170,7 @@ export default function ApplyPage() {
         setStep(1);
       } else if (err.status === 502 || err.code === 'STORAGE_ERROR' || err.message?.includes('Storage') || err.message?.includes('Access Key')) {
         title = 'Document Upload Interrupted';
-        message = 'We could not securely save your photograph or signature right now. Please check your internet connection and try again. Your application details are safe.';
+        message = 'We could not securely save your photograph or Aadhar card right now. Please check your internet connection and try again. Your application details are safe.';
       } else if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
         title = 'Connection Lost';
         message = 'We could not reach the server. Please check your internet connection and try submitting again.';
