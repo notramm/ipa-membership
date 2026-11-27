@@ -11,6 +11,31 @@ import { submitApplication } from '../../api/http.js';
 
 import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '@ipa/shared';
 
+const FRIENDLY_FIELD_NAMES = {
+  fullName: 'Full Name',
+  dateOfBirth: 'Date of Birth',
+  sex: 'Gender',
+  pan: 'Permanent Account Number (PAN)',
+  contactNo: 'Mobile / Phone Number',
+  email: 'Email Address',
+  address: 'Residential Address',
+  country: 'Country',
+  profession: 'Profession',
+  nativePlace: 'Native Place',
+  officeAddressContact: 'Office Address & Contact',
+  educationalQualification: 'Educational Qualification',
+  joinReason: 'Reason for Joining',
+  referencesText: 'References',
+  declarationName: 'Name in Declaration',
+  place: 'Place of Declaration',
+  termsAccepted: 'Terms & Conditions',
+  privacyConsented: 'Privacy Policy Consent',
+  ageConfirmed: 'Age Confirmation (18+)',
+  noCriminalBackgroundDeclared: 'Criminal Background Declaration',
+  photo: 'Recent Photograph',
+  signature: 'Signature Image'
+};
+
 function generateUUID() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
@@ -61,19 +86,19 @@ export default function ApplyPage() {
   function handleStep1Next(values) {
     // Guard: photo and signature required
     if (!files.photo) {
-      setFormData(prev => ({ ...prev, ...values, __photoError: 'Photograph is required' }));
+      setFormData(prev => ({ ...prev, ...values, __photoError: 'Please upload a recent photograph' }));
       setSubmitError({
         title: 'Photograph Required',
-        message: 'Please upload a recent passport-style photograph before continuing.'
+        message: 'Please upload a recent color photograph of yourself before continuing.'
       });
       window.scrollTo({ top: 300, behavior: 'smooth' });
       return;
     }
     if (!files.signature) {
-      setFormData(prev => ({ ...prev, ...values, __sigError: 'Signature image is required' }));
+      setFormData(prev => ({ ...prev, ...values, __sigError: 'Please upload your signature' }));
       setSubmitError({
         title: 'Signature Required',
-        message: 'Please upload an image of your signature before continuing.'
+        message: 'Please upload a clear image of your signature before continuing.'
       });
       window.scrollTo({ top: 300, behavior: 'smooth' });
       return;
@@ -117,25 +142,36 @@ export default function ApplyPage() {
       navigate('/apply/success', { state: { srNo: result.srNo } });
     } catch (err) {
       console.error('Submission failed:', err.message, err.fields);
-      let title = 'Application Submission Failed';
-      let message = err.message || 'The server encountered an error while processing your application.';
+      let title = 'Unable to Submit Application';
+      let message = 'Please check the highlighted details below before submitting.';
       let details = [];
 
       if (err.code === 'VERSION_CHANGED') {
         title = 'Terms & Conditions Updated';
-        message = 'The membership terms or privacy notice have been updated. Please refresh the page and review them again.';
+        message = 'Our membership terms have recently been updated. Please refresh the page to review and confirm the latest terms.';
       } else if (err.code === 'TOO_MANY_REQUESTS') {
-        title = 'Submission Limit Exceeded';
-        message = 'Too many applications have been submitted from this network. Please wait a few minutes before trying again.';
+        title = 'Please Wait a Moment';
+        message = 'Several submission attempts were detected from your network. For security, please wait a few minutes before trying again.';
       } else if (err.fields?.length) {
-        title = 'Please Correct the Following Fields';
-        message = 'The server reported validation issues with your application:';
-        details = err.fields.map(f => `${f.field ? `${f.field}: ` : ''}${f.message}`);
+        title = 'A Few Details Need Your Attention';
+        message = 'Please correct or complete the following items:';
+        details = err.fields.map(f => {
+          const friendlyName = FRIENDLY_FIELD_NAMES[f.field] || f.field;
+          return `${friendlyName}: ${f.message}`;
+        });
         // Send back to step 1 to fix
         setStep(1);
-      } else if (err.status === 502 || err.message?.includes('Storage') || err.message?.includes('Access Key') || err.message?.includes('fetch')) {
-        title = 'Storage / File Upload Unavailable';
-        message = err.message || 'Unable to store uploaded documents. Please try again or contact support.';
+      } else if (err.status === 502 || err.code === 'STORAGE_ERROR' || err.message?.includes('Storage') || err.message?.includes('Access Key')) {
+        title = 'Document Upload Interrupted';
+        message = 'We could not securely save your photograph or signature right now. Please check your internet connection and try again. Your application details are safe.';
+      } else if (err.message?.includes('Failed to fetch') || err.message?.includes('NetworkError')) {
+        title = 'Connection Lost';
+        message = 'We could not reach the server. Please check your internet connection and try submitting again.';
+      } else if (err.status >= 500) {
+        title = 'Temporary Service Delay';
+        message = 'Our servers experienced a temporary delay. Please try clicking "Submit Application" again in a few moments.';
+      } else {
+        message = err.message || 'We could not complete your submission. Please check your details and try again.';
       }
 
       setSubmitError({ title, message, details });

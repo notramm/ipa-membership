@@ -77,14 +77,14 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   const signatureFile = files?.signature?.[0];
 
   if (!photoFile) {
-    const err = new Error('Photograph file is required');
+    const err = new Error('Please upload a recent photograph of yourself.');
     err.status = 400;
     err.code = 'PHOTO_REQUIRED';
     throw err;
   }
 
   if (!signatureFile) {
-    const err = new Error('Signature file is required');
+    const err = new Error('Please upload an image of your signature.');
     err.status = 400;
     err.code = 'SIGNATURE_REQUIRED';
     throw err;
@@ -139,7 +139,8 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
     for (const key of uploadedKeys) {
       await deleteObject({ key }).catch(() => {});
     }
-    const uploadErr = new Error('Failed to store uploaded files: ' + err.message);
+    console.error(`[STORAGE_ERROR] Upload failed: ${err.message}`);
+    const uploadErr = new Error('We could not securely store your uploaded documents at this moment. Please check your connection and try again.');
     uploadErr.status = 502;
     uploadErr.code = 'STORAGE_ERROR';
     throw uploadErr;

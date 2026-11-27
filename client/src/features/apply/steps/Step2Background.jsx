@@ -204,8 +204,8 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
               rows={4}
               placeholder="Please write at least 10 characters"
               {...register('joinReason', {
-                required: 'This field is required',
-                minLength: { value: 10, message: 'At least 10 characters required' },
+                required: 'Please tell us why you would like to join',
+                minLength: { value: 10, message: 'Please provide at least 10 characters explaining your interest' },
                 maxLength: { value: 1000, message: 'Must be 1000 characters or fewer' }
               })}
             />

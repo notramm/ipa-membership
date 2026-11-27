@@ -51,8 +51,8 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               error={errors.fullName}
               placeholder="Full name as on ID"
               {...register('fullName', {
-                required: 'Full name is required',
-                minLength: { value: 2, message: 'At least 2 characters required' },
+                required: 'Please enter your full name',
+                minLength: { value: 2, message: 'Please enter at least 2 characters' },
                 maxLength: { value: 120, message: 'Must be 120 characters or fewer' }
               })}
             />
@@ -65,7 +65,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
                 error={errors.dateOfBirth}
                 max={`${CURRENT_YEAR - 18}-12-31`}
                 min="1940-01-01"
-                {...register('dateOfBirth', { required: 'Date of birth is required' })}
+                {...register('dateOfBirth', { required: 'Please enter your date of birth' })}
               />
             </Field>
 
@@ -73,7 +73,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               <div className="field__radio-group" role="radiogroup" aria-label="Sex">
                 {['MALE', 'FEMALE', 'OTHER'].map(val => (
                   <label key={val} className="field__radio-label">
-                    <input type="radio" value={val} {...register('sex', { required: 'Please select your sex' })} />
+                    <input type="radio" value={val} {...register('sex', { required: 'Please select a gender option' })} />
                     {val.charAt(0) + val.slice(1).toLowerCase()}
                   </label>
                 ))}
@@ -92,7 +92,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               {...register('pan', {
                 pattern: {
                   value: /^[A-Z]{5}[0-9]{4}[A-Z]$/i,
-                  message: 'Invalid PAN format (e.g. ABCDE1234F)'
+                  message: 'Please enter a valid 10-character PAN (e.g. ABCDE1234F)'
                 },
                 setValueAs: v => v ? v.toUpperCase().trim() : ''
               })}
@@ -107,10 +107,10 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               error={errors.contactNo}
               placeholder="+919876543210"
               {...register('contactNo', {
-                required: 'Contact number is required',
+                required: 'Please enter your mobile number',
                 pattern: {
                   value: /^\+[1-9][0-9]{7,14}$/,
-                  message: 'Must start with + and country code, e.g. +919876543210'
+                  message: 'Please enter your number with country code (e.g. +919876543210)'
                 }
               })}
             />
@@ -123,9 +123,9 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               error={errors.email}
               placeholder="yourname@example.com"
               {...register('email', {
-                required: 'Email is required',
-                maxLength: { value: 254, message: 'Email too long' },
-                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' }
+                required: 'Please enter your email address',
+                maxLength: { value: 254, message: 'Email address must be under 254 characters' },
+                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Please enter a valid email address' }
               })}
             />
           </Field>
@@ -137,8 +137,8 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               placeholder="House / flat, street, city, PIN"
               rows={3}
               {...register('address', {
-                required: 'Address is required',
-                maxLength: { value: 500, message: 'Must be 500 characters or fewer' }
+                required: 'Please enter your residential address',
+                maxLength: { value: 500, message: 'Address must be 500 characters or fewer' }
               })}
             />
           </Field>
@@ -149,7 +149,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
                 id="country"
                 error={errors.country}
                 placeholder="India"
-                {...register('country', { required: 'Country is required' })}
+                {...register('country', { required: 'Please enter your country' })}
               />
             </Field>
 
@@ -159,8 +159,8 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
                 error={errors.profession}
                 placeholder="e.g. Journalist"
                 {...register('profession', {
-                  required: 'Profession is required',
-                  maxLength: { value: 100, message: 'Must be 100 characters or fewer' }
+                  required: 'Please enter your profession',
+                  maxLength: { value: 100, message: 'Profession must be 100 characters or fewer' }
                 })}
               />
             </Field>

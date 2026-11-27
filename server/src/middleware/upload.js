@@ -52,8 +52,10 @@ export function detectMimeType(buffer) {
  * Validates, strips EXIF, auto-rotates, and re-encodes the image using sharp
  */
 export async function processImage(file, kind) {
+  const friendlyKind = kind === 'PHOTO' ? 'photograph' : 'signature';
+
   if (!file || !file.buffer) {
-    const err = new Error(`${kind} file is required`);
+    const err = new Error(`Please upload your ${friendlyKind}.`);
     err.status = 400;
     err.code = 'FILE_REQUIRED';
     throw err;
@@ -62,7 +64,7 @@ export async function processImage(file, kind) {
   // 1. Check size limits
   const maxBytes = kind === 'PHOTO' ? LIMITS.PHOTO_MAX_BYTES : LIMITS.SIGNATURE_MAX_BYTES;
   if (file.buffer.length > maxBytes) {
-    const err = new Error(`${kind} exceeds maximum size of ${maxBytes / (1024 * 1024)}MB`);
+    const err = new Error(`The ${friendlyKind} is too large. Please upload an image under ${maxBytes / (1024 * 1024)} MB.`);
     err.status = 400;
     err.code = 'FILE_TOO_LARGE';
     throw err;
@@ -71,7 +73,7 @@ export async function processImage(file, kind) {
   // 2. Validate real file type from magic bytes
   const realMime = detectMimeType(file.buffer);
   if (!realMime || !['image/jpeg', 'image/png'].includes(realMime)) {
-    const err = new Error(`${kind} must be a valid JPEG or PNG image`);
+    const err = new Error(`Please upload your ${friendlyKind} in standard JPG or PNG format.`);
     err.status = 400;
     err.code = 'INVALID_FILE_TYPE';
     throw err;
@@ -87,7 +89,7 @@ export async function processImage(file, kind) {
     });
     metadata = await image.metadata();
   } catch {
-    const err = new Error(`${kind} is corrupted or cannot be processed`);
+    const err = new Error(`We could not process this ${friendlyKind} file. Please select a valid image and try again.`);
     err.status = 400;
     err.code = 'INVALID_IMAGE';
     throw err;
@@ -98,7 +100,7 @@ export async function processImage(file, kind) {
     if (!metadata.width || !metadata.height ||
         metadata.width < LIMITS.PHOTO_MIN_DIMENSION ||
         metadata.height < LIMITS.PHOTO_MIN_DIMENSION) {
-      const err = new Error(`Photo dimensions must be at least ${LIMITS.PHOTO_MIN_DIMENSION}x${LIMITS.PHOTO_MIN_DIMENSION} pixels`);
+      const err = new Error(`Your photograph is too small. Please provide a clear photo of at least ${LIMITS.PHOTO_MIN_DIMENSION} × ${LIMITS.PHOTO_MIN_DIMENSION} pixels.`);
       err.status = 400;
       err.code = 'IMAGE_DIMENSIONS_TOO_SMALL';
       throw err;

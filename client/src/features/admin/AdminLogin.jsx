@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import SiteHeader from '../../components/SiteHeader.jsx';
+import ErrorAlert from '../../components/ErrorAlert.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function AdminLogin() {
@@ -25,10 +26,37 @@ export default function AdminLogin() {
       await login(email, password);
       navigate('/admin/applications', { replace: true });
     } catch (err) {
-      setError(err.message || 'Login failed. Please check your credentials.');
+      if (err.code === 'ACCOUNT_LOCKED') {
+        setError({
+          title: 'Account Temporarily Locked',
+          message: 'Too many incorrect attempts were detected. For your security, this account is temporarily locked for 15 minutes. Please try again later.'
+        });
+      } else if (err.code === 'TOO_MANY_REQUESTS') {
+        setError({
+          title: 'Too Many Attempts',
+          message: 'Multiple sign-in attempts were made from this network. Please wait a few moments before trying again.'
+        });
+      } else if (err.code === 'INVALID_CREDENTIALS') {
+        setError({
+          title: 'Incorrect Credentials',
+          message: 'The email address or password does not match our records. Please check your credentials and try again.'
+        });
+      } else {
+        setError({
+          title: 'Unable to Sign In',
+          message: err.message || 'We could not sign you in at this time. Please check your connection and try again.'
+        });
+      }
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleInputChange(setter) {
+    return (e) => {
+      if (error) setError(null);
+      setter(e.target.value);
+    };
   }
 
   return (
@@ -73,7 +101,11 @@ export default function AdminLogin() {
           </p>
         </div>
 
-        {error && <div className="alert alert--error" role="alert">{error}</div>}
+        {error && (
+          <div style={{ marginBottom: '1.25rem' }}>
+            <ErrorAlert error={error} onDismiss={() => setError(null)} />
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">
@@ -83,7 +115,7 @@ export default function AdminLogin() {
               type="email"
               className="field__input"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={handleInputChange(setEmail)}
               placeholder="admin@example.com"
               required
             />
@@ -96,7 +128,7 @@ export default function AdminLogin() {
               type="password"
               className="field__input"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={handleInputChange(setPassword)}
               placeholder="••••••••••••"
               required
             />

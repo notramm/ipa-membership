@@ -83,21 +83,21 @@ const optionalYear = z.preprocess(
 
 export const step1Schema = z.object({
   fullName: z
-    .string({ required_error: 'Full Name is required' })
+    .string({ required_error: 'Please enter your full name' })
     .trim()
-    .min(LIMITS.MIN_NAME_LENGTH, `Name must be at least ${LIMITS.MIN_NAME_LENGTH} characters`)
-    .max(LIMITS.MAX_NAME_LENGTH, `Name must be at most ${LIMITS.MAX_NAME_LENGTH} characters`)
-    .regex(REGEX.NAME, 'Name contains invalid characters'),
+    .min(LIMITS.MIN_NAME_LENGTH, `Please enter at least ${LIMITS.MIN_NAME_LENGTH} characters for your name`)
+    .max(LIMITS.MAX_NAME_LENGTH, `Name must be ${LIMITS.MAX_NAME_LENGTH} characters or fewer`)
+    .regex(REGEX.NAME, 'Please enter a valid name using letters and spaces only'),
 
   dateOfBirth: z
-    .string({ required_error: 'Date of Birth is required' })
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format')
+    .string({ required_error: 'Please enter your date of birth' })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Please enter your date of birth in YYYY-MM-DD format')
     .refine(dob => isAgeAtLeast18(dob), {
-      message: 'Applicant must be at least 18 years of age'
+      message: 'You must be at least 18 years old to apply'
     }),
 
   sex: z.enum(SEX, {
-    errorMap: () => ({ message: 'Please select a valid gender option' })
+    errorMap: () => ({ message: 'Please select a gender option' })
   }),
 
   pan: z
@@ -107,36 +107,36 @@ export const step1Schema = z.object({
     .optional()
     .nullable()
     .refine(v => !v || REGEX.PAN.test(v), {
-      message: 'Invalid PAN format (e.g. ABCDE1234F)'
+      message: 'Please enter a valid 10-character PAN (e.g. ABCDE1234F)'
     }),
 
   contactNo: z
-    .string({ required_error: 'Contact Number is required' })
+    .string({ required_error: 'Please enter your contact number' })
     .trim()
-    .regex(REGEX.PHONE, 'Contact number must be in international format (e.g. +919876543210)'),
+    .regex(REGEX.PHONE, 'Please enter your mobile number with country code (e.g. +919876543210)'),
 
   email: z
-    .string({ required_error: 'Email is required' })
+    .string({ required_error: 'Please enter your email address' })
     .trim()
-    .email('Invalid email address')
-    .max(LIMITS.MAX_EMAIL_LENGTH, `Email must be under ${LIMITS.MAX_EMAIL_LENGTH} characters`),
+    .email('Please enter a valid email address')
+    .max(LIMITS.MAX_EMAIL_LENGTH, `Email address must be under ${LIMITS.MAX_EMAIL_LENGTH} characters`),
 
   address: z
-    .string({ required_error: 'Address is required' })
+    .string({ required_error: 'Please enter your residential address' })
     .trim()
-    .min(1, 'Address is required')
+    .min(1, 'Please enter your residential address')
     .max(LIMITS.MAX_ADDRESS_LENGTH, `Address cannot exceed ${LIMITS.MAX_ADDRESS_LENGTH} characters`),
 
   country: z
-    .string({ required_error: 'Country is required' })
+    .string({ required_error: 'Please enter your country' })
     .trim()
-    .min(1, 'Country is required')
+    .min(1, 'Please enter your country')
     .default('India'),
 
   profession: z
-    .string({ required_error: 'Profession is required' })
+    .string({ required_error: 'Please enter your profession' })
     .trim()
-    .min(1, 'Profession is required')
+    .min(1, 'Please enter your profession')
     .max(LIMITS.MAX_PROFESSION_LENGTH, `Profession cannot exceed ${LIMITS.MAX_PROFESSION_LENGTH} characters`),
 
   nativePlace: optionalString(LIMITS.MAX_NATIVE_PLACE_LENGTH)
@@ -160,47 +160,47 @@ export const step2Schema = z.object({
   extracurricular: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
   awardsCertificates: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
   joinReason: z
-    .string({ required_error: 'Reason for joining is required' })
+    .string({ required_error: 'Please tell us your reason for joining' })
     .trim()
-    .min(LIMITS.MIN_JOIN_REASON_LENGTH, `Reason must be at least ${LIMITS.MIN_JOIN_REASON_LENGTH} characters`)
+    .min(LIMITS.MIN_JOIN_REASON_LENGTH, `Please provide at least ${LIMITS.MIN_JOIN_REASON_LENGTH} characters explaining your reason for joining`)
     .max(LIMITS.MAX_JOIN_REASON_LENGTH, `Reason cannot exceed ${LIMITS.MAX_JOIN_REASON_LENGTH} characters`),
   referencesText: optionalString(LIMITS.MAX_REFERENCES_LENGTH)
 });
 
 export const step3Schema = z.object({
   declarationName: z
-    .string({ required_error: 'Declaration name is required' })
+    .string({ required_error: 'Please enter your name in the declaration' })
     .trim()
-    .min(1, 'Declaration name is required'),
+    .min(1, 'Please enter your name in the declaration'),
 
   place: z
-    .string({ required_error: 'Place is required' })
+    .string({ required_error: 'Please enter your current place/city' })
     .trim()
-    .min(1, 'Place is required')
+    .min(1, 'Please enter your current place/city')
     .max(LIMITS.MAX_GENERAL_TEXT_LENGTH),
 
   ageConfirmed: z.literal(true, {
-    errorMap: () => ({ message: 'You must confirm that you are at least 18 years of age' })
+    errorMap: () => ({ message: 'Please confirm that you are at least 18 years of age' })
   }),
 
   noCriminalBackgroundDeclared: z.literal(true, {
-    errorMap: () => ({ message: 'You must declare that you have no criminal background' })
+    errorMap: () => ({ message: 'Please complete the criminal background declaration' })
   }),
 
   termsAccepted: z.literal(true, {
-    errorMap: () => ({ message: 'You must accept the terms and conditions' })
+    errorMap: () => ({ message: 'Please accept the terms and conditions to proceed' })
   }),
 
   termsVersion: z.literal(CURRENT_TERMS_VERSION, {
-    errorMap: () => ({ message: 'Terms version mismatch. Please reload and review the latest terms.' })
+    errorMap: () => ({ message: 'The membership terms have been updated. Please refresh the page to view and accept the latest version.' })
   }),
 
   privacyConsented: z.literal(true, {
-    errorMap: () => ({ message: 'You must consent to the privacy notice' })
+    errorMap: () => ({ message: 'Please accept the privacy policy consent to proceed' })
   }),
 
   privacyVersion: z.literal(CURRENT_PRIVACY_VERSION, {
-    errorMap: () => ({ message: 'Privacy notice version mismatch. Please reload and review.' })
+    errorMap: () => ({ message: 'The privacy policy has been updated. Please refresh the page to review and accept the latest version.' })
   })
 });
 
@@ -219,7 +219,7 @@ export const applicationSchema = z.object({
   if (normFullName !== normDeclName) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'Declaration name must match your full name',
+      message: 'The name in your declaration must match your full name above',
       path: ['declarationName']
     });
   }

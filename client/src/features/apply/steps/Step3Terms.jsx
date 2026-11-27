@@ -115,7 +115,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
             <label className="field__checkbox-label">
               <input
                 type="checkbox"
-                {...register('ageConfirmed', { required: 'You must confirm you are at least 18 years of age' })}
+                {...register('ageConfirmed', { required: 'Please confirm that you are at least 18 years of age' })}
               />
               <span>I confirm I am at least 18 years of age</span>
             </label>
@@ -129,7 +129,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
               <input
                 type="checkbox"
                 {...register('noCriminalBackgroundDeclared', {
-                  required: 'You must declare that you have no criminal background'
+                  required: 'Please confirm the criminal background declaration'
                 })}
               />
               <span>I declare that I have no criminal background</span>
@@ -146,7 +146,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
               id="declarationName"
               error={errors.declarationName}
               placeholder="Your full name"
-              {...register('declarationName', { required: 'Declaration name is required' })}
+              {...register('declarationName', { required: 'Please enter your full name as your declaration signature' })}
             />
           </Field>
 
@@ -156,8 +156,8 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
               error={errors.place}
               placeholder="City / Town"
               {...register('place', {
-                required: 'Place is required',
-                maxLength: { value: 150, message: 'Too long' }
+                required: 'Please enter your current town or city',
+                maxLength: { value: 150, message: 'Must be 150 characters or fewer' }
               })}
             />
           </Field>
