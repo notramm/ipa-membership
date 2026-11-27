@@ -1,3 +1,5 @@
+import ErrorAlert from '../../../components/ErrorAlert.jsx';
+
 function Row({ label, value }) {
   if (!value && value !== false) return null;
   return (
@@ -8,7 +10,7 @@ function Row({ label, value }) {
   );
 }
 
-export default function ReviewStep({ data, files, onBack, onSubmit, loading, error }) {
+export default function ReviewStep({ data, files, onBack, onSubmit, loading, error, onDismissError }) {
   const d = data;
   const photoUrl = files.photo ? URL.createObjectURL(files.photo) : null;
   const sigUrl = files.signature ? URL.createObjectURL(files.signature) : null;
@@ -23,7 +25,11 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
           </p>
         </div>
 
-        {error && <div className="alert alert--error">{error}</div>}
+        {error && (
+          <div style={{ marginBottom: '1.25rem' }}>
+            <ErrorAlert error={error} onDismiss={onDismissError} />
+          </div>
+        )}
 
         <div className="form-section">
           <h3 className="form-section__title">Personal Details</h3>
@@ -116,11 +122,18 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
         </div>
       </div>
 
-      <div className="form-nav">
-        <button className="btn btn--outline" onClick={onBack} disabled={loading}>← Back</button>
-        <button className="btn btn--primary" onClick={onSubmit} disabled={loading}>
-          {loading ? 'Submitting Application…' : 'Submit Application'}
-        </button>
+      <div className="form-nav" style={{ flexDirection: 'column', gap: '0.85rem', alignItems: 'stretch' }}>
+        {error && (
+          <div style={{ width: '100%' }}>
+            <ErrorAlert error={error} onDismiss={onDismissError} />
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+          <button className="btn btn--outline" onClick={onBack} disabled={loading}>← Back</button>
+          <button className="btn btn--primary" onClick={onSubmit} disabled={loading || Boolean(error)}>
+            {loading ? 'Submitting Application…' : 'Submit Application'}
+          </button>
+        </div>
       </div>
     </div>
   );

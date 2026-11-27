@@ -4,24 +4,35 @@ import { Field, Input } from '../../../components/FormField.jsx';
 import { TERMS_AND_CONDITIONS, CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '@ipa/shared';
 import { Link } from 'react-router-dom';
 
-export default function Step3Terms({ data, onBack, onNext }) {
+export default function Step3Terms({ data, onBack, onNext, onClearError }) {
   const {
     register,
     handleSubmit,
     formState: { errors },
-    setFocus
+    setFocus,
+    watch
   } = useForm({
     defaultValues: {
       termsVersion: CURRENT_TERMS_VERSION,
       privacyVersion: CURRENT_PRIVACY_VERSION,
       ...data
-    }
+    },
+    mode: 'onChange'
   });
+
+  useEffect(() => {
+    const subscription = watch(() => {
+      if (onClearError) onClearError();
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, onClearError]);
 
   useEffect(() => {
     const firstError = Object.keys(errors)[0];
     if (firstError) setFocus(firstError);
   }, [errors, setFocus]);
+
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
     <form onSubmit={handleSubmit(onNext)} noValidate>
@@ -157,9 +168,16 @@ export default function Step3Terms({ data, onBack, onNext }) {
         </div>
       </div>
 
-      <div className="form-nav">
-        <button type="button" className="btn btn--outline" onClick={onBack}>← Back</button>
-        <button type="submit" className="btn btn--primary">Review Application →</button>
+      <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
+        {hasErrors && (
+          <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
+            Please accept the required declarations and consents before continuing.
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+          <button type="button" className="btn btn--outline" onClick={onBack}>← Back</button>
+          <button type="submit" className="btn btn--primary" disabled={hasErrors}>Review Application →</button>
+        </div>
       </div>
     </form>
   );

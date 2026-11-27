@@ -6,7 +6,7 @@ import DatePicker from '../../../components/DatePicker.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-export default function Step1Personal({ data, files, onNext }) {
+export default function Step1Personal({ data, files, onNext, onClearError }) {
   const {
     register,
     handleSubmit,
@@ -14,7 +14,18 @@ export default function Step1Personal({ data, files, onNext }) {
     setFocus,
     setValue,
     watch
-  } = useForm({ defaultValues: data });
+  } = useForm({
+    defaultValues: data,
+    mode: 'onChange'
+  });
+
+  // Watch for input changes to clear top errors as user works on fixing them
+  useEffect(() => {
+    const subscription = watch(() => {
+      if (onClearError) onClearError();
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, onClearError]);
 
   // Focus first error
   useEffect(() => {
@@ -25,6 +36,8 @@ export default function Step1Personal({ data, files, onNext }) {
   function onSubmit(values) {
     onNext(values);
   }
+
+  const hasErrors = Object.keys(errors).length > 0 || (!files.photo && Boolean(data.__photoError)) || (!files.signature && Boolean(data.__sigError));
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -195,9 +208,15 @@ export default function Step1Personal({ data, files, onNext }) {
         </div>
       </div>
 
-      <div className="form-nav">
-        <span />
-        <button type="submit" className="btn btn--primary">Next: Background →</button>
+      <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
+        {hasErrors && (
+          <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
+            Please fill in all required fields and upload both your photograph and signature.
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <button type="submit" className="btn btn--primary" disabled={hasErrors}>Next: Background →</button>
+        </div>
       </div>
     </form>
   );

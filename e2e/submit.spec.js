@@ -96,5 +96,48 @@ test.describe('Mobile Form Submission at 360px width', () => {
     await expect(page.locator('.date-picker-popover')).not.toBeVisible();
     await expect(page.locator('#dateOfBirth')).toHaveValue('1994-10-25');
   });
+
+  test('displays prominent error alerts on failed validation and submission', async ({ page }) => {
+    await page.goto('/apply');
+
+    // 1. Try to advance on Step 1 without filling anything
+    await page.click('button:has-text("Next: Background →")');
+    // Prominent error notice in form-nav
+    const nextBtn = page.locator('button:has-text("Next: Background →")');
+    await expect(page.locator('.form-nav .alert--error')).toBeVisible();
+    await expect(page.locator('.form-nav .alert--error')).toContainText('Please fill in all required fields');
+    // Button is disabled while error is active
+    await expect(nextBtn).toBeDisabled();
+
+    // 2. Fill personal fields
+    await page.fill('#fullName', 'Anil Sharma');
+    await page.fill('#dateOfBirth', '1990-01-01');
+    await page.check('input[value="MALE"]');
+    await page.fill('#contactNo', '+919876543210');
+    await page.fill('#email', 'anil@example.com');
+    await page.fill('#address', 'Test Street, New Delhi');
+    await page.fill('#country', 'India');
+    await page.fill('#profession', 'Officer');
+
+    // Button re-enables once text errors are resolved
+    await expect(nextBtn).toBeEnabled();
+
+    // 3. Try to advance without photo/signature
+    await nextBtn.click();
+    // Top banner alert shows photograph required and button is disabled
+    await expect(page.locator('.alert--prominent .alert__title')).toContainText('Photograph Required');
+    await expect(nextBtn).toBeDisabled();
+
+    // 4. Attach photo and signature — error clears automatically and button re-enables
+    const photoPath = path.resolve(__dirname, 'fixtures/photo.jpg');
+    const signaturePath = path.resolve(__dirname, 'fixtures/signature.png');
+    const fileInputs = page.locator('input[type="file"]');
+    await fileInputs.nth(0).setInputFiles(photoPath);
+    await fileInputs.nth(1).setInputFiles(signaturePath);
+
+    // Error alert disappears as soon as user works on the error
+    await expect(page.locator('.alert--prominent')).not.toBeVisible();
+    await expect(nextBtn).toBeEnabled();
+  });
 });
 

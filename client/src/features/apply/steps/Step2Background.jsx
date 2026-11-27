@@ -48,18 +48,31 @@ function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
   );
 }
 
-export default function Step2Background({ data, onBack, onNext }) {
+export default function Step2Background({ data, onBack, onNext, onClearError }) {
   const {
     register,
     handleSubmit,
     formState: { errors },
-    setFocus
-  } = useForm({ defaultValues: data });
+    setFocus,
+    watch
+  } = useForm({
+    defaultValues: data,
+    mode: 'onChange'
+  });
+
+  useEffect(() => {
+    const subscription = watch(() => {
+      if (onClearError) onClearError();
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, onClearError]);
 
   useEffect(() => {
     const firstError = Object.keys(errors)[0];
     if (firstError) setFocus(firstError);
   }, [errors, setFocus]);
+
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
     <form onSubmit={handleSubmit(onNext)} noValidate>
@@ -213,9 +226,16 @@ export default function Step2Background({ data, onBack, onNext }) {
         </div>
       </div>
 
-      <div className="form-nav">
-        <button type="button" className="btn btn--outline" onClick={onBack}>← Back</button>
-        <button type="submit" className="btn btn--primary">Next: Terms & Declaration →</button>
+      <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
+        {hasErrors && (
+          <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
+            Please correct the highlighted fields above before proceeding.
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+          <button type="button" className="btn btn--outline" onClick={onBack}>← Back</button>
+          <button type="submit" className="btn btn--primary" disabled={hasErrors}>Next: Terms & Declaration →</button>
+        </div>
       </div>
     </form>
   );
