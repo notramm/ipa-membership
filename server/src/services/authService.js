@@ -69,18 +69,20 @@ export async function login(req, email, password) {
   );
 
   // Regenerate session to prevent session fixation
-  await new Promise((resolve, reject) => {
-    req.session.regenerate((err) => {
-      if (err) return reject(err);
-      req.session.adminId = user.id;
-      req.session.createdAt = Date.now();
-      getOrCreateCsrfToken(req);
-      req.session.save(saveErr => {
-        if (saveErr) return reject(saveErr);
-        resolve();
+  if (req.session) {
+    await new Promise((resolve, reject) => {
+      req.session.regenerate((err) => {
+        if (err) return reject(err);
+        req.session.adminId = user.id;
+        req.session.createdAt = Date.now();
+        getOrCreateCsrfToken(req);
+        req.session.save(saveErr => {
+          if (saveErr) return reject(saveErr);
+          resolve();
+        });
       });
     });
-  });
+  }
 
   return {
     id: user.id,

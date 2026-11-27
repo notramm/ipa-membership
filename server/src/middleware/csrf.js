@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 export function getOrCreateCsrfToken(req) {
   if (!req.session) {
-    throw new Error('Session is required for CSRF token');
+    return null;
   }
   if (!req.session.csrfToken) {
     req.session.csrfToken = crypto.randomBytes(32).toString('hex');

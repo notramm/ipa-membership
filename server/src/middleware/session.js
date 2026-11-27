@@ -6,12 +6,13 @@ import { env } from '../config/env.js';
 const PgSession = connectPgSimple(session);
 
 export const sessionMiddleware = session({
+  name: 'ipa_session',
   store: new PgSession({
     pool,
     tableName: 'user_sessions',
     createTableIfMissing: false
   }),
-  secret: env.SESSION_SECRET || 'insecure-dev-session-secret-change-me',
+  secret: env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   rolling: true, // Reset maxAge on every request (30 min idle timeout)

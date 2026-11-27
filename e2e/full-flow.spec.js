@@ -82,6 +82,16 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page).toHaveURL(/\/admin\/applications/);
     await expect(page.locator('h2:has-text("Submitted Applications")')).toBeVisible();
 
+    // Verify session persistence on page refresh
+    await page.reload();
+    await expect(page).toHaveURL(/\/admin\/applications/);
+    await expect(page.locator('h2:has-text("Submitted Applications")')).toBeVisible();
+
+    // Verify navigating to /admin/login while authenticated redirects to /admin/applications
+    await page.goto('/admin/login');
+    await expect(page).toHaveURL(/\/admin\/applications/);
+    await expect(page.locator('h2:has-text("Submitted Applications")')).toBeVisible();
+
     // ----------------------------------------------------
     // 3. Name Search
     // ----------------------------------------------------

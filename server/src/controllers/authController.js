@@ -2,7 +2,7 @@ import { login, logout } from '../services/authService.js';
 import { getOrCreateCsrfToken } from '../middleware/csrf.js';
 
 export function getCsrf(req, res) {
-  const csrfToken = getOrCreateCsrfToken(req);
+  const csrfToken = req.session ? getOrCreateCsrfToken(req) : null;
   return res.status(200).json({
     data: { csrfToken }
   });
@@ -11,11 +11,15 @@ export function getCsrf(req, res) {
 export async function postLogin(req, res, next) {
   try {
     const { email, password } = req.body;
-    const user = await login(req, email, password);
-    const csrfToken = getOrCreateCsrfToken(req);
+    const loginResult = await login(req, email, password);
+    const csrfToken = req.session ? getOrCreateCsrfToken(req) : null;
     return res.status(200).json({
       data: {
-        user,
+        user: {
+          id: loginResult.id,
+          email: loginResult.email,
+          fullName: loginResult.fullName
+        },
         csrfToken
       }
     });
@@ -27,6 +31,7 @@ export async function postLogin(req, res, next) {
 export async function postLogout(req, res, next) {
   try {
     await logout(req);
+    res.clearCookie('ipa_session');
     res.clearCookie('connect.sid');
     return res.status(200).json({
       data: { success: true }
@@ -45,14 +50,17 @@ export function getMe(req, res) {
       }
     });
   }
-  const csrfToken = getOrCreateCsrfToken(req);
+  const csrfToken = req.session ? getOrCreateCsrfToken(req) : null;
+  const adminData = {
+    id: req.admin.id,
+    email: req.admin.email,
+    fullName: req.admin.fullName
+  };
+
   return res.status(200).json({
     data: {
-      user: {
-        id: req.admin.id,
-        email: req.admin.email,
-        fullName: req.admin.full_name
-      },
+      admin: adminData,
+      user: adminData,
       csrfToken
     }
   });

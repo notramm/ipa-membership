@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SiteHeader from '../../components/SiteHeader.jsx';
-import { fetchApplications, logoutAdmin, getMe } from '../../api/http.js';
+import { fetchApplications } from '../../api/http.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function ApplicationList() {
   const navigate = useNavigate();
+  const { logout, admin } = useAuth();
   const [applications, setApplications] = useState([]);
   const [searchName, setSearchName] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -13,13 +15,6 @@ export default function ApplicationList() {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  // Check authentication
-  useEffect(() => {
-    getMe().catch(() => {
-      navigate('/admin/login');
-    });
-  }, [navigate]);
 
   // Debounce search input
   useEffect(() => {
@@ -40,27 +35,23 @@ export default function ApplicationList() {
       setTotalCount(data.total);
     } catch (err) {
       if (err.status === 401) {
-        navigate('/admin/login');
+        await logout();
+        navigate('/admin/login', { replace: true });
       } else {
         setError(err.message || 'Failed to load applications.');
       }
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, page, navigate]);
+  }, [debouncedSearch, page, logout, navigate]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
   async function handleLogout() {
-    try {
-      await logoutAdmin();
-      sessionStorage.removeItem('adminCsrfToken');
-      navigate('/admin/login');
-    } catch {
-      navigate('/admin/login');
-    }
+    await logout();
+    navigate('/admin/login', { replace: true });
   }
 
   function formatDate(isoString) {
@@ -77,13 +68,13 @@ export default function ApplicationList() {
     <div className="page" style={{ maxWidth: '880px' }}>
       <SiteHeader />
       <div className="form-body">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
             <h2 className="form-section__title" style={{ margin: 0, border: 'none', padding: 0 }}>
               Submitted Applications ({totalCount})
             </h2>
             <p className="text-muted" style={{ fontSize: '0.8rem', marginTop: '0.15rem' }}>
-              Archive records & verification registry
+              Archive records & verification registry {admin?.email ? `• Logged in as ${admin.email}` : ''}
             </p>
           </div>
           <button

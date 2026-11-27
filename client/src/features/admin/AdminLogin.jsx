@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import SiteHeader from '../../components/SiteHeader.jsx';
-import { loginAdmin } from '../../api/http.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
+  const { login, isAuthenticated, isLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // If already authenticated and not loading, redirect to applications dashboard
+  if (!isLoading && isAuthenticated) {
+    return <Navigate to="/admin/applications" replace />;
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -16,11 +22,8 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      const data = await loginAdmin(email, password);
-      if (data.csrfToken) {
-        sessionStorage.setItem('adminCsrfToken', data.csrfToken);
-      }
-      navigate('/admin/applications');
+      await login(email, password);
+      navigate('/admin/applications', { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
     } finally {

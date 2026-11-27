@@ -28,9 +28,9 @@ const envSchema = z.object({
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
 
-  SESSION_SECRET: z.string().min(16),
-  PAN_ENCRYPTION_KEY: z.string().min(16),
-  PAN_HASH_KEY: z.string().min(16),
+  SESSION_SECRET: z.string().min(32),
+  PAN_ENCRYPTION_KEY: z.string().min(32),
+  PAN_HASH_KEY: z.string().min(32),
 
   FEE_AMOUNT_PAISE: z.coerce.number().int().positive().default(50000),
   FOREIGN_MEMBERSHIP_ENABLED: z.string().transform(v => v === 'true').default('false'),

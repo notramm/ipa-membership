@@ -103,6 +103,14 @@ describe('Admin & Auth API', () => {
     expect(res.body.data.user.email).toBe(adminEmail);
   });
 
+  it('enforces helmet security headers across API responses', async () => {
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(res.headers['content-security-policy']).toBeDefined();
+  });
+
   it('searches applications by name (case-insensitive partial match)', async () => {
     const res = await request(app)
       .get('/api/v1/admin/applications?name=mukher')
@@ -189,5 +197,26 @@ describe('Admin & Auth API', () => {
       .get(`/api/v1/admin/applications/${testAppId}`)
       .set('Cookie', adminSessionCookie);
     expect(checkRes.status).toBe(404);
+  });
+
+  it('requires valid CSRF token to logout and destroys session on logout', async () => {
+    // 1. Without CSRF fails with 403
+    const failLogout = await request(app)
+      .post('/api/v1/auth/logout')
+      .set('Cookie', adminSessionCookie);
+    expect(failLogout.status).toBe(403);
+
+    // 2. With valid CSRF succeeds and destroys session
+    const successLogout = await request(app)
+      .post('/api/v1/auth/logout')
+      .set('Cookie', adminSessionCookie)
+      .set('X-CSRF-Token', adminCsrfToken);
+    expect(successLogout.status).toBe(200);
+
+    // 3. Subsequent requests with old session cookie fail with 401
+    const checkSession = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Cookie', adminSessionCookie);
+    expect(checkSession.status).toBe(401);
   });
 });
