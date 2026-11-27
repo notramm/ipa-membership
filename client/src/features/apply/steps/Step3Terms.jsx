@@ -39,52 +39,66 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
       <div className="form-body">
         <div className="form-section">
           <h2 className="form-section__title">Terms and Conditions</h2>
-          <div className="alert alert--info" style={{ maxHeight: '220px', overflowY: 'auto' }}>
-            <strong>{TERMS_AND_CONDITIONS.title}</strong>
-            <ol style={{ marginTop: '0.5rem', paddingLeft: '1.2rem' }}>
+          <div className="terms-container" style={{ maxHeight: '280px', overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '1rem', background: 'var(--bg-subtle)', border: '1.5px solid var(--border)', borderRadius: 'var(--radius)' }}>
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.5rem' }}>
+              {TERMS_AND_CONDITIONS.title}
+            </h3>
+            <ol style={{ paddingLeft: '1.25rem', margin: '0.5rem 0' }}>
               {TERMS_AND_CONDITIONS.rules.map(r => (
-                <li key={r.number} style={{ marginBottom: '0.4rem', fontSize: '0.82rem' }}>
+                <li key={r.number} style={{ marginBottom: '0.5rem', fontSize: '0.86rem', lineHeight: '1.55', color: 'var(--text)' }}>
                   {r.text}
                 </li>
               ))}
             </ol>
-            <div style={{ marginTop: '0.75rem', fontSize: '0.82rem' }}>
-              <strong>ADMISSION FEE &amp; SUBSCRIPTION</strong>
-              <table style={{ marginTop: '0.4rem', borderCollapse: 'collapse', width: '100%' }}>
-                <thead>
-                  <tr>
-                    <th style={{ border: '1px solid #ccc', padding: '4px 8px', background: '#f4f7fc' }}>Executive Member</th>
-                    <th style={{ border: '1px solid #ccc', padding: '4px 8px', background: '#f4f7fc' }}>Annual Subscription</th>
-                    <th style={{ border: '1px solid #ccc', padding: '4px 8px', background: '#f4f7fc' }}>Foreign Member</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td style={{ border: '1px solid #ccc', padding: '4px 8px', textAlign: 'center' }}>
-                      {TERMS_AND_CONDITIONS.admissionFeeClause.admissionFee}
-                    </td>
-                    <td style={{ border: '1px solid #ccc', padding: '4px 8px', textAlign: 'center' }}>
-                      {TERMS_AND_CONDITIONS.admissionFeeClause.annualSubscription}
-                    </td>
-                    <td style={{ border: '1px solid #ccc', padding: '4px 8px', textAlign: 'center' }}>
-                      {TERMS_AND_CONDITIONS.admissionFeeClause.foreignMember}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <p style={{ marginTop: '0.4rem', fontStyle: 'italic', fontSize: '0.78rem' }}>
-                (Fee information is for display only. No payment is collected through this form.)
+            <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border)', paddingTop: '0.85rem' }}>
+              <strong style={{ fontSize: '0.88rem', color: 'var(--secondary)' }}>ADMISSION FEE &amp; SUBSCRIPTION</strong>
+              <p style={{ marginTop: '0.35rem', fontSize: '0.84rem', lineHeight: '1.5', color: 'var(--text)' }}>
+                {TERMS_AND_CONDITIONS.admissionFeeClause.intro}
+              </p>
+              <div style={{ overflowX: 'auto', margin: '0.6rem 0' }}>
+                <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: '320px', fontSize: '0.82rem' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--secondary-tint)' }}>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'left', fontWeight: 600 }}>Category</th>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>At admission</th>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>Annual</th>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>Foreign</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ border: '1px solid var(--border)', padding: '6px 8px', fontWeight: 600 }}>
+                        {TERMS_AND_CONDITIONS.admissionFeeClause.category}
+                      </td>
+                      <td style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center' }}>
+                        {TERMS_AND_CONDITIONS.admissionFeeClause.admissionFee}
+                      </td>
+                      <td style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center' }}>
+                        {TERMS_AND_CONDITIONS.admissionFeeClause.annualSubscription}
+                      </td>
+                      <td style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center' }}>
+                        {TERMS_AND_CONDITIONS.admissionFeeClause.foreignMember}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style={{ marginTop: '0.45rem', fontSize: '0.82rem', lineHeight: '1.5', color: 'var(--text)' }}>
+                {TERMS_AND_CONDITIONS.admissionFeeClause.subclause}
+              </p>
+              <p style={{ marginTop: '0.4rem', fontStyle: 'italic', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                Note: Fee information is for display only. No payment is collected through this online form.
               </p>
             </div>
           </div>
 
-          <div className="field" style={{ marginTop: '0.5rem' }}>
+          <div className="field" style={{ marginTop: '0.85rem' }}>
             <label className="field__checkbox-label">
               <input
                 type="checkbox"
                 {...register('termsAccepted', { required: 'You must accept the Terms and Conditions' })}
               />
-              <span>I have read and accept the <Link to="/terms" target="_blank" className="link">Terms and Conditions</Link></span>
+              <span>I have read and accept the <Link to="/terms" target="_blank" className="link">Terms and Conditions</Link> <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.termsAccepted && (
               <span className="field__error" role="alert">{errors.termsAccepted.message}</span>
@@ -97,7 +111,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                 type="checkbox"
                 {...register('privacyConsented', { required: 'You must consent to the privacy notice' })}
               />
-              <span>I consent to the collection of my personal data as described in the <Link to="/privacy" target="_blank" className="link">Privacy Notice</Link></span>
+              <span>I consent to the collection of my personal data as described in the <Link to="/privacy" target="_blank" className="link">Privacy Notice</Link> <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.privacyConsented && (
               <span className="field__error" role="alert">{errors.privacyConsented.message}</span>
@@ -107,7 +121,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
 
         <div className="form-section">
           <h2 className="form-section__title">Declaration</h2>
-          <p style={{ fontSize: '0.84rem', marginBottom: '0.75rem', lineHeight: '1.6' }}>
+          <p style={{ fontSize: '0.86rem', marginBottom: '0.85rem', lineHeight: '1.65', color: 'var(--text)', background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
             {TERMS_AND_CONDITIONS.declarationText}
           </p>
 
@@ -117,7 +131,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                 type="checkbox"
                 {...register('ageConfirmed', { required: 'Please confirm that you are at least 18 years of age' })}
               />
-              <span>I confirm I am at least 18 years of age</span>
+              <span>I confirm I am at least 18 years of age <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.ageConfirmed && (
               <span className="field__error" role="alert">{errors.ageConfirmed.message}</span>
@@ -132,7 +146,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                   required: 'Please confirm the criminal background declaration'
                 })}
               />
-              <span>I declare that I have no criminal background</span>
+              <span>I declare that I have no criminal background <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.noCriminalBackgroundDeclared && (
               <span className="field__error" role="alert">{errors.noCriminalBackgroundDeclared.message}</span>

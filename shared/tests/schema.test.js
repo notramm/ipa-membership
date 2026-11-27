@@ -6,7 +6,7 @@ import {
   step1Schema,
   step3Schema
 } from '../src/applicationSchema.js';
-import { formatPhone } from '../src/formatters.js';
+import { formatPhone, formatDate, formatSex } from '../src/formatters.js';
 import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '../src/constants.js';
 
 describe('Age calculation & boundary tests', () => {
@@ -253,5 +253,30 @@ describe('formatPhone helper', () => {
     expect(formatPhone('')).toBe('—');
     expect(formatPhone(null)).toBe('—');
     expect(formatPhone(undefined)).toBe('—');
+  });
+});
+
+describe('formatDate and formatSex helpers', () => {
+  it('formats YYYY-MM-DD to DD/MM/YYYY', () => {
+    expect(formatDate('2000-01-15')).toBe('15/01/2000');
+    expect(formatDate('1995-12-31')).toBe('31/12/1995');
+    expect(formatDate('2026-11-27T10:30:00.000Z')).toBe('27/11/2026');
+  });
+
+  it('handles invalid or empty date gracefully', () => {
+    expect(formatDate('')).toBe('—');
+    expect(formatDate(null)).toBe('—');
+    expect(formatDate('15/01/2000')).toBe('15/01/2000');
+  });
+
+  it('formats sex codes to human-readable labels', () => {
+    expect(formatSex('FEMALE')).toBe('Female');
+    expect(formatSex('F')).toBe('Female');
+    expect(formatSex('MALE')).toBe('Male');
+    expect(formatSex('M')).toBe('Male');
+    expect(formatSex('OTHER')).toBe('Other');
+    expect(formatSex('O')).toBe('Other');
+    expect(formatSex('')).toBe('Not provided');
+    expect(formatSex(null)).toBe('Not provided');
   });
 });

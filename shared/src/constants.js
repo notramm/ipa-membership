@@ -28,5 +28,5 @@ export const REGEX = {
   NAME: /^[\p{L}\s.'-]+$/u
 };
 
-export const CURRENT_TERMS_VERSION = 'draft-1';
+export const CURRENT_TERMS_VERSION = 'draft-2';
 export const CURRENT_PRIVACY_VERSION = 'draft-1';

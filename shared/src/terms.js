@@ -1,4 +1,4 @@
-export const TERMS_VERSION = 'draft-1';
+export const TERMS_VERSION = 'draft-2';
 
 export const TERMS_AND_CONDITIONS = {
   version: TERMS_VERSION,
@@ -17,9 +17,12 @@ export const TERMS_AND_CONDITIONS = {
     { number: 11, text: 'Membership Fee should be paid with Application Form on Rejection of Application the Membership fee will be refund in a week.' }
   ],
   admissionFeeClause: {
+    intro: '(i) Thze admission fee and the subscription shall be as under unless otherwise revised by the Governing Body of the Society:',
+    category: 'Executive Member',
     admissionFee: '500 Rs.',
     annualSubscription: '500 Rs.',
-    foreignMember: '100$'
+    foreignMember: '100$',
+    subclause: '(ii) The Governing Body shall have the power to increase, decrease or vary the amount of monthly/annual subscription from time to time. Additional subscription, in addition to the monthly/annual subscription referred to hereinabove, may be collected by the Governing Body from Members for a general or specific purpose or project.'
   },
-  declarationText: 'I declare that all the information furnished in this form is true to the best of my knowledge and belief. I have read the terms, conditions and rules, and will abide by them and work in the interest of the organization.'
+  declarationText: 'I declare that all the information furnished in this form is true to the best of my knowledge and belief. I have read the terms and condition and rules. And I will abide by them and work in the interest of the organization. My membership can be cancelled by the chairman without assigning any reason if my activities or conduct are deemed unfit for the organization or for any other reason. By signing this document I agree to be part of this organization and work for it and ready to obey and follow orders task assigned by the core group under leadership of chairman & founder.'
 };

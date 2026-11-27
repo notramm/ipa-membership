@@ -1,17 +1,57 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function ImagePreviewModal({ src, title, onClose }) {
   const [imageError, setImageError] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const containerRef = useRef(null);
+  const touchDistRef = useRef(null);
 
+  // Keyboard navigation for zoom and escape
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
         onClose();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setZoom(z => Math.min(4.0, Number((z + 0.25).toFixed(2))));
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        setZoom(z => Math.max(0.5, Number((z - 0.25).toFixed(2))));
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setZoom(1);
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
+
+  // Touch pinch-to-zoom handling
+  function handleTouchStart(e) {
+    if (e.touches.length === 2) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      touchDistRef.current = dist;
+    }
+  }
+
+  function handleTouchMove(e) {
+    if (e.touches.length === 2 && touchDistRef.current) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const delta = (dist - touchDistRef.current) * 0.005;
+      setZoom(z => Math.min(4.0, Math.max(0.5, Number((z + delta).toFixed(2)))));
+      touchDistRef.current = dist;
+    }
+  }
+
+  function handleTouchEnd() {
+    touchDistRef.current = null;
+  }
 
   if (!src) return null;
 
@@ -38,9 +78,9 @@ export default function ImagePreviewModal({ src, title, onClose }) {
         style={{
           background: '#ffffff',
           borderRadius: 'var(--radius)',
-          maxWidth: '720px',
+          maxWidth: '780px',
           width: '100%',
-          maxHeight: '90vh',
+          maxHeight: '92vh',
           display: 'flex',
           flexDirection: 'column',
           boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
@@ -49,13 +89,13 @@ export default function ImagePreviewModal({ src, title, onClose }) {
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header Bar */}
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '1rem 1.25rem',
+            padding: '0.85rem 1.25rem',
             borderBottom: '1px solid var(--border)',
             background: 'var(--bg-subtle)'
           }}
@@ -63,7 +103,7 @@ export default function ImagePreviewModal({ src, title, onClose }) {
           <h3
             style={{
               margin: 0,
-              fontSize: '1.05rem',
+              fontSize: '1rem',
               color: 'var(--secondary)',
               fontFamily: 'var(--font-display)',
               fontWeight: 700
@@ -76,7 +116,7 @@ export default function ImagePreviewModal({ src, title, onClose }) {
             className="alert__close"
             onClick={onClose}
             aria-label="Close preview"
-            title="Close preview"
+            title="Close preview (Esc)"
             style={{ fontSize: '1.25rem', padding: '4px' }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -86,17 +126,88 @@ export default function ImagePreviewModal({ src, title, onClose }) {
           </button>
         </div>
 
-        {/* Image Display Area */}
+        {/* Zoom Controls Bar — cleanly placed above image, never covering it */}
         <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: '0.75rem',
+            padding: '0.5rem 1rem',
+            background: '#f1ede2',
+            borderBottom: '1px solid var(--border)'
+          }}
+          aria-label="Zoom controls"
+        >
+          <button
+            type="button"
+            className="btn btn--outline"
+            onClick={() => setZoom(z => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+            disabled={zoom <= 0.5}
+            title="Zoom Out (-)"
+            aria-label="Zoom Out"
+            style={{ padding: '0.25rem 0.65rem', fontSize: '0.82rem', minWidth: '32px' }}
+          >
+            −
+          </button>
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              minWidth: '55px',
+              textAlign: 'center',
+              color: 'var(--text)'
+            }}
+          >
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            className="btn btn--outline"
+            onClick={() => setZoom(z => Math.min(4.0, Number((z + 0.25).toFixed(2))))}
+            disabled={zoom >= 4.0}
+            title="Zoom In (+)"
+            aria-label="Zoom In"
+            style={{ padding: '0.25rem 0.65rem', fontSize: '0.82rem', minWidth: '32px' }}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className="btn btn--outline"
+            onClick={() => setZoom(1)}
+            disabled={zoom === 1}
+            title="Reset Zoom (0)"
+            aria-label="Reset Zoom"
+            style={{ padding: '0.25rem 0.65rem', fontSize: '0.78rem' }}
+          >
+            Reset
+          </button>
+          <span
+            className="text-muted"
+            style={{ fontSize: '0.75rem', marginLeft: '0.5rem', display: 'inline-block' }}
+          >
+            Keyboard: + / − / 0 | Pinch to zoom
+          </span>
+        </div>
+
+        {/* Image Display Area — scrollable and non-obscured */}
+        <div
+          ref={containerRef}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
           style={{
             flex: 1,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             padding: '1.5rem',
-            background: '#f8f9fa',
+            background: '#faf8f2',
             overflow: 'auto',
-            minHeight: '260px'
+            minHeight: '280px',
+            touchAction: 'pan-x pan-y'
           }}
         >
           {imageError ? (
@@ -110,19 +221,29 @@ export default function ImagePreviewModal({ src, title, onClose }) {
               <p style={{ fontSize: '0.84rem' }}>The requested document might be missing or in an unsupported format.</p>
             </div>
           ) : (
-            <img
-              src={src}
-              alt={title || 'Document Preview'}
-              onError={() => setImageError(true)}
+            <div
               style={{
-                maxWidth: '100%',
-                maxHeight: '65vh',
-                objectFit: 'contain',
-                borderRadius: '4px',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
-                background: '#ffffff'
+                display: 'inline-block',
+                transition: 'transform 0.1s ease-out',
+                transform: `scale(${zoom})`,
+                transformOrigin: 'center center'
               }}
-            />
+            >
+              <img
+                src={src}
+                alt={title || 'Document Preview'}
+                onError={() => setImageError(true)}
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '58vh',
+                  objectFit: 'contain',
+                  borderRadius: '4px',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
+                  background: '#ffffff',
+                  display: 'block'
+                }}
+              />
+            </div>
           )}
         </div>
 

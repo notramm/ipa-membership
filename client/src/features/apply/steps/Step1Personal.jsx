@@ -1,10 +1,23 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Field, Input, Select, Textarea } from '../../../components/FormField.jsx';
 import ImageUpload from '../../../components/ImageUpload.jsx';
 import DatePicker from '../../../components/DatePicker.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
+
+function parsePhone(raw) {
+  if (!raw || typeof raw !== 'string') return { code: '+91', local: '' };
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('+91')) {
+    return { code: '+91', local: trimmed.slice(3) };
+  }
+  const match = /^(\+[0-9]{1,4})(.*)$/.exec(trimmed);
+  if (match) {
+    return { code: match[1], local: match[2] };
+  }
+  return { code: '+91', local: trimmed };
+}
 
 export default function Step1Personal({ data, files, onNext, onClearError }) {
   const {
@@ -18,6 +31,14 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
     defaultValues: data,
     mode: 'onChange'
   });
+
+  const [countryCode, setCountryCode] = useState(() => parsePhone(data?.contactNo).code);
+  const [phoneLocal, setPhoneLocal] = useState(() => parsePhone(data?.contactNo).local);
+
+  function updatePhone(code, local) {
+    const combined = code ? `${code.trim()}${local.trim()}` : local.trim();
+    setValue('contactNo', combined, { shouldValidate: true, shouldDirty: true });
+  }
 
   // Watch for input changes to clear top errors as user works on fixing them
   useEffect(() => {
@@ -43,13 +64,13 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="form-body">
         <div className="form-section">
-          <h2 className="form-section__title">Personal Details — Page 1</h2>
+          <h2 className="form-section__title">Personal Details</h2>
 
           <Field id="fullName" label="Name" required error={errors.fullName?.message}>
             <Input
               id="fullName"
               error={errors.fullName}
-              placeholder="Full name as on ID"
+              placeholder="Your full name"
               {...register('fullName', {
                 required: 'Please enter your full name',
                 minLength: { value: 2, message: 'Please enter at least 2 characters' },
@@ -59,7 +80,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
           </Field>
 
           <div className="field-row">
-            <Field id="dateOfBirth" label="Date of Birth" required error={errors.dateOfBirth?.message} hint="Type YYYY-MM-DD or select from calendar">
+            <Field id="dateOfBirth" label="Date of Birth" required error={errors.dateOfBirth?.message} hint="Select from calendar or type DD/MM/YYYY">
               <DatePicker
                 id="dateOfBirth"
                 error={errors.dateOfBirth}
@@ -100,20 +121,54 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
           </Field>
 
           <Field id="contactNo" label="Contact No." required error={errors.contactNo?.message}
-            hint="Include country code, e.g. +919876543210">
-            <Input
-              id="contactNo"
-              type="tel"
-              error={errors.contactNo}
-              placeholder="+919876543210"
+            hint="Editable country code (default +91). For +91, enter 10 digits starting with 6–9.">
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <Input
+                id="countryCode"
+                type="text"
+                value={countryCode}
+                onChange={e => {
+                  let v = e.target.value.trim();
+                  if (v && !v.startsWith('+')) v = '+' + v;
+                  setCountryCode(v);
+                  updatePhone(v, phoneLocal);
+                }}
+                placeholder="+91"
+                style={{ width: '85px', flexShrink: 0, textAlign: 'center', fontFamily: 'var(--font-mono)' }}
+                aria-label="Country Code"
+              />
+              <Input
+                id="contactNo"
+                type="tel"
+                value={phoneLocal}
+                error={errors.contactNo}
+                placeholder={countryCode === '+91' ? '9876543210' : 'Phone number'}
+                onChange={e => {
+                  let v = e.target.value.replace(/\s+/g, '');
+                  if (v.startsWith('+')) {
+                    const parsed = parsePhone(v);
+                    setCountryCode(parsed.code);
+                    setPhoneLocal(parsed.local);
+                    updatePhone(parsed.code, parsed.local);
+                    return;
+                  }
+                  setPhoneLocal(v);
+                  updatePhone(countryCode, v);
+                }}
+                style={{ flex: 1 }}
+                aria-label="Phone Number"
+              />
+            </div>
+            <input
+              type="hidden"
               {...register('contactNo', {
                 required: 'Please enter your mobile number',
                 pattern: {
                   value: /^\+[1-9][0-9]{7,14}$/,
-                  message: 'Please enter your number with country code (e.g. +919876543210)'
+                  message: 'Please enter a valid phone number with country code (e.g. +919876543210)'
                 },
                 validate: (v) => {
-                  if (!v) return true;
+                  if (!v) return 'Please enter your mobile number';
                   if (v.startsWith('+91')) {
                     return /^\+91[6-9]\d{9}$/.test(v) || 'For India (+91), enter a 10-digit mobile number starting with 6, 7, 8, or 9';
                   }
@@ -186,7 +241,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">Photograph & Signature</h2>
+          <h2 className="form-section__title">Photograph &amp; Signature</h2>
           <div className="field-row">
             <ImageUpload
               kind="PHOTO"
@@ -211,7 +266,6 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               error={!files.signature && data.__sigError}
             />
           </div>
-          <p className="text-muted mt-1">Photo must be at least 300×300 px. JPEG or PNG only.</p>
         </div>
       </div>
 

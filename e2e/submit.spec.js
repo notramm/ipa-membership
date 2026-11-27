@@ -78,8 +78,8 @@ test.describe('Mobile Form Submission at 360px width', () => {
     await page.goto('/apply');
 
     // 1. Direct typing
-    await page.fill('#dateOfBirth', '1992-04-18');
-    await expect(page.locator('#dateOfBirth')).toHaveValue('1992-04-18');
+    await page.fill('#dateOfBirth', '18/04/1992');
+    await expect(page.locator('#dateOfBirth')).toHaveValue('18/04/1992');
 
     // 2. Open calendar popup
     await page.click('button[aria-label="Open calendar to select date"]');
@@ -94,7 +94,7 @@ test.describe('Mobile Form Submission at 360px width', () => {
 
     // Popover closes and input is updated
     await expect(page.locator('.date-picker-popover')).not.toBeVisible();
-    await expect(page.locator('#dateOfBirth')).toHaveValue('1994-10-25');
+    await expect(page.locator('#dateOfBirth')).toHaveValue('25/10/1994');
   });
 
   test('displays prominent error alerts on failed validation and submission', async ({ page }) => {

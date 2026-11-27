@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchApplicationDetail } from '../../api/http.js';
-import { ORG_CONFIG, formatPhone } from '@ipa/shared';
+import { ORG_CONFIG, formatPhone, formatDate, formatSex } from '@ipa/shared';
 
 export default function PrintView() {
   const { id } = useParams();
@@ -79,17 +79,17 @@ export default function PrintView() {
       {/* S.R. Number row */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.85rem', fontSize: '0.92rem', fontWeight: 700 }}>
         <div>S.R. No.: <span style={{ textDecoration: 'underline', fontFamily: 'var(--font-mono)' }}>{d.srNo}</span></div>
-        <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{d.declaredOn}</span></div>
+        <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn)}</span></div>
       </div>
 
-      {/* Page 1: Personal Details */}
+      {/* Section 1: Personal Details */}
       <div className="print-section">
-        <div className="print-section-title">Page 1 — Personal Details</div>
+        <div className="print-section-title">Personal Details</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
           <div className="print-grid" style={{ flex: 1 }}>
             <div className="print-label">Full Name:</div><div>{d.fullName}</div>
-            <div className="print-label">Date of Birth:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.dateOfBirth}</div>
-            <div className="print-label">Sex:</div><div>{d.sex}</div>
+            <div className="print-label">Date of Birth:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth)}</div>
+            <div className="print-label">Sex:</div><div>{formatSex(d.sex)}</div>
             <div className="print-label">PAN No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.panMasked || '—'}</div>
             <div className="print-label">Contact No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo)}</div>
             <div className="print-label">Email:</div><div>{d.email}</div>
@@ -134,9 +134,9 @@ export default function PrintView() {
         </div>
       </div>
 
-      {/* Page 2: Background & Education */}
+      {/* Section 2: Background & Education */}
       <div className="print-section">
-        <div className="print-section-title">Page 2 — Background &amp; Education</div>
+        <div className="print-section-title">Background &amp; Education</div>
         <div className="print-grid">
           {d.officeAddressContact && <><div className="print-label">Office Address:</div><div>{d.officeAddressContact}</div></>}
           {d.educationalQualification && <><div className="print-label">Qualification:</div><div>{d.educationalQualification}</div></>}
@@ -152,17 +152,16 @@ export default function PrintView() {
         </div>
       </div>
 
-      {/* Page 3: Declaration & Signatures */}
+      {/* Section 3: Declaration & Signatures */}
       <div className="print-section">
-        <div className="print-section-title">Page 3 — Declaration &amp; Signatures</div>
+        <div className="print-section-title">Declaration &amp; Signatures</div>
         <p style={{ fontSize: '0.8rem', fontStyle: 'italic', marginBottom: '0.85rem', lineHeight: '1.45', color: '#333' }}>
-          I, {d.declarationName}, declare that all the information furnished in this form is true to the best of my knowledge and belief.
-          I have read the terms, conditions and rules, and will abide by them and work in the interest of the organization.
+          I, {d.declarationName}, declare that all the information furnished in this form is true to the best of my knowledge and belief. I have read the terms and condition and rules. And I will abide by them and work in the interest of the organization. My membership can be cancelled by the chairman without assigning any reason if my activities or conduct are deemed unfit for the organization or for any other reason. By signing this document I agree to be part of this organization and work for it and ready to obey and follow orders task assigned by the core group under leadership of chairman &amp; founder.
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '1.5rem', fontSize: '0.84rem' }}>
           <div>
-            <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{d.declaredOn}</span></div>
+            <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn)}</span></div>
             <div>Place: {d.place}</div>
           </div>
 

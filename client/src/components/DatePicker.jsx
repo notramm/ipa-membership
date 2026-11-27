@@ -7,16 +7,40 @@ const MONTH_NAMES = [
 
 const WEEKDAY_NAMES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
+function toDisplay(iso) {
+  if (!iso || typeof iso !== 'string') return '';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+  return iso;
+}
+
+function toISO(display) {
+  if (!display || typeof display !== 'string') return '';
+  const trimmed = display.trim();
+  const dmy = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(trimmed);
+  if (dmy) {
+    const [, d, m, y] = dmy;
+    return `${y.padStart(4, '0')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+  const ymd = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(trimmed);
+  if (ymd) {
+    const [, y, m, d] = ymd;
+    return `${y.padStart(4, '0')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+  return trimmed;
+}
+
 function parseISODate(str) {
   if (!str || typeof str !== 'string') return null;
-  const match = str.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const isoStr = toISO(str);
+  const match = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return null;
   const y = parseInt(match[1], 10);
   const m = parseInt(match[2], 10) - 1;
   const d = parseInt(match[3], 10);
   const test = new Date(Date.UTC(y, m, d));
   if (test.getUTCFullYear() === y && test.getUTCMonth() === m && test.getUTCDate() === d) {
-    return { year: y, month: m, day: d, dateStr: str.trim() };
+    return { year: y, month: m, day: d, dateStr: isoStr };
   }
   return null;
 }
@@ -37,7 +61,7 @@ const DatePicker = forwardRef(function DatePicker(
     onChange,
     onBlur,
     error,
-    placeholder = 'YYYY-MM-DD',
+    placeholder = 'DD/MM/YYYY',
     min = '1940-01-01',
     max,
     disabled = false,
@@ -52,14 +76,14 @@ const DatePicker = forwardRef(function DatePicker(
   const containerRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
 
-  // Initialize input text value
+  // Initialize input text value (formatted as DD/MM/YYYY for display)
   const initialStr = controlledValue !== undefined ? controlledValue : (defaultValue || '');
-  const [inputValue, setInputValue] = useState(initialStr);
+  const [inputValue, setInputValue] = useState(() => toDisplay(initialStr));
 
   // Synchronize with external value changes
   useEffect(() => {
-    if (controlledValue !== undefined && controlledValue !== inputValue) {
-      setInputValue(controlledValue || '');
+    if (controlledValue !== undefined) {
+      setInputValue(toDisplay(controlledValue || ''));
     }
   }, [controlledValue]);
 
@@ -111,7 +135,8 @@ const DatePicker = forwardRef(function DatePicker(
 
   // Set date programmatically and trigger form events
   function selectDate(dateStr) {
-    setInputValue(dateStr);
+    const displayVal = toDisplay(dateStr);
+    setInputValue(displayVal);
     if (innerRef.current) {
       innerRef.current.value = dateStr;
       // Dispatch synthetic event for React Hook Form and standard listeners
@@ -128,12 +153,22 @@ const DatePicker = forwardRef(function DatePicker(
   function handleInputChange(e) {
     const val = e.target.value;
     setInputValue(val);
+    const isoVal = toISO(val);
+    if (innerRef.current) {
+      innerRef.current.value = isoVal;
+    }
     if (onChange) {
-      onChange(e);
+      onChange({ target: { name, value: isoVal } });
     }
   }
 
   function handleInputBlur(e) {
+    if (inputValue) {
+      const iso = toISO(inputValue);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+        setInputValue(toDisplay(iso));
+      }
+    }
     if (onBlur) {
       onBlur(e);
     }

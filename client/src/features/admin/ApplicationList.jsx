@@ -4,7 +4,7 @@ import AdminHeader from '../../components/AdminHeader.jsx';
 import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
 import { fetchApplications } from '../../api/http.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { formatPhone } from '@ipa/shared';
+import { formatPhone, formatDate } from '@ipa/shared';
 
 export default function ApplicationList() {
   const navigate = useNavigate();
@@ -51,16 +51,6 @@ export default function ApplicationList() {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  function formatDate(isoString) {
-    if (!isoString) return '—';
-    const date = new Date(isoString);
-    return date.toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
-  }
 
   function handleClearSearch() {
     setSearchName('');

@@ -21,7 +21,7 @@ export default function TermsPage() {
         <div style={{ marginTop: '1.25rem' }}>
           <strong>ADMISSION FEE &amp; SUBSCRIPTION</strong>
           <p style={{ marginTop: '0.4rem', fontSize: '0.84rem' }}>
-            (i) The admission fee and the subscription shall be as under unless otherwise revised by the Governing Body of Society:
+            {TERMS_AND_CONDITIONS.admissionFeeClause.intro}
           </p>
           <table className="fee-table">
             <thead>
@@ -34,7 +34,7 @@ export default function TermsPage() {
             </thead>
             <tbody>
               <tr>
-                <td><strong>Executive Member</strong></td>
+                <td><strong>{TERMS_AND_CONDITIONS.admissionFeeClause.category}</strong></td>
                 <td>{TERMS_AND_CONDITIONS.admissionFeeClause.admissionFee}</td>
                 <td>{TERMS_AND_CONDITIONS.admissionFeeClause.annualSubscription}</td>
                 <td>{TERMS_AND_CONDITIONS.admissionFeeClause.foreignMember}</td>
@@ -42,9 +42,9 @@ export default function TermsPage() {
             </tbody>
           </table>
           <p style={{ marginTop: '0.5rem', fontSize: '0.82rem' }}>
-            (ii) The Governing Body shall have the power to increase, decrease or vary the amount of monthly/annual subscription from time to time.
+            {TERMS_AND_CONDITIONS.admissionFeeClause.subclause}
           </p>
-          <p style={{ fontSize: '0.8rem', fontStyle: 'italic', color: 'var(--muted)', marginTop: '0.4rem' }}>
+          <p style={{ fontSize: '0.8rem', fontStyle: 'italic', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
             Note: Fee information is for display only. No payment is collected through this online form.
           </p>
         </div>

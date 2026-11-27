@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import AdminHeader from '../../components/AdminHeader.jsx';
 import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
-import { formatPhone } from '@ipa/shared';
+import { formatPhone, formatDate, formatSex } from '@ipa/shared';
 import {
   fetchApplicationDetail,
   revealApplicationPan,
@@ -256,7 +256,7 @@ export default function ApplicationDetail() {
               </div>
               <div>
                 <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                  Application Registration ID
+                  S.R. No.
                 </span>
                 <h2 style={{ color: 'var(--secondary)', margin: '0.15rem 0', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
                   {d.srNo}
@@ -268,10 +268,10 @@ export default function ApplicationDetail() {
             </div>
             <div style={{ textAlign: 'right' }}>
               <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                Submission Timestamp
+                Submitted on
               </span>
               <p style={{ margin: 0, fontWeight: 600, fontFamily: 'var(--font-mono)', fontSize: '0.88rem' }}>
-                {new Date(d.createdAt).toLocaleString('en-IN')}
+                {formatDate(d.createdAt)} at {new Date(d.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
           </div>
@@ -279,12 +279,12 @@ export default function ApplicationDetail() {
 
         {/* Section 1: Personal Details */}
         <div className="form-section">
-          <h3 className="form-section__title">1. Personal Details (Paper Page 1)</h3>
+          <h3 className="form-section__title">1. Personal Details</h3>
           <table className="review-table">
             <tbody>
-              <tr><th>Full Name</th><td>{d.fullName}</td></tr>
-              <tr><th>Date of Birth</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.dateOfBirth}</td></tr>
-              <tr><th>Sex</th><td>{d.sex}</td></tr>
+              <tr><th>Full Name</th><td>{d.fullName || 'Not provided'}</td></tr>
+              <tr><th>Date of Birth</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth) || 'Not provided'}</td></tr>
+              <tr><th>Sex</th><td>{formatSex(d.sex)}</td></tr>
               <tr>
                 <th>PAN No.</th>
                 <td>
@@ -307,16 +307,16 @@ export default function ApplicationDetail() {
                       </button>
                     </span>
                   ) : (
-                    <span className="text-muted">— (Not provided)</span>
+                    <span className="text-muted">Not provided</span>
                   )}
                 </td>
               </tr>
-              <tr><th>Contact No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo)}</td></tr>
-              <tr><th>Email</th><td>{d.email}</td></tr>
-              <tr><th>Address</th><td>{d.address}</td></tr>
-              <tr><th>Country</th><td>{d.country}</td></tr>
-              <tr><th>Profession</th><td>{d.profession}</td></tr>
-              {d.nativePlace && <tr><th>Native Place</th><td>{d.nativePlace}</td></tr>}
+              <tr><th>Contact No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo) || 'Not provided'}</td></tr>
+              <tr><th>Email</th><td>{d.email || 'Not provided'}</td></tr>
+              <tr><th>Address</th><td>{d.address || 'Not provided'}</td></tr>
+              <tr><th>Country</th><td>{d.country || 'Not provided'}</td></tr>
+              <tr><th>Profession</th><td>{d.profession || 'Not provided'}</td></tr>
+              <tr><th>Native Place</th><td>{d.nativePlace || 'Not provided'}</td></tr>
             </tbody>
           </table>
 
@@ -337,7 +337,6 @@ export default function ApplicationDetail() {
                   }
                 }}
                 style={{
-                  position: 'relative',
                   width: '160px',
                   height: '160px',
                   borderRadius: 'var(--radius)',
@@ -348,8 +347,7 @@ export default function ApplicationDetail() {
                   background: '#f8f9fa',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+                  justifyContent: 'center'
                 }}
               >
                 {!photoError ? (
@@ -372,32 +370,15 @@ export default function ApplicationDetail() {
                     Photo Unavailable
                   </div>
                 )}
-                <div
-                  style={{
-                    position: 'absolute',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    background: 'rgba(17, 74, 52, 0.85)',
-                    color: '#ffffff',
-                    fontSize: '0.72rem',
-                    padding: '0.25rem 0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.3rem',
-                    fontWeight: 500
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    <line x1="11" y1="8" x2="11" y2="14" />
-                    <line x1="8" y1="11" x2="14" y2="11" />
-                  </svg>
-                  Click to Zoom
-                </div>
               </div>
+              <button
+                type="button"
+                className="btn btn--outline"
+                onClick={() => setPreviewModal({ src: photoSrc, title: `${d.fullName} — Photograph` })}
+                style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
+              >
+                Zoom Photo
+              </button>
             </div>
 
             <div style={{ textAlign: 'center' }}>
@@ -415,9 +396,8 @@ export default function ApplicationDetail() {
                   }
                 }}
                 style={{
-                  position: 'relative',
                   width: '210px',
-                  height: '100px',
+                  height: '160px',
                   borderRadius: 'var(--radius)',
                   overflow: 'hidden',
                   border: '1.5px solid var(--primary-border)',
@@ -427,8 +407,7 @@ export default function ApplicationDetail() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  padding: '0.25rem',
-                  transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+                  padding: '0.5rem'
                 }}
               >
                 {!sigError ? (
@@ -437,8 +416,8 @@ export default function ApplicationDetail() {
                     alt="Signature"
                     onError={() => setSigError(true)}
                     style={{
-                      width: '100%',
-                      height: '100%',
+                      maxWidth: '100%',
+                      maxHeight: '100%',
                       objectFit: 'contain'
                     }}
                   />
@@ -447,83 +426,58 @@ export default function ApplicationDetail() {
                     Signature Unavailable
                   </div>
                 )}
-                <div
-                  style={{
-                    position: 'absolute',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    background: 'rgba(17, 74, 52, 0.85)',
-                    color: '#ffffff',
-                    fontSize: '0.72rem',
-                    padding: '0.25rem 0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.3rem',
-                    fontWeight: 500
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    <line x1="11" y1="8" x2="11" y2="14" />
-                    <line x1="8" y1="11" x2="14" y2="11" />
-                  </svg>
-                  Click to Zoom
-                </div>
               </div>
+              <button
+                type="button"
+                className="btn btn--outline"
+                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
+                style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
+              >
+                Zoom Signature
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Section 2: Background */}
+        {/* Section 2: Background & Education */}
         <div className="form-section">
-          <h3 className="form-section__title">2. Background & Education (Paper Page 2)</h3>
+          <h3 className="form-section__title">2. Background & Education</h3>
           <table className="review-table">
             <tbody>
-              {d.officeAddressContact && <tr><th>Office Address & Contact</th><td>{d.officeAddressContact}</td></tr>}
-              {d.educationalQualification && <tr><th>Educational Qualification</th><td>{d.educationalQualification}</td></tr>}
-              {d.sscBoard && (
-                <tr>
-                  <th>10th Board</th>
-                  <td>{d.sscBoard} {d.sscPercent ? `(${d.sscPercent}%)` : ''} {d.sscYear ? `Year: ${d.sscYear}` : ''}</td>
-                </tr>
-              )}
-              {d.hscBoard && (
-                <tr>
-                  <th>12th Board</th>
-                  <td>{d.hscBoard} {d.hscPercent ? `(${d.hscPercent}%)` : ''} {d.hscYear ? `Year: ${d.hscYear}` : ''}</td>
-                </tr>
-              )}
-              {d.gradUniversity && (
-                <tr>
-                  <th>Graduation</th>
-                  <td>{d.gradUniversity} {d.gradDegree ? `, Degree: ${d.gradDegree}` : ''} {d.gradPercent ? `(${d.gradPercent}%)` : ''} {d.gradYear ? `Year: ${d.gradYear}` : ''}</td>
-                </tr>
-              )}
-              {d.collegeName && <tr><th>College Name</th><td>{d.collegeName}</td></tr>}
-              {d.hobbies && <tr><th>Hobbies</th><td>{d.hobbies}</td></tr>}
-              {d.extracurricular && <tr><th>Extracurricular</th><td>{d.extracurricular}</td></tr>}
-              {d.awardsCertificates && <tr><th>Awards & Certificates</th><td>{d.awardsCertificates}</td></tr>}
-              <tr><th>Reason for Joining NGO</th><td>{d.joinReason}</td></tr>
-              {d.referencesText && <tr><th>References</th><td>{d.referencesText}</td></tr>}
+              <tr><th>Office Address & Contact No.</th><td>{d.officeAddressContact || 'Not provided'}</td></tr>
+              <tr><th>Educational Qualification</th><td>{d.educationalQualification || 'Not provided'}</td></tr>
+              <tr><th>10th School Board</th><td>{d.sscBoard || 'Not provided'}</td></tr>
+              <tr><th>10th Percentage (%)</th><td>{d.sscPercent != null && d.sscPercent !== '' ? `${d.sscPercent}%` : 'Not provided'}</td></tr>
+              <tr><th>10th Passing Year</th><td>{d.sscYear || 'Not provided'}</td></tr>
+              <tr><th>12th School Board</th><td>{d.hscBoard || 'Not provided'}</td></tr>
+              <tr><th>12th Percentage (%)</th><td>{d.hscPercent != null && d.hscPercent !== '' ? `${d.hscPercent}%` : 'Not provided'}</td></tr>
+              <tr><th>12th Passing Year</th><td>{d.hscYear || 'Not provided'}</td></tr>
+              <tr><th>Graduation University</th><td>{d.gradUniversity || 'Not provided'}</td></tr>
+              <tr><th>Graduation Degree</th><td>{d.gradDegree || 'Not provided'}</td></tr>
+              <tr><th>Graduation Percentage (%)</th><td>{d.gradPercent != null && d.gradPercent !== '' ? `${d.gradPercent}%` : 'Not provided'}</td></tr>
+              <tr><th>Graduation Passing Year</th><td>{d.gradYear || 'Not provided'}</td></tr>
+              <tr><th>College Name</th><td>{d.collegeName || 'Not provided'}</td></tr>
+              <tr><th>Hobbies</th><td>{d.hobbies || 'Not provided'}</td></tr>
+              <tr><th>Extracurricular Activities</th><td>{d.extracurricular || 'Not provided'}</td></tr>
+              <tr><th>Awards & Certificates</th><td>{d.awardsCertificates || 'Not provided'}</td></tr>
+              <tr><th>Why do you want to join our NGO?</th><td>{d.joinReason || 'Not provided'}</td></tr>
+              <tr><th>Reference Name & Contact No.</th><td>{d.referencesText || 'Not provided'}</td></tr>
             </tbody>
           </table>
         </div>
 
-        {/* Section 3: Declaration */}
+        {/* Section 3: Declaration & Consents */}
         <div className="form-section">
-          <h3 className="form-section__title">3. Declaration & Consents (Paper Page 3)</h3>
+          <h3 className="form-section__title">3. Declaration & Consents</h3>
           <table className="review-table">
             <tbody>
-              <tr><th>Declaration Name</th><td style={{ fontWeight: 600 }}>{d.declarationName}</td></tr>
-              <tr><th>Place</th><td>{d.place}</td></tr>
-              <tr><th>Declared On</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.declaredOn}</td></tr>
-              <tr><th>Age Confirmed (&ge; 18)</th><td>Confirmed Yes</td></tr>
-              <tr><th>No Criminal Background</th><td>Declared Yes</td></tr>
-              <tr><th>Terms Accepted</th><td>Yes (Version: {d.termsVersion})</td></tr>
-              <tr><th>Privacy Consented</th><td>Yes (Version: {d.privacyVersion})</td></tr>
+              <tr><th>Declaration Name</th><td style={{ fontWeight: 600 }}>{d.declarationName || 'Not provided'}</td></tr>
+              <tr><th>Place</th><td>{d.place || 'Not provided'}</td></tr>
+              <tr><th>Declared On</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn) || 'Not provided'}</td></tr>
+              <tr><th>Age Confirmed (≥ 18)</th><td>{d.ageConfirmed ? 'Yes' : 'Not provided'}</td></tr>
+              <tr><th>No Criminal Background</th><td>{d.noCriminalBackgroundDeclared ? 'Yes' : 'Not provided'}</td></tr>
+              <tr><th>Terms Accepted</th><td>{d.termsAccepted ? 'Yes' : 'Not provided'}</td></tr>
+              <tr><th>Privacy Consented</th><td>{d.privacyConsented ? 'Yes' : 'Not provided'}</td></tr>
             </tbody>
           </table>
         </div>

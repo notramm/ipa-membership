@@ -1,5 +1,5 @@
 import ErrorAlert from '../../../components/ErrorAlert.jsx';
-import { formatPhone } from '@ipa/shared';
+import { formatPhone, formatDate, formatSex } from '@ipa/shared';
 
 function Row({ label, value }) {
   if (!value && value !== false) return null;
@@ -37,8 +37,8 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
           <table className="review-table">
             <tbody>
               <Row label="Name" value={d.fullName} />
-              <Row label="Date of Birth" value={d.dateOfBirth} />
-              <Row label="Sex" value={d.sex} />
+              <Row label="Date of Birth" value={formatDate(d.dateOfBirth)} />
+              <Row label="Sex" value={formatSex(d.sex)} />
               <Row label="PAN No." value={d.pan ? `****${d.pan.slice(-4)}` : '— (not provided)'} />
               <Row label="Contact No." value={formatPhone(d.contactNo)} />
               <Row label="Email" value={d.email} />

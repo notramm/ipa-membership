@@ -11,11 +11,11 @@ function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
         <Input
           id={boardKey}
           error={errors[boardKey]}
-          placeholder="Board / University"
+          placeholder="School board"
           {...register(boardKey, { maxLength: { value: 150, message: 'Too long' } })}
         />
       </Field>
-      <Field label="% / CGPA" error={errors[pctKey]?.message}>
+      <Field label="Percentage (%)" error={errors[pctKey]?.message}>
         <Input
           id={pctKey}
           type="number"
@@ -23,10 +23,10 @@ function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
           min="0"
           max="100"
           error={errors[pctKey]}
-          placeholder="e.g. 75.50"
+          placeholder="0–100"
           {...register(pctKey, {
-            min: { value: 0, message: 'Min 0' },
-            max: { value: 100, message: 'Max 100' }
+            min: { value: 0, message: 'Percentage must be between 0 and 100' },
+            max: { value: 100, message: 'Percentage must be between 0 and 100' }
           })}
         />
       </Field>
@@ -37,7 +37,7 @@ function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
           min="1940"
           max={CURRENT_YEAR}
           error={errors[yearKey]}
-          placeholder={CURRENT_YEAR.toString()}
+          placeholder="YYYY"
           {...register(yearKey, {
             min: { value: 1940, message: 'Min 1940' },
             max: { value: CURRENT_YEAR, message: 'Cannot be future' }
@@ -107,12 +107,12 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
           </Field>
 
           <EducationRow
-            label="10th Board"
+            label="10th School board"
             boardKey="sscBoard" pctKey="sscPercent" yearKey="sscYear"
             register={register} errors={errors}
           />
           <EducationRow
-            label="12th Board"
+            label="12th School board"
             boardKey="hscBoard" pctKey="hscPercent" yearKey="hscYear"
             register={register} errors={errors}
           />
@@ -122,17 +122,19 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
               <Input
                 id="gradUniversity"
                 error={errors.gradUniversity}
+                placeholder="University name"
                 {...register('gradUniversity', { maxLength: { value: 150, message: 'Too long' } })}
               />
             </Field>
-            <Field label="% / CGPA" error={errors.gradPercent?.message}>
+            <Field label="Percentage (%)" error={errors.gradPercent?.message}>
               <Input
                 id="gradPercent"
                 type="number" step="0.01" min="0" max="100"
                 error={errors.gradPercent}
+                placeholder="0–100"
                 {...register('gradPercent', {
-                  min: { value: 0, message: 'Min 0' },
-                  max: { value: 100, message: 'Max 100' }
+                  min: { value: 0, message: 'Percentage must be between 0 and 100' },
+                  max: { value: 100, message: 'Percentage must be between 0 and 100' }
                 })}
               />
             </Field>
@@ -141,6 +143,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                 id="gradYear"
                 type="number" min="1940" max={CURRENT_YEAR}
                 error={errors.gradYear}
+                placeholder="YYYY"
                 {...register('gradYear', {
                   min: { value: 1940, message: 'Min 1940' },
                   max: { value: CURRENT_YEAR, message: 'Cannot be future' }
