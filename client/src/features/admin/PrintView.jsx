@@ -103,8 +103,32 @@ export default function PrintView() {
             <img
               src={photoSrc}
               alt="Photo"
+              onError={e => {
+                e.currentTarget.style.display = 'none';
+                if (e.currentTarget.nextSibling) {
+                  e.currentTarget.nextSibling.style.display = 'flex';
+                }
+              }}
               style={{ width: '110px', height: '130px', objectFit: 'cover', border: '1px solid #000', borderRadius: '2px' }}
             />
+            <div
+              style={{
+                display: 'none',
+                width: '110px',
+                height: '130px',
+                border: '1px dashed #666',
+                borderRadius: '2px',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '0.75rem',
+                color: '#666',
+                margin: '0 auto',
+                padding: '0.5rem',
+                textAlign: 'center'
+              }}
+            >
+              Affix Photo
+            </div>
             <div style={{ fontSize: '0.72rem', marginTop: '0.25rem', color: '#555' }}>Photograph</div>
           </div>
         </div>
@@ -146,6 +170,9 @@ export default function PrintView() {
             <img
               src={signatureSrc}
               alt="Applicant Signature"
+              onError={e => {
+                e.currentTarget.style.display = 'none';
+              }}
               style={{ width: '130px', height: '50px', objectFit: 'contain' }}
             />
             <div style={{ borderTop: '1px solid #000', width: '150px', paddingTop: '0.25rem', marginTop: '0.25rem', fontSize: '0.8rem' }}>

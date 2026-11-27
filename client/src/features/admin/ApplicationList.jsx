@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SiteHeader from '../../components/SiteHeader.jsx';
+import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
 import { fetchApplications } from '../../api/http.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -15,6 +16,7 @@ export default function ApplicationList() {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [previewModal, setPreviewModal] = useState(null);
 
   // Debounce search input
   useEffect(() => {
@@ -180,6 +182,7 @@ export default function ApplicationList() {
               <table className="review-table" style={{ fontSize: '0.88rem' }}>
                 <thead>
                   <tr>
+                    <th style={{ width: '48px', textAlign: 'center' }}>Photo</th>
                     <th>S.R. No.</th>
                     <th>Name</th>
                     <th>Contact No.</th>
@@ -190,6 +193,64 @@ export default function ApplicationList() {
                 <tbody>
                   {applications.map(app => (
                     <tr key={app.id}>
+                      <td style={{ textAlign: 'center', verticalAlign: 'middle', padding: '0.4rem 0.5rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewModal({
+                            src: `/api/v1/admin/applications/${app.id}/files/PHOTO`,
+                            title: `${app.fullName} — Photo Preview`
+                          })}
+                          title={`Preview photograph of ${app.fullName}`}
+                          aria-label={`Preview photograph of ${app.fullName}`}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '50%'
+                          }}
+                        >
+                          <img
+                            src={`/api/v1/admin/applications/${app.id}/files/PHOTO`}
+                            alt={app.fullName}
+                            onError={e => {
+                              e.currentTarget.style.display = 'none';
+                              if (e.currentTarget.nextSibling) {
+                                e.currentTarget.nextSibling.style.display = 'inline-flex';
+                              }
+                            }}
+                            style={{
+                              width: '36px',
+                              height: '36px',
+                              borderRadius: '50%',
+                              objectFit: 'cover',
+                              border: '1.5px solid var(--primary-border)',
+                              boxShadow: 'var(--shadow-sm)'
+                            }}
+                          />
+                          <span
+                            style={{
+                              display: 'none',
+                              width: '36px',
+                              height: '36px',
+                              borderRadius: '50%',
+                              background: 'var(--bg-subtle)',
+                              border: '1px solid var(--border)',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: 'var(--text-muted)'
+                            }}
+                          >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                              <circle cx="12" cy="7" r="4" />
+                            </svg>
+                          </span>
+                        </button>
+                      </td>
                       <td style={{ fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--secondary)' }}>
                         {app.srNo}
                       </td>
@@ -237,6 +298,14 @@ export default function ApplicationList() {
           </>
         )}
       </div>
+
+      {previewModal && (
+        <ImagePreviewModal
+          src={previewModal.src}
+          title={previewModal.title}
+          onClose={() => setPreviewModal(null)}
+        />
+      )}
     </div>
   );
 }

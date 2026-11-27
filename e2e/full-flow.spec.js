@@ -102,6 +102,15 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(tableRow).toContainText(srNo);
     await expect(tableRow).toContainText(applicantName);
 
+    // Verify photo thumbnail in table and test modal preview from list
+    const photoThumbnail = tableRow.locator('button[aria-label*="Preview photograph"]');
+    await expect(photoThumbnail).toBeVisible();
+    await photoThumbnail.click();
+    await expect(page.locator('[role="dialog"]')).toBeVisible();
+    await expect(page.locator('[role="dialog"] h3')).toContainText('Photo Preview');
+    await page.click('[role="dialog"] button:has-text("Close")');
+    await expect(page.locator('[role="dialog"]')).not.toBeVisible();
+
     // ----------------------------------------------------
     // 4. View Detail
     // ----------------------------------------------------
@@ -111,8 +120,15 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     // Assert applicant details and masked PAN
     await expect(page.locator('h2')).toContainText(srNo);
     await expect(page.locator('text=****777K')).toBeVisible();
-    await expect(page.locator('img[alt="Applicant"]')).toBeVisible();
+    await expect(page.locator('img[alt="Applicant"]').first()).toBeVisible();
     await expect(page.locator('img[alt="Signature"]')).toBeVisible();
+
+    // Verify click to zoom / preview photograph in detail view
+    await page.click('div[aria-label="Enlarge applicant photograph"]');
+    await expect(page.locator('[role="dialog"]')).toBeVisible();
+    await expect(page.locator('[role="dialog"] h3')).toContainText('Photograph');
+    await page.click('[role="dialog"] button:has-text("Close")');
+    await expect(page.locator('[role="dialog"]')).not.toBeVisible();
 
     // Reveal PAN
     await page.click('button:has-text("Reveal PAN")');

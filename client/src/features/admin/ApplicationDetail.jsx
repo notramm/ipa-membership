@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import SiteHeader from '../../components/SiteHeader.jsx';
+import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
 import {
   fetchApplicationDetail,
   revealApplicationPan,
@@ -17,6 +18,9 @@ export default function ApplicationDetail() {
   const [revealing, setRevealing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [previewModal, setPreviewModal] = useState(null);
+  const [photoError, setPhotoError] = useState(false);
+  const [sigError, setSigError] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -202,13 +206,59 @@ export default function ApplicationDetail() {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-            <div>
-              <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                Application Registration ID
-              </span>
-              <h2 style={{ color: 'var(--secondary)', margin: '0.15rem 0', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
-                {d.srNo}
-              </h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Preview applicant photograph"
+                title="Click to preview photograph"
+                onClick={() => setPreviewModal({ src: photoSrc, title: `${d.fullName} — Photograph` })}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPreviewModal({ src: photoSrc, title: `${d.fullName} — Photograph` });
+                  }
+                }}
+                style={{
+                  width: '58px',
+                  height: '58px',
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  border: '2px solid var(--primary)',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                  boxShadow: 'var(--shadow-sm)',
+                  background: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                {!photoError ? (
+                  <img
+                    src={photoSrc}
+                    alt={d.fullName}
+                    onError={() => setPhotoError(true)}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-muted)' }}>
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                )}
+              </div>
+              <div>
+                <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                  Application Registration ID
+                </span>
+                <h2 style={{ color: 'var(--secondary)', margin: '0.15rem 0', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                  {d.srNo}
+                </h2>
+                <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text)' }}>
+                  {d.fullName}
+                </div>
+              </div>
             </div>
             <div style={{ textAlign: 'right' }}>
               <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
@@ -264,39 +314,159 @@ export default function ApplicationDetail() {
             </tbody>
           </table>
 
-          {/* Photos and Signatures */}
+          {/* Photos and Signatures with Interactive Previews */}
           <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1.25rem' }}>
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.35rem' }}>Applicant Photograph</p>
-              <img
-                src={photoSrc}
-                alt="Applicant"
-                style={{
-                  width: '150px',
-                  height: '150px',
-                  objectFit: 'cover',
-                  border: '1.5px solid var(--primary-border)',
-                  borderRadius: 'var(--radius)',
-                  boxShadow: 'var(--shadow-sm)'
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Applicant Photograph</p>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Enlarge applicant photograph"
+                title="Click to enlarge photograph"
+                onClick={() => setPreviewModal({ src: photoSrc, title: `${d.fullName} — Photograph` })}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPreviewModal({ src: photoSrc, title: `${d.fullName} — Photograph` });
+                  }
                 }}
-              />
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.35rem' }}>Applicant Signature</p>
-              <img
-                src={signatureSrc}
-                alt="Signature"
                 style={{
-                  width: '180px',
-                  height: '80px',
-                  objectFit: 'contain',
-                  border: '1.5px solid var(--primary-border)',
+                  position: 'relative',
+                  width: '160px',
+                  height: '160px',
                   borderRadius: 'var(--radius)',
-                  background: '#ffffff',
+                  overflow: 'hidden',
+                  border: '1.5px solid var(--primary-border)',
+                  cursor: 'pointer',
                   boxShadow: 'var(--shadow-sm)',
-                  padding: '0.25rem'
+                  background: '#f8f9fa',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'transform 0.15s ease, box-shadow 0.15s ease'
                 }}
-              />
+              >
+                {!photoError ? (
+                  <img
+                    src={photoSrc}
+                    alt="Applicant"
+                    onError={() => setPhotoError(true)}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover'
+                    }}
+                  />
+                ) : (
+                  <div style={{ padding: '1rem', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 0.4rem', display: 'block' }}>
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    Photo Unavailable
+                  </div>
+                )}
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    background: 'rgba(17, 74, 52, 0.85)',
+                    color: '#ffffff',
+                    fontSize: '0.72rem',
+                    padding: '0.25rem 0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.3rem',
+                    fontWeight: 500
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    <line x1="11" y1="8" x2="11" y2="14" />
+                    <line x1="8" y1="11" x2="14" y2="11" />
+                  </svg>
+                  Click to Zoom
+                </div>
+              </div>
+            </div>
+
+            <div style={{ textAlign: 'center' }}>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Applicant Signature</p>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Enlarge applicant signature"
+                title="Click to enlarge signature"
+                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` });
+                  }
+                }}
+                style={{
+                  position: 'relative',
+                  width: '210px',
+                  height: '100px',
+                  borderRadius: 'var(--radius)',
+                  overflow: 'hidden',
+                  border: '1.5px solid var(--primary-border)',
+                  cursor: 'pointer',
+                  boxShadow: 'var(--shadow-sm)',
+                  background: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '0.25rem',
+                  transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+                }}
+              >
+                {!sigError ? (
+                  <img
+                    src={signatureSrc}
+                    alt="Signature"
+                    onError={() => setSigError(true)}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain'
+                    }}
+                  />
+                ) : (
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                    Signature Unavailable
+                  </div>
+                )}
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    background: 'rgba(17, 74, 52, 0.85)',
+                    color: '#ffffff',
+                    fontSize: '0.72rem',
+                    padding: '0.25rem 0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.3rem',
+                    fontWeight: 500
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    <line x1="11" y1="8" x2="11" y2="14" />
+                    <line x1="8" y1="11" x2="14" y2="11" />
+                  </svg>
+                  Click to Zoom
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -352,6 +522,14 @@ export default function ApplicationDetail() {
           </table>
         </div>
       </div>
+
+      {previewModal && (
+        <ImagePreviewModal
+          src={previewModal.src}
+          title={previewModal.title}
+          onClose={() => setPreviewModal(null)}
+        />
+      )}
     </div>
   );
 }
