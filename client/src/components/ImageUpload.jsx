@@ -5,12 +5,6 @@ const ACCEPT = 'image/jpeg,image/png';
 const MAX_SIZES = { PHOTO: LIMITS.PHOTO_MAX_BYTES, SIGNATURE: LIMITS.SIGNATURE_MAX_BYTES };
 const MAX_LABELS = { PHOTO: '2MB', SIGNATURE: '1MB' };
 
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
 export default function ImageUpload({ kind, label, required, value, onChange, error }) {
   const [preview, setPreview] = useState(value?.preview || null);
   const [localError, setLocalError] = useState('');
@@ -22,7 +16,7 @@ export default function ImageUpload({ kind, label, required, value, onChange, er
 
     setLocalError('');
 
-    // Client-side type check (by MIME type reported by browser)
+    // Client-side type check
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
       setLocalError('File must be a JPEG or PNG image.');
       return;
@@ -68,14 +62,30 @@ export default function ImageUpload({ kind, label, required, value, onChange, er
         {preview ? (
           <>
             <img src={preview} alt={`${label} preview`} className="upload-box__preview" />
-            <p className="upload-box__meta text-muted mt-1">Click to replace</p>
+            <p className="upload-box__meta text-muted mt-1">Click to replace file</p>
           </>
         ) : (
-          <p className="upload-box__label">
-            <strong>Click to upload</strong> or drag and drop<br />
-            <span>JPEG or PNG, max {MAX_LABELS[kind]}</span>
-            {kind === 'PHOTO' && <span style={{ display: 'block' }}>Min 300×300 px</span>}
-          </p>
+          <div>
+            <div className="upload-box__icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p className="upload-box__label">
+              <strong>Click to upload</strong> or drag and drop<br />
+              <span>JPEG or PNG, max {MAX_LABELS[kind]}</span>
+              {kind === 'PHOTO' && <span style={{ display: 'block', fontSize: '0.78rem' }}>Min 300×300 px</span>}
+            </p>
+          </div>
         )}
       </div>
 

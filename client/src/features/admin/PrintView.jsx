@@ -16,11 +16,11 @@ export default function PrintView() {
   }, [id]);
 
   if (loading) {
-    return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading print preview…</div>;
+    return <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'var(--font-display)' }}>Loading print preview…</div>;
   }
 
   if (!app) {
-    return <div style={{ padding: '2rem', textAlign: 'center' }}>Application not found.</div>;
+    return <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'var(--font-display)' }}>Application not found.</div>;
   }
 
   const d = app;
@@ -28,14 +28,23 @@ export default function PrintView() {
   const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '1.5rem', background: '#fff', color: '#000', fontFamily: 'serif' }}>
+    <div style={{ maxWidth: '820px', margin: '0 auto', padding: '1.5rem', background: '#fff', color: '#16201b', fontFamily: 'var(--font-body)' }}>
       {/* Screen-only top action bar */}
-      <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', borderBottom: '1px solid #ccc', paddingBottom: '0.75rem' }}>
-        <Link to={`/admin/applications/${id}`} className="btn btn--outline" style={{ fontSize: '0.8rem' }}>
+      <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', borderBottom: '1px solid #dcd6c5', paddingBottom: '0.85rem' }}>
+        <Link to={`/admin/applications/${id}`} className="btn btn--outline" style={{ fontSize: '0.82rem' }}>
           ← Back to Application
         </Link>
-        <button className="btn btn--primary" onClick={() => window.print()} style={{ fontSize: '0.8rem' }}>
-          🖨️ Print / Save to PDF
+        <button
+          className="btn btn--primary"
+          onClick={() => window.print()}
+          style={{ fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          Print / Save to PDF
         </button>
       </div>
 
@@ -43,34 +52,34 @@ export default function PrintView() {
         @media print {
           .no-print { display: none !important; }
           body { background: #fff !important; }
-          @page { size: A4; margin: 1.5cm; }
+          @page { size: A4; margin: 1.2cm; }
         }
-        .print-section { margin-bottom: 1.25rem; border: 1px solid #333; padding: 0.75rem; }
-        .print-section-title { font-weight: bold; text-transform: uppercase; font-size: 0.9rem; border-bottom: 1px solid #333; padding-bottom: 0.25rem; margin-bottom: 0.5rem; }
-        .print-grid { display: grid; grid-template-columns: 140px 1fr; gap: 0.35rem 0.5rem; font-size: 0.82rem; }
-        .print-label { font-weight: bold; }
+        .print-section { margin-bottom: 1.25rem; border: 1px solid #222; padding: 0.85rem; border-radius: 4px; }
+        .print-section-title { font-weight: 700; text-transform: uppercase; font-size: 0.88rem; border-bottom: 1px solid #333; padding-bottom: 0.3rem; margin-bottom: 0.6rem; letter-spacing: -0.01em; }
+        .print-grid { display: grid; grid-template-columns: 150px 1fr; gap: 0.35rem 0.6rem; font-size: 0.84rem; }
+        .print-label { font-weight: 600; color: #222; }
       ` }} />
 
       {/* Header */}
-      <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-        <div style={{ fontSize: '0.8rem', textAlign: 'right' }}>Regd. No. {ORG_CONFIG.regdNo}</div>
-        <h1 style={{ fontSize: '1.4rem', fontWeight: 'bold', margin: '0.2rem 0', textTransform: 'uppercase' }}>
+      <div style={{ textAlign: 'center', borderBottom: '2px solid #114A34', paddingBottom: '0.65rem', marginBottom: '1.25rem' }}>
+        <div style={{ fontSize: '0.8rem', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>Regd. No. {ORG_CONFIG.regdNo}</div>
+        <h1 style={{ fontSize: '1.45rem', fontWeight: 700, margin: '0.2rem 0', textTransform: 'uppercase', letterSpacing: '-0.02em', color: '#114A34' }}>
           {ORG_CONFIG.title}
         </h1>
-        <div style={{ fontSize: '0.85rem' }}>{ORG_CONFIG.subtitle}</div>
-        <div style={{ fontSize: '0.75rem', marginTop: '0.2rem' }}>{ORG_CONFIG.contact.headOffice}</div>
-        <div style={{ fontSize: '0.75rem' }}>
+        <div style={{ fontSize: '0.88rem', fontStyle: 'italic', color: '#444' }}>{ORG_CONFIG.subtitle}</div>
+        <div style={{ fontSize: '0.76rem', marginTop: '0.25rem' }}>{ORG_CONFIG.contact.headOffice}</div>
+        <div style={{ fontSize: '0.76rem' }}>
           Off: {ORG_CONFIG.contact.officePhone} | Mob: {ORG_CONFIG.contact.mobile} | Email: {ORG_CONFIG.contact.email}
         </div>
-        <div style={{ fontSize: '1rem', fontWeight: 'bold', marginTop: '0.5rem', textTransform: 'uppercase' }}>
+        <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderTop: '1px solid #bbb', paddingTop: '0.5rem' }}>
           MEMBERSHIP REGISTRATION FORM
         </div>
       </div>
 
       {/* S.R. Number row */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '0.9rem', fontWeight: 'bold' }}>
-        <div>S.R. No.: <span style={{ textDecoration: 'underline' }}>{d.srNo}</span></div>
-        <div>Date: <span>{d.declaredOn}</span></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.85rem', fontSize: '0.92rem', fontWeight: 700 }}>
+        <div>S.R. No.: <span style={{ textDecoration: 'underline', fontFamily: 'var(--font-mono)' }}>{d.srNo}</span></div>
+        <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{d.declaredOn}</span></div>
       </div>
 
       {/* Page 1: Personal Details */}
@@ -79,10 +88,10 @@ export default function PrintView() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
           <div className="print-grid" style={{ flex: 1 }}>
             <div className="print-label">Full Name:</div><div>{d.fullName}</div>
-            <div className="print-label">Date of Birth:</div><div>{d.dateOfBirth}</div>
+            <div className="print-label">Date of Birth:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.dateOfBirth}</div>
             <div className="print-label">Sex:</div><div>{d.sex}</div>
-            <div className="print-label">PAN No.:</div><div>{d.panMasked || '—'}</div>
-            <div className="print-label">Contact No.:</div><div>{d.contactNo}</div>
+            <div className="print-label">PAN No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.panMasked || '—'}</div>
+            <div className="print-label">Contact No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.contactNo}</div>
             <div className="print-label">Email:</div><div>{d.email}</div>
             <div className="print-label">Address:</div><div>{d.address}</div>
             <div className="print-label">Country:</div><div>{d.country}</div>
@@ -94,9 +103,9 @@ export default function PrintView() {
             <img
               src={photoSrc}
               alt="Photo"
-              style={{ width: '110px', height: '130px', objectFit: 'cover', border: '1px solid #000' }}
+              style={{ width: '110px', height: '130px', objectFit: 'cover', border: '1px solid #000', borderRadius: '2px' }}
             />
-            <div style={{ fontSize: '0.7rem', marginTop: '0.2rem' }}>Photograph</div>
+            <div style={{ fontSize: '0.72rem', marginTop: '0.25rem', color: '#555' }}>Photograph</div>
           </div>
         </div>
       </div>
@@ -122,14 +131,14 @@ export default function PrintView() {
       {/* Page 3: Declaration & Signatures */}
       <div className="print-section">
         <div className="print-section-title">Page 3 — Declaration &amp; Signatures</div>
-        <p style={{ fontSize: '0.78rem', fontStyle: 'italic', marginBottom: '0.75rem', lineHeight: '1.4' }}>
+        <p style={{ fontSize: '0.8rem', fontStyle: 'italic', marginBottom: '0.85rem', lineHeight: '1.45', color: '#333' }}>
           I, {d.declarationName}, declare that all the information furnished in this form is true to the best of my knowledge and belief.
           I have read the terms, conditions and rules, and will abide by them and work in the interest of the organization.
         </p>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '1.5rem', fontSize: '0.82rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '1.5rem', fontSize: '0.84rem' }}>
           <div>
-            <div>Date: {d.declaredOn}</div>
+            <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{d.declaredOn}</span></div>
             <div>Place: {d.place}</div>
           </div>
 
@@ -139,21 +148,21 @@ export default function PrintView() {
               alt="Applicant Signature"
               style={{ width: '130px', height: '50px', objectFit: 'contain' }}
             />
-            <div style={{ borderTop: '1px solid #000', width: '150px', paddingTop: '0.2rem', marginTop: '0.2rem' }}>
+            <div style={{ borderTop: '1px solid #000', width: '150px', paddingTop: '0.25rem', marginTop: '0.25rem', fontSize: '0.8rem' }}>
               Signature of Applicant
             </div>
           </div>
         </div>
 
-        {/* Blank Chairman & Secretary signature lines per UI.md */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '3rem', paddingTop: '1rem', borderTop: '1px dashed #666', fontSize: '0.85rem' }}>
+        {/* Blank Chairman & Secretary signature lines */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '3.5rem', paddingTop: '1.25rem', borderTop: '1px dashed #666', fontSize: '0.88rem' }}>
           <div style={{ textAlign: 'center', width: '200px' }}>
-            <div style={{ borderTop: '1px solid #000', paddingTop: '0.3rem' }}>
+            <div style={{ borderTop: '1px solid #000', paddingTop: '0.35rem' }}>
               Signature of Chairman
             </div>
           </div>
           <div style={{ textAlign: 'center', width: '200px' }}>
-            <div style={{ borderTop: '1px solid #000', paddingTop: '0.3rem' }}>
+            <div style={{ borderTop: '1px solid #000', paddingTop: '0.35rem' }}>
               Signature of Secretary
             </div>
           </div>

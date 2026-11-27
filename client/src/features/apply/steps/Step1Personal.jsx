@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Field, Input, Select, Textarea } from '../../../components/FormField.jsx';
 import ImageUpload from '../../../components/ImageUpload.jsx';
+import DatePicker from '../../../components/DatePicker.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -45,12 +46,12 @@ export default function Step1Personal({ data, files, onNext }) {
           </Field>
 
           <div className="field-row">
-            <Field id="dateOfBirth" label="Date of Birth" required error={errors.dateOfBirth?.message}>
-              <Input
+            <Field id="dateOfBirth" label="Date of Birth" required error={errors.dateOfBirth?.message} hint="Type YYYY-MM-DD or select from calendar">
+              <DatePicker
                 id="dateOfBirth"
-                type="date"
                 error={errors.dateOfBirth}
                 max={`${CURRENT_YEAR - 18}-12-31`}
+                min="1940-01-01"
                 {...register('dateOfBirth', { required: 'Date of birth is required' })}
               />
             </Field>

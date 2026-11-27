@@ -75,11 +75,12 @@ export default function ApplicationDetail() {
 
   if (loading) {
     return (
-      <div className="page">
+      <div className="page" style={{ maxWidth: '880px' }}>
         <SiteHeader />
-        <div className="text-center" style={{ padding: '3rem' }}>
-          <span className="spinner" style={{ borderColor: 'var(--navy)', borderTopColor: 'transparent' }} />
-          <p className="text-muted mt-1">Loading application…</p>
+        <div className="form-body" style={{ padding: '2rem 1.5rem' }}>
+          <div className="skeleton" style={{ height: '70px', marginBottom: '1.5rem' }} />
+          <div className="skeleton" style={{ height: '220px', marginBottom: '1.5rem' }} />
+          <div className="skeleton" style={{ height: '180px' }} />
         </div>
       </div>
     );
@@ -102,24 +103,28 @@ export default function ApplicationDetail() {
   const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
 
   return (
-    <div className="page" style={{ maxWidth: '850px' }}>
+    <div className="page" style={{ maxWidth: '880px' }}>
       <SiteHeader />
       <div className="form-body">
         {/* Top actions toolbar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <Link to="/admin/applications" className="btn btn--outline" style={{ fontSize: '0.8rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <Link to="/admin/applications" className="btn btn--outline" style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}>
             ← Back to Applications
           </Link>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <Link to={`/admin/applications/${id}/print`} className="btn btn--outline" style={{ fontSize: '0.8rem' }}>
-              🖨️ Printable A4 View
+          <div style={{ display: 'flex', gap: '0.6rem' }}>
+            <Link
+              to={`/admin/applications/${id}/print`}
+              className="btn btn--outline"
+              style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}
+            >
+              Printable A4 View
             </Link>
             <button
               className="btn btn--danger"
-              style={{ fontSize: '0.8rem' }}
+              style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}
               onClick={() => setShowDeleteModal(true)}
             >
-              🗑️ Delete
+              Delete
             </button>
           </div>
         </div>
@@ -130,7 +135,8 @@ export default function ApplicationDetail() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(0,0,0,0.5)',
+              background: 'rgba(10, 30, 20, 0.65)',
+              backdropFilter: 'blur(4px)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -140,27 +146,28 @@ export default function ApplicationDetail() {
           >
             <div
               style={{
-                background: '#fff',
-                borderRadius: '8px',
-                padding: '1.5rem',
-                maxWidth: '440px',
+                background: '#ffffff',
+                borderRadius: 'var(--radius)',
+                padding: '1.75rem',
+                maxWidth: '460px',
                 width: '100%',
-                boxShadow: '0 4px 20px rgba(0,0,0,0.2)'
+                boxShadow: 'var(--shadow-lg)',
+                border: '1px solid var(--border)'
               }}
               role="dialog"
               aria-modal="true"
               aria-labelledby="delete-title"
             >
-              <h3 id="delete-title" style={{ color: 'var(--error)', marginBottom: '0.75rem' }}>
+              <h3 id="delete-title" style={{ color: 'var(--error)', marginBottom: '0.75rem', fontFamily: 'var(--font-display)' }}>
                 Confirm Application Deletion
               </h3>
-              <p style={{ fontSize: '0.9rem', marginBottom: '1rem', lineHeight: '1.5' }}>
+              <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: '1.55', color: 'var(--text)' }}>
                 Are you sure you want to permanently delete the application for:
                 <br />
                 <strong>{d.fullName}</strong> (S.R. No. <strong>{d.srNo}</strong>)?
                 <br />
-                <span className="text-muted" style={{ fontSize: '0.8rem' }}>
-                  This action removes all database records and stored image files permanently.
+                <span className="text-muted" style={{ display: 'block', marginTop: '0.4rem', fontSize: '0.8rem' }}>
+                  This action permanently removes all database records and stored image files from secure S3 storage.
                 </span>
               </p>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
@@ -176,23 +183,40 @@ export default function ApplicationDetail() {
                   onClick={handleDeleteConfirm}
                   disabled={deleting}
                 >
-                  {deleting ? <><span className="spinner" /> Deleting…</> : 'Yes, Delete Permanently'}
+                  {deleting ? 'Deleting…' : 'Yes, Delete Permanently'}
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Header Summary */}
-        <div style={{ background: '#f4f7fc', border: '1px solid var(--border)', borderRadius: '4px', padding: '1rem', marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+        {/* Header Summary Banner */}
+        <div
+          style={{
+            background: 'var(--bg-subtle)',
+            border: '1.5px solid var(--primary-border)',
+            borderRadius: 'var(--radius)',
+            padding: '1.25rem',
+            marginBottom: '1.5rem',
+            boxShadow: 'var(--shadow-sm)'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
-              <span className="text-muted" style={{ fontSize: '0.78rem' }}>APPLICATION S.R. NUMBER</span>
-              <h2 style={{ color: 'var(--navy)', margin: '0.1rem 0' }}>{d.srNo}</h2>
+              <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                Application Registration ID
+              </span>
+              <h2 style={{ color: 'var(--secondary)', margin: '0.15rem 0', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                {d.srNo}
+              </h2>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <span className="text-muted" style={{ fontSize: '0.78rem' }}>SUBMITTED ON</span>
-              <p style={{ margin: 0, fontWeight: 600 }}>{new Date(d.createdAt).toLocaleString('en-IN')}</p>
+              <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                Submission Timestamp
+              </span>
+              <p style={{ margin: 0, fontWeight: 600, fontFamily: 'var(--font-mono)', fontSize: '0.88rem' }}>
+                {new Date(d.createdAt).toLocaleString('en-IN')}
+              </p>
             </div>
           </div>
         </div>
@@ -203,23 +227,27 @@ export default function ApplicationDetail() {
           <table className="review-table">
             <tbody>
               <tr><th>Full Name</th><td>{d.fullName}</td></tr>
-              <tr><th>Date of Birth</th><td>{d.dateOfBirth}</td></tr>
+              <tr><th>Date of Birth</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.dateOfBirth}</td></tr>
               <tr><th>Sex</th><td>{d.sex}</td></tr>
               <tr>
                 <th>PAN No.</th>
                 <td>
                   {revealedPan ? (
-                    <strong style={{ letterSpacing: '0.05em' }}>{revealedPan}</strong>
+                    <strong style={{ fontFamily: 'var(--font-mono)', letterSpacing: '0.05em', color: 'var(--secondary)' }}>
+                      {revealedPan}
+                    </strong>
                   ) : d.hasPan ? (
                     <span>
-                      <code>{d.panMasked}</code>{' '}
+                      <code style={{ fontFamily: 'var(--font-mono)', letterSpacing: '0.08em', background: 'var(--bg-subtle)', padding: '0.2rem 0.4rem', borderRadius: '4px' }}>
+                        {d.panMasked}
+                      </code>{' '}
                       <button
                         className="btn btn--outline"
-                        style={{ padding: '0.15rem 0.5rem', fontSize: '0.72rem', marginLeft: '0.5rem' }}
+                        style={{ padding: '0.2rem 0.6rem', fontSize: '0.74rem', marginLeft: '0.5rem' }}
                         onClick={handleRevealPan}
                         disabled={revealing}
                       >
-                        {revealing ? 'Revealing…' : '👁️ Reveal PAN'}
+                        {revealing ? 'Revealing…' : 'Reveal PAN'}
                       </button>
                     </span>
                   ) : (
@@ -227,7 +255,7 @@ export default function ApplicationDetail() {
                   )}
                 </td>
               </tr>
-              <tr><th>Contact No.</th><td>{d.contactNo}</td></tr>
+              <tr><th>Contact No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.contactNo}</td></tr>
               <tr><th>Email</th><td>{d.email}</td></tr>
               <tr><th>Address</th><td>{d.address}</td></tr>
               <tr><th>Country</th><td>{d.country}</td></tr>
@@ -237,21 +265,37 @@ export default function ApplicationDetail() {
           </table>
 
           {/* Photos and Signatures */}
-          <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+          <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1.25rem' }}>
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.3rem' }}>Photograph</p>
+              <p className="field__label" style={{ marginBottom: '0.35rem' }}>Applicant Photograph</p>
               <img
                 src={photoSrc}
                 alt="Applicant"
-                style={{ width: '150px', height: '150px', objectFit: 'cover', border: '1px solid var(--border)', borderRadius: '4px' }}
+                style={{
+                  width: '150px',
+                  height: '150px',
+                  objectFit: 'cover',
+                  border: '1.5px solid var(--primary-border)',
+                  borderRadius: 'var(--radius)',
+                  boxShadow: 'var(--shadow-sm)'
+                }}
               />
             </div>
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.3rem' }}>Signature</p>
+              <p className="field__label" style={{ marginBottom: '0.35rem' }}>Applicant Signature</p>
               <img
                 src={signatureSrc}
                 alt="Signature"
-                style={{ width: '150px', height: '75px', objectFit: 'contain', border: '1px solid var(--border)', borderRadius: '4px', background: '#fff' }}
+                style={{
+                  width: '180px',
+                  height: '80px',
+                  objectFit: 'contain',
+                  border: '1.5px solid var(--primary-border)',
+                  borderRadius: 'var(--radius)',
+                  background: '#ffffff',
+                  boxShadow: 'var(--shadow-sm)',
+                  padding: '0.25rem'
+                }}
               />
             </div>
           </div>
@@ -297,10 +341,10 @@ export default function ApplicationDetail() {
           <h3 className="form-section__title">3. Declaration & Consents (Paper Page 3)</h3>
           <table className="review-table">
             <tbody>
-              <tr><th>Declaration Name</th><td>{d.declarationName}</td></tr>
+              <tr><th>Declaration Name</th><td style={{ fontWeight: 600 }}>{d.declarationName}</td></tr>
               <tr><th>Place</th><td>{d.place}</td></tr>
-              <tr><th>Declared On</th><td>{d.declaredOn}</td></tr>
-              <tr><th>Age Confirmed (&ge; 18)</th><td>Yes</td></tr>
+              <tr><th>Declared On</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.declaredOn}</td></tr>
+              <tr><th>Age Confirmed (&ge; 18)</th><td>Confirmed Yes</td></tr>
               <tr><th>No Criminal Background</th><td>Declared Yes</td></tr>
               <tr><th>Terms Accepted</th><td>Yes (Version: {d.termsVersion})</td></tr>
               <tr><th>Privacy Consented</th><td>Yes (Version: {d.privacyVersion})</td></tr>

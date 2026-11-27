@@ -73,4 +73,28 @@ test.describe('Mobile Form Submission at 360px width', () => {
     await expect(page.locator('.success-box__sr')).toHaveText(/^IPA-\d{4}-\d{6}$/);
     await expect(page.locator('.success-box__note')).toContainText('you are not yet a member');
   });
+
+  test('supports both typing and selecting via custom DatePicker popover', async ({ page }) => {
+    await page.goto('/apply');
+
+    // 1. Direct typing
+    await page.fill('#dateOfBirth', '1992-04-18');
+    await expect(page.locator('#dateOfBirth')).toHaveValue('1992-04-18');
+
+    // 2. Open calendar popup
+    await page.click('button[aria-label="Open calendar to select date"]');
+    await expect(page.locator('.date-picker-popover')).toBeVisible();
+
+    // 3. Select month and year via dropdowns
+    await page.selectOption('select[aria-label="Select month"]', '9'); // October
+    await page.selectOption('select[aria-label="Select year"]', '1994');
+
+    // 4. Click day 25
+    await page.click('button.date-picker-day[data-date="1994-10-25"]');
+
+    // Popover closes and input is updated
+    await expect(page.locator('.date-picker-popover')).not.toBeVisible();
+    await expect(page.locator('#dateOfBirth')).toHaveValue('1994-10-25');
+  });
 });
+

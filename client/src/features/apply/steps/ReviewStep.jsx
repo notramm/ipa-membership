@@ -18,13 +18,15 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
       <div className="form-body">
         <div className="form-section">
           <h2 className="form-section__title">Review Your Application</h2>
-          <p className="text-muted">Please review before submitting. Use Back to correct any detail.</p>
+          <p className="text-muted" style={{ marginBottom: '1rem' }}>
+            Please verify all details carefully before final submission. Use the Back button to make corrections.
+          </p>
         </div>
 
         {error && <div className="alert alert--error">{error}</div>}
 
         <div className="form-section">
-          <h3 className="form-section__title">Personal</h3>
+          <h3 className="form-section__title">Personal Details</h3>
           <table className="review-table">
             <tbody>
               <Row label="Name" value={d.fullName} />
@@ -41,17 +43,39 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
           </table>
 
           {(photoUrl || sigUrl) && (
-            <div className="field-row" style={{ marginTop: '0.5rem', gap: '1rem' }}>
+            <div className="field-row" style={{ marginTop: '1rem', gap: '1.25rem' }}>
               {photoUrl && (
                 <div style={{ textAlign: 'center' }}>
-                  <p className="text-muted" style={{ marginBottom: '0.25rem' }}>Photograph</p>
-                  <img src={photoUrl} alt="Photograph" style={{ maxWidth: '120px', border: '1px solid #ccc', borderRadius: '4px' }} />
+                  <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Photograph</p>
+                  <img
+                    src={photoUrl}
+                    alt="Photograph"
+                    style={{
+                      maxWidth: '120px',
+                      maxHeight: '120px',
+                      border: '1.5px solid var(--primary-border)',
+                      borderRadius: 'var(--radius)',
+                      boxShadow: 'var(--shadow-sm)'
+                    }}
+                  />
                 </div>
               )}
               {sigUrl && (
                 <div style={{ textAlign: 'center' }}>
-                  <p className="text-muted" style={{ marginBottom: '0.25rem' }}>Signature</p>
-                  <img src={sigUrl} alt="Signature" style={{ maxWidth: '120px', border: '1px solid #ccc', borderRadius: '4px' }} />
+                  <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Signature</p>
+                  <img
+                    src={sigUrl}
+                    alt="Signature"
+                    style={{
+                      maxWidth: '150px',
+                      maxHeight: '60px',
+                      border: '1.5px solid var(--primary-border)',
+                      borderRadius: 'var(--radius)',
+                      boxShadow: 'var(--shadow-sm)',
+                      background: '#fff',
+                      padding: '0.2rem'
+                    }}
+                  />
                 </div>
               )}
             </div>
@@ -59,7 +83,7 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
         </div>
 
         <div className="form-section">
-          <h3 className="form-section__title">Background</h3>
+          <h3 className="form-section__title">Background &amp; Office</h3>
           <table className="review-table">
             <tbody>
               {d.officeAddressContact && <Row label="Office Address" value={d.officeAddressContact} />}
@@ -78,7 +102,7 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
         </div>
 
         <div className="form-section">
-          <h3 className="form-section__title">Declaration</h3>
+          <h3 className="form-section__title">Declaration &amp; Consents</h3>
           <table className="review-table">
             <tbody>
               <Row label="Declaration Name" value={d.declarationName} />
@@ -95,7 +119,7 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
       <div className="form-nav">
         <button className="btn btn--outline" onClick={onBack} disabled={loading}>← Back</button>
         <button className="btn btn--primary" onClick={onSubmit} disabled={loading}>
-          {loading ? <><span className="spinner" /> Submitting…</> : 'Submit Application'}
+          {loading ? 'Submitting Application…' : 'Submit Application'}
         </button>
       </div>
     </div>

@@ -74,21 +74,30 @@ export default function ApplicationList() {
   }
 
   return (
-    <div className="page" style={{ maxWidth: '850px' }}>
+    <div className="page" style={{ maxWidth: '880px' }}>
       <SiteHeader />
       <div className="form-body">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 className="form-section__title" style={{ margin: 0, border: 'none' }}>
-            Submitted Applications ({totalCount})
-          </h2>
-          <button className="btn btn--outline" style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }} onClick={handleLogout}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+          <div>
+            <h2 className="form-section__title" style={{ margin: 0, border: 'none', padding: 0 }}>
+              Submitted Applications ({totalCount})
+            </h2>
+            <p className="text-muted" style={{ fontSize: '0.8rem', marginTop: '0.15rem' }}>
+              Archive records & verification registry
+            </p>
+          </div>
+          <button
+            className="btn btn--outline"
+            style={{ fontSize: '0.8rem', padding: '0.35rem 0.8rem' }}
+            onClick={handleLogout}
+          >
             Log Out
           </button>
         </div>
 
         {error && <div className="alert alert--error">{error}</div>}
 
-        <div className="field" style={{ marginBottom: '1rem' }}>
+        <div className="field" style={{ marginBottom: '1.25rem', position: 'relative' }}>
           <input
             type="search"
             className="field__input"
@@ -96,22 +105,88 @@ export default function ApplicationList() {
             value={searchName}
             onChange={e => setSearchName(e.target.value)}
             aria-label="Search by applicant name"
+            style={{ paddingLeft: '2.4rem' }}
           />
+          <div
+            style={{
+              position: 'absolute',
+              left: '0.8rem',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--text-muted)',
+              pointerEvents: 'none',
+              display: 'flex'
+            }}
+            aria-hidden="true"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </div>
         </div>
 
         {loading ? (
-          <div className="text-center" style={{ padding: '2rem' }}>
-            <span className="spinner" style={{ borderColor: 'var(--navy)', borderTopColor: 'transparent' }} />
-            <p className="text-muted mt-1">Loading applications…</p>
+          <div style={{ padding: '0.5rem 0 1.5rem' }}>
+            <div className="skeleton skeleton-table-row" />
+            <div className="skeleton skeleton-table-row" />
+            <div className="skeleton skeleton-table-row" />
           </div>
         ) : applications.length === 0 ? (
-          <div className="alert alert--info text-center" style={{ padding: '2rem' }}>
-            {debouncedSearch ? 'No applications match your search.' : 'No applications submitted yet.'}
+          <div className="alert alert--info text-center" style={{ padding: '2.5rem 1rem' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                background: 'var(--primary-tint)',
+                color: 'var(--secondary)',
+                marginBottom: '0.5rem'
+              }}
+              aria-hidden="true"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
+            </div>
+            <p style={{ fontWeight: 600, color: 'var(--secondary)', margin: '0.25rem 0' }}>
+              {debouncedSearch ? 'No applications match your search.' : 'No applications submitted yet.'}
+            </p>
+            {debouncedSearch && (
+              <p className="text-muted" style={{ fontSize: '0.8rem' }}>
+                Try adjusting the spelling or clear the search query.
+              </p>
+            )}
           </div>
         ) : (
           <>
             <div style={{ overflowX: 'auto' }}>
-              <table className="review-table" style={{ fontSize: '0.85rem' }}>
+              <table className="review-table" style={{ fontSize: '0.88rem' }}>
                 <thead>
                   <tr>
                     <th>S.R. No.</th>
@@ -124,12 +199,18 @@ export default function ApplicationList() {
                 <tbody>
                   {applications.map(app => (
                     <tr key={app.id}>
-                      <td style={{ fontWeight: 600, color: 'var(--navy)' }}>{app.srNo}</td>
-                      <td>{app.fullName}</td>
-                      <td>{app.contactNo}</td>
-                      <td>{formatDate(app.createdAt)}</td>
+                      <td style={{ fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--secondary)' }}>
+                        {app.srNo}
+                      </td>
+                      <td style={{ fontWeight: 500 }}>{app.fullName}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>{app.contactNo}</td>
+                      <td style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{formatDate(app.createdAt)}</td>
                       <td style={{ textAlign: 'center' }}>
-                        <Link to={`/admin/applications/${app.id}`} className="btn btn--primary" style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem' }}>
+                        <Link
+                          to={`/admin/applications/${app.id}`}
+                          className="btn btn--primary"
+                          style={{ padding: '0.3rem 0.75rem', fontSize: '0.78rem' }}
+                        >
                           View
                         </Link>
                       </td>
@@ -140,23 +221,23 @@ export default function ApplicationList() {
             </div>
 
             {totalPages > 1 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.25rem' }}>
                 <button
                   className="btn btn--outline"
                   disabled={page <= 1}
                   onClick={() => setPage(p => Math.max(1, p - 1))}
-                  style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+                  style={{ fontSize: '0.82rem', padding: '0.35rem 0.85rem' }}
                 >
                   ← Previous
                 </button>
-                <span className="text-muted">
+                <span className="text-muted" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
                   Page {page} of {totalPages}
                 </span>
                 <button
                   className="btn btn--outline"
                   disabled={page >= totalPages}
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                  style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+                  style={{ fontSize: '0.82rem', padding: '0.35rem 0.85rem' }}
                 >
                   Next →
                 </button>
