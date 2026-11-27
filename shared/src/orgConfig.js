@@ -1,7 +1,7 @@
 export const ORG_CONFIG = {
   title: 'INDIAN PRESS ASSOCIATION',
-  subtitle: 'Regd.: By Govt. Of India',
-  regdNo: '1958', // Visible on photo 1 header
+  subtitle: 'Regd.: By Govt. Of India [UNCONFIRMED]',
+  regdNo: '1958 [UNCONFIRMED]', // Visible on photo 1 header; UNCONFIRMED per Q4 until official certificate is provided
   unconfirmed: true, // Marked UNCONFIRMED per Q4 until official certificate is provided
   formHeading: 'MEMBERSHIP REGISTRATION FORM',
   formSubheading: '(Form only to be filled by serious candidates)',

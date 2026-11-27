@@ -111,6 +111,13 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
                 pattern: {
                   value: /^\+[1-9][0-9]{7,14}$/,
                   message: 'Please enter your number with country code (e.g. +919876543210)'
+                },
+                validate: (v) => {
+                  if (!v) return true;
+                  if (v.startsWith('+91')) {
+                    return /^\+91[6-9]\d{9}$/.test(v) || 'For India (+91), enter a 10-digit mobile number starting with 6, 7, 8, or 9';
+                  }
+                  return true;
                 }
               })}
             />

@@ -113,7 +113,15 @@ export const step1Schema = z.object({
   contactNo: z
     .string({ required_error: 'Please enter your contact number' })
     .trim()
-    .regex(REGEX.PHONE, 'Please enter your mobile number with country code (e.g. +919876543210)'),
+    .regex(REGEX.PHONE, 'Please enter your mobile number with country code (e.g. +919876543210)')
+    .refine(v => {
+      if (v.startsWith('+91')) {
+        return REGEX.INDIA_PHONE.test(v);
+      }
+      return true;
+    }, {
+      message: 'For India (+91), please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9'
+    }),
 
   email: z
     .string({ required_error: 'Please enter your email address' })

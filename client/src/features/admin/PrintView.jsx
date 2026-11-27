@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchApplicationDetail } from '../../api/http.js';
-import { ORG_CONFIG } from '@ipa/shared';
+import { ORG_CONFIG, formatPhone } from '@ipa/shared';
 
 export default function PrintView() {
   const { id } = useParams();
@@ -91,7 +91,7 @@ export default function PrintView() {
             <div className="print-label">Date of Birth:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.dateOfBirth}</div>
             <div className="print-label">Sex:</div><div>{d.sex}</div>
             <div className="print-label">PAN No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.panMasked || '—'}</div>
-            <div className="print-label">Contact No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.contactNo}</div>
+            <div className="print-label">Contact No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo)}</div>
             <div className="print-label">Email:</div><div>{d.email}</div>
             <div className="print-label">Address:</div><div>{d.address}</div>
             <div className="print-label">Country:</div><div>{d.country}</div>

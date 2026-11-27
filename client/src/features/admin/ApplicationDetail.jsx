@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import SiteHeader from '../../components/SiteHeader.jsx';
+import AdminHeader from '../../components/AdminHeader.jsx';
 import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
+import { formatPhone } from '@ipa/shared';
 import {
   fetchApplicationDetail,
   revealApplicationPan,
@@ -79,26 +80,30 @@ export default function ApplicationDetail() {
 
   if (loading) {
     return (
-      <div className="page" style={{ maxWidth: '880px' }}>
-        <SiteHeader />
-        <div className="form-body" style={{ padding: '2rem 1.5rem' }}>
-          <div className="skeleton" style={{ height: '70px', marginBottom: '1.5rem' }} />
-          <div className="skeleton" style={{ height: '220px', marginBottom: '1.5rem' }} />
-          <div className="skeleton" style={{ height: '180px' }} />
+      <>
+        <AdminHeader />
+        <div className="page page--admin" style={{ maxWidth: '1200px' }}>
+          <div className="form-body" style={{ padding: '2rem 1.5rem' }}>
+            <div className="skeleton" style={{ height: '70px', marginBottom: '1.5rem' }} />
+            <div className="skeleton" style={{ height: '220px', marginBottom: '1.5rem' }} />
+            <div className="skeleton" style={{ height: '180px' }} />
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (error || !app) {
     return (
-      <div className="page">
-        <SiteHeader />
-        <div className="form-body">
-          <div className="alert alert--error">{error || 'Application not found'}</div>
-          <Link to="/admin/applications" className="btn btn--outline">← Back to List</Link>
+      <>
+        <AdminHeader />
+        <div className="page page--admin" style={{ maxWidth: '1200px' }}>
+          <div className="form-body">
+            <div className="alert alert--error">{error || 'Application not found'}</div>
+            <Link to="/admin/applications" className="btn btn--outline">← Back to List</Link>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -107,9 +112,10 @@ export default function ApplicationDetail() {
   const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
 
   return (
-    <div className="page" style={{ maxWidth: '880px' }}>
-      <SiteHeader />
-      <div className="form-body">
+    <>
+      <AdminHeader />
+      <div className="page page--admin" style={{ maxWidth: '1200px' }}>
+        <div className="form-body">
         {/* Top actions toolbar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <Link to="/admin/applications" className="btn btn--outline" style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}>
@@ -305,7 +311,7 @@ export default function ApplicationDetail() {
                   )}
                 </td>
               </tr>
-              <tr><th>Contact No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.contactNo}</td></tr>
+              <tr><th>Contact No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo)}</td></tr>
               <tr><th>Email</th><td>{d.email}</td></tr>
               <tr><th>Address</th><td>{d.address}</td></tr>
               <tr><th>Country</th><td>{d.country}</td></tr>
@@ -522,6 +528,7 @@ export default function ApplicationDetail() {
           </table>
         </div>
       </div>
+    </div>
 
       {previewModal && (
         <ImagePreviewModal
@@ -530,6 +537,6 @@ export default function ApplicationDetail() {
           onClose={() => setPreviewModal(null)}
         />
       )}
-    </div>
+    </>
   );
 }

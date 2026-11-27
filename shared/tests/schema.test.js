@@ -6,6 +6,7 @@ import {
   step1Schema,
   step3Schema
 } from '../src/applicationSchema.js';
+import { formatPhone } from '../src/formatters.js';
 import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '../src/constants.js';
 
 describe('Age calculation & boundary tests', () => {
@@ -108,6 +109,65 @@ describe('PAN and Contact validation', () => {
     });
     expect(invalidNoPlus.success).toBe(false);
   });
+
+  it('rejects +91 numbers with fewer than 10 digits (e.g. +91876545673)', () => {
+    const res = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      contactNo: '+91876545673', // 9 digits
+      email: 'rahul@example.com',
+      address: '123 Main St',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(res.success).toBe(false);
+    expect(res.error.issues[0].message).toContain('For India (+91), please enter a valid 10-digit mobile number');
+  });
+
+  it('rejects +91 numbers not starting with 6, 7, 8, or 9', () => {
+    const res = step1Schema.safeParse({
+      fullName: 'Rahul Sharma',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      contactNo: '+915555555555',
+      email: 'rahul@example.com',
+      address: '123 Main St',
+      country: 'India',
+      profession: 'Journalist'
+    });
+    expect(res.success).toBe(false);
+  });
+
+  it('accepts valid 10-digit +91 mobile numbers starting with 6, 7, 8, or 9', () => {
+    for (const validPhone of ['+919876543210', '+918876543210', '+917876543210', '+916876543210']) {
+      const res = step1Schema.safeParse({
+        fullName: 'Rahul Sharma',
+        dateOfBirth: '2000-01-01',
+        sex: 'MALE',
+        contactNo: validPhone,
+        email: 'rahul@example.com',
+        address: '123 Main St',
+        country: 'India',
+        profession: 'Journalist'
+      });
+      expect(res.success).toBe(true);
+    }
+  });
+
+  it('accepts valid international non-+91 numbers', () => {
+    const res = step1Schema.safeParse({
+      fullName: 'John Smith',
+      dateOfBirth: '2000-01-01',
+      sex: 'MALE',
+      contactNo: '+14155552671',
+      email: 'john@example.com',
+      address: '123 Market St, San Francisco',
+      country: 'USA',
+      profession: 'Editor'
+    });
+    expect(res.success).toBe(true);
+  });
 });
 
 describe('Full Application cross-field validation', () => {
@@ -174,5 +234,24 @@ describe('Full Application cross-field validation', () => {
       privacyVersion: CURRENT_PRIVACY_VERSION
     });
     expect(badConsent.success).toBe(false);
+  });
+});
+
+describe('formatPhone helper', () => {
+  it('formats valid 10-digit Indian numbers with space grouping', () => {
+    expect(formatPhone('+919876543210')).toBe('+91 98765 43210');
+    expect(formatPhone('+918765432109')).toBe('+91 87654 32109');
+    expect(formatPhone('+916123456789')).toBe('+91 61234 56789');
+  });
+
+  it('preserves existing non-matching or invalid records as-is', () => {
+    expect(formatPhone('+91876545673')).toBe('+91876545673');
+    expect(formatPhone('+14155552671')).toBe('+14155552671');
+  });
+
+  it('handles empty or missing phone gracefully', () => {
+    expect(formatPhone('')).toBe('—');
+    expect(formatPhone(null)).toBe('—');
+    expect(formatPhone(undefined)).toBe('—');
   });
 });

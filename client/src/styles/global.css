@@ -1119,3 +1119,179 @@ body {
   font-weight: 600;
 }
 
+/* ---- Admin Header Slim Bar ---- */
+.admin-header {
+  background: #ffffff;
+  border-bottom: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+}
+
+.admin-header__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.65rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--secondary);
+}
+
+.admin-header__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: var(--secondary);
+}
+
+.admin-header__badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--primary-tint);
+  color: var(--primary);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.admin-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-header__email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.admin-header__logout-btn {
+  font-size: 0.78rem;
+  padding: 0.3rem 0.75rem;
+}
+
+/* Admin container max-width 1200px */
+.page--admin {
+  max-width: 1200px !important;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+}
+
+/* ---- Responsive Table-to-Card Layout for Admin Applications ---- */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+@media (max-width: 640px) {
+  .admin-header__title {
+    font-size: 0.82rem;
+  }
+
+  .admin-header__email-text {
+    display: none;
+  }
+
+  /* Transform table rows into cards on 360px / mobile */
+  .admin-table-wrapper {
+    overflow-x: hidden !important;
+  }
+
+  .admin-table {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 100%;
+  }
+
+  .admin-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem;
+    box-shadow: var(--shadow-sm);
+    gap: 0.45rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .admin-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: none;
+    padding: 0.25rem 0;
+    font-size: 0.84rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .admin-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .admin-table tbody td[data-label="Photo"] {
+    justify-content: flex-start;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .admin-table tbody td[data-label="Photo"]::before {
+    margin-right: 0.85rem;
+  }
+
+  .admin-table tbody td[data-label="Action"] {
+    display: block;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-light);
+    margin-top: 0.25rem;
+  }
+
+  .admin-table tbody td[data-label="Action"]::before {
+    display: none;
+  }
+
+  .admin-table tbody td[data-label="Action"] a {
+    display: block;
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
+
+
