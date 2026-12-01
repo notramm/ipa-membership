@@ -149,6 +149,13 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await page.click('button:has-text("Reveal PAN")');
     await expect(page.locator('text=ABCDE7777K')).toBeVisible();
 
+    // Verify Admin Detail Sections 2 & 3 translate to Hindi & back and show confirmed consents
+    await expect(page.locator('h3:has-text("3. Declaration & Consents")')).toBeVisible();
+    await page.click('[data-testid="language-toggle"]');
+    await expect(page.locator('h3:has-text("2. पृष्ठभूमि और शिक्षा")')).toBeVisible();
+    await expect(page.locator('h3:has-text("3. घोषणा और सहमति")')).toBeVisible();
+    await page.click('[data-testid="language-toggle"]');
+
     // ----------------------------------------------------
     // 5. Printable A4 View & Press ID Card
     // ----------------------------------------------------
@@ -156,6 +163,7 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page).toHaveURL(/\/id-card$/);
     await expect(page.locator('[aria-label="Press ID Card Front"]')).toBeVisible();
     await expect(page.locator('[aria-label="Press ID Card Back"]')).toBeVisible();
+    await expect(page.locator('img[alt="Authorised Signature"]')).toBeVisible();
     await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText(srNo);
     await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText(applicantName);
     await page.fill('#id-card-post', 'Maharashtra Vice President');

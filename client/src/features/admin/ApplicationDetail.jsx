@@ -183,7 +183,7 @@ export default function ApplicationDetail() {
               aria-labelledby="delete-title"
             >
               <h3 id="delete-title" style={{ color: 'var(--error)', marginBottom: '0.75rem', fontFamily: 'var(--font-display)' }}>
-                Confirm Application Deletion
+                {t('deleteModalTitle')}
               </h3>
               <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: '1.55', color: 'var(--text)' }}>
                 Are you sure you want to permanently delete the application for:
@@ -200,14 +200,14 @@ export default function ApplicationDetail() {
                   onClick={() => setShowDeleteModal(false)}
                   disabled={deleting}
                 >
-                  Cancel
+                  {t('cancelBtn')}
                 </button>
                 <button
                   className="btn btn--danger"
                   onClick={handleDeleteConfirm}
                   disabled={deleting}
                 >
-                  {deleting ? 'Deleting…' : 'Yes, Delete Permanently'}
+                  {deleting ? t('deleteModalDeleting') : t('deleteModalConfirm')}
                 </button>
               </div>
             </div>
@@ -570,43 +570,43 @@ export default function ApplicationDetail() {
 
         {/* Section 2: Background & Education */}
         <div className="form-section">
-          <h3 className="form-section__title">2. Background & Education</h3>
+          <h3 className="form-section__title">{t('adminSection2Title')}</h3>
           <table className="review-table">
             <tbody>
-              <tr><th>Office Address & Contact No.</th><td>{d.officeAddressContact || 'Not provided'}</td></tr>
-              <tr><th>Educational Qualification</th><td>{d.educationalQualification || 'Not provided'}</td></tr>
-              <tr><th>10th School Board</th><td>{d.sscBoard || 'Not provided'}</td></tr>
-              <tr><th>10th Percentage (%)</th><td>{d.sscPercent != null && d.sscPercent !== '' ? `${d.sscPercent}%` : 'Not provided'}</td></tr>
-              <tr><th>10th Passing Year</th><td>{d.sscYear || 'Not provided'}</td></tr>
-              <tr><th>12th School Board</th><td>{d.hscBoard || 'Not provided'}</td></tr>
-              <tr><th>12th Percentage (%)</th><td>{d.hscPercent != null && d.hscPercent !== '' ? `${d.hscPercent}%` : 'Not provided'}</td></tr>
-              <tr><th>12th Passing Year</th><td>{d.hscYear || 'Not provided'}</td></tr>
-              <tr><th>Graduation University</th><td>{d.gradUniversity || 'Not provided'}</td></tr>
-              <tr><th>Graduation Degree</th><td>{d.gradDegree || 'Not provided'}</td></tr>
-              <tr><th>Graduation Percentage (%)</th><td>{d.gradPercent != null && d.gradPercent !== '' ? `${d.gradPercent}%` : 'Not provided'}</td></tr>
-              <tr><th>Graduation Passing Year</th><td>{d.gradYear || 'Not provided'}</td></tr>
-              <tr><th>College Name</th><td>{d.collegeName || 'Not provided'}</td></tr>
-              <tr><th>Hobbies</th><td>{d.hobbies || 'Not provided'}</td></tr>
-              <tr><th>Extracurricular Activities</th><td>{d.extracurricular || 'Not provided'}</td></tr>
-              <tr><th>Awards & Certificates</th><td>{d.awardsCertificates || 'Not provided'}</td></tr>
-              <tr><th>Why do you want to join our NGO?</th><td>{d.joinReason || 'Not provided'}</td></tr>
-              <tr><th>Reference Name & Contact No.</th><td style={{ whiteSpace: 'pre-line' }}>{d.referencesText || 'Not provided'}</td></tr>
+              <tr><th>{t('officeAddressLabel')}</th><td>{d.officeAddressContact || t('notProvided')}</td></tr>
+              <tr><th>{t('eduQualificationLabel')}</th><td>{d.educationalQualification || t('notProvided')}</td></tr>
+              <tr><th>{t('adminSscBoard')}</th><td>{d.sscBoard || t('notProvided')}</td></tr>
+              <tr><th>{t('adminSscPercent')}</th><td>{d.sscPercent != null && d.sscPercent !== '' ? `${d.sscPercent}%` : t('notProvided')}</td></tr>
+              <tr><th>{t('adminSscYear')}</th><td>{d.sscYear || t('notProvided')}</td></tr>
+              <tr><th>{t('adminHscBoard')}</th><td>{d.hscBoard || t('notProvided')}</td></tr>
+              <tr><th>{t('adminHscPercent')}</th><td>{d.hscPercent != null && d.hscPercent !== '' ? `${d.hscPercent}%` : t('notProvided')}</td></tr>
+              <tr><th>{t('adminHscYear')}</th><td>{d.hscYear || t('notProvided')}</td></tr>
+              <tr><th>{t('adminGradUni')}</th><td>{d.gradUniversity || t('notProvided')}</td></tr>
+              <tr><th>{t('adminGradDegree')}</th><td>{d.gradDegree || t('notProvided')}</td></tr>
+              <tr><th>{t('adminGradPercent')}</th><td>{d.gradPercent != null && d.gradPercent !== '' ? `${d.gradPercent}%` : t('notProvided')}</td></tr>
+              <tr><th>{t('adminGradYear')}</th><td>{d.gradYear || t('notProvided')}</td></tr>
+              <tr><th>{t('collegeNameLabel')}</th><td>{d.collegeName || t('notProvided')}</td></tr>
+              <tr><th>{t('hobbiesLabel')}</th><td>{d.hobbies || t('notProvided')}</td></tr>
+              <tr><th>{t('extracurricularLabel')}</th><td>{d.extracurricular || t('notProvided')}</td></tr>
+              <tr><th>{t('awardsLabel')}</th><td>{d.awardsCertificates || t('notProvided')}</td></tr>
+              <tr><th>{t('joinReasonLabel')}</th><td>{d.joinReason || t('notProvided')}</td></tr>
+              <tr><th>{t('adminRefLabel')}</th><td style={{ whiteSpace: 'pre-line' }}>{d.referencesText || t('notProvided')}</td></tr>
             </tbody>
           </table>
         </div>
 
         {/* Section 3: Declaration & Consents */}
         <div className="form-section">
-          <h3 className="form-section__title">3. Declaration & Consents</h3>
+          <h3 className="form-section__title">{t('adminSection3Title')}</h3>
           <table className="review-table">
             <tbody>
-              <tr><th>Declaration Name</th><td style={{ fontWeight: 600 }}>{d.declarationName || 'Not provided'}</td></tr>
-              <tr><th>Place</th><td>{d.place || 'Not provided'}</td></tr>
-              <tr><th>Declared On</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn) || 'Not provided'}</td></tr>
-              <tr><th>Age Confirmed (≥ 18)</th><td>{d.ageConfirmed ? 'Yes' : 'Not provided'}</td></tr>
-              <tr><th>No Criminal Background</th><td>{d.noCriminalBackgroundDeclared ? 'Yes' : 'Not provided'}</td></tr>
-              <tr><th>Terms Accepted</th><td>{d.termsAccepted ? 'Yes' : 'Not provided'}</td></tr>
-              <tr><th>Privacy Consented</th><td>{d.privacyConsented ? 'Yes' : 'Not provided'}</td></tr>
+              <tr><th>{t('adminDeclName')}</th><td style={{ fontWeight: 600 }}>{d.declarationName || t('notProvided')}</td></tr>
+              <tr><th>{t('placeLabel')}</th><td>{d.place || t('notProvided')}</td></tr>
+              <tr><th>{t('adminDeclaredOn')}</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn) || t('notProvided')}</td></tr>
+              <tr><th>{t('adminAgeConfirmed')}</th><td>{d.ageConfirmed ? t('yes') : t('notProvided')}</td></tr>
+              <tr><th>{t('adminNoCriminal')}</th><td>{d.noCriminalBackgroundDeclared ? t('yes') : t('notProvided')}</td></tr>
+              <tr><th>{t('adminTermsAccepted')}</th><td>{d.termsAccepted ? t('yes') : t('notProvided')}</td></tr>
+              <tr><th>{t('adminPrivacyConsented')}</th><td>{d.privacyConsented ? t('yes') : t('notProvided')}</td></tr>
             </tbody>
           </table>
         </div>

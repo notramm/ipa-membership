@@ -143,6 +143,10 @@ describe('Admin & Auth API', () => {
     expect(res.body.data.aadharNumber).toBe('123456789012');
     expect(res.body.data.panMasked).toBe('****876F');
     expect(res.body.data.hasPan).toBe(true);
+    expect(res.body.data.ageConfirmed).toBe(true);
+    expect(res.body.data.noCriminalBackgroundDeclared).toBe(true);
+    expect(res.body.data.termsAccepted).toBe(true);
+    expect(res.body.data.privacyConsented).toBe(true);
     expect(res.body.data.files.length).toBe(3);
   });
 

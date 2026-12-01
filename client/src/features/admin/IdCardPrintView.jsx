@@ -31,7 +31,7 @@ export default function IdCardPrintView() {
   const [cardPost, setCardPost] = useState('');
   const [validFrom, setValidFrom] = useState(defaultDates.from);
   const [validTo, setValidTo] = useState(defaultDates.to);
-  const [authSigUrl, setAuthSigUrl] = useState('');
+  const [authSigUrl, setAuthSigUrl] = useState('/default-auth-signature.svg');
 
   useEffect(() => {
     let active = true;
@@ -208,15 +208,25 @@ export default function IdCardPrintView() {
           </div>
           <div>
             <label htmlFor="id-card-sig" className="field__label" style={{ display: 'block', marginBottom: '0.25rem' }}>
-              Authorised Signature (Optional)
+              Authorised Signature (Sample default loaded)
             </label>
             <input
               id="id-card-sig"
               type="file"
-              accept="image/png,image/jpeg"
+              accept="image/png,image/jpeg,image/svg+xml"
               onChange={handleSigUpload}
               style={{ fontSize: '0.78rem', width: '100%' }}
             />
+            {authSigUrl !== '/default-auth-signature.svg' && (
+              <button
+                type="button"
+                className="link"
+                onClick={() => setAuthSigUrl('/default-auth-signature.svg')}
+                style={{ fontSize: '0.74rem', marginTop: '0.25rem' }}
+              >
+                Reset to sample signature
+              </button>
+            )}
           </div>
         </div>
       </div>
