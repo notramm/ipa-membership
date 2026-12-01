@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import AdminHeader from '../../components/AdminHeader.jsx';
 import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
 import { formatPhone, formatDate, formatSex, formatAadhar } from '@ipa/shared';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import {
   fetchApplicationDetail,
   revealApplicationPan,
@@ -11,6 +12,7 @@ import {
 } from '../../api/http.js';
 
 export default function ApplicationDetail() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const navigate = useNavigate();
   const [app, setApp] = useState(null);
@@ -23,6 +25,7 @@ export default function ApplicationDetail() {
   const [photoError, setPhotoError] = useState(false);
   const [sigError, setSigError] = useState(false);
   const [aadharError, setAadharError] = useState(false);
+  const [panImgError, setPanImgError] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -112,6 +115,8 @@ export default function ApplicationDetail() {
   const photoSrc = `/api/v1/admin/applications/${id}/files/PHOTO`;
   const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
   const aadharSrc = `/api/v1/admin/applications/${id}/files/AADHAR`;
+  const panSrc = `/api/v1/admin/applications/${id}/files/PAN`;
+  const hasPanFile = Boolean(d.files?.some(f => f.kind === 'PAN'));
 
   return (
     <>
@@ -121,7 +126,7 @@ export default function ApplicationDetail() {
         {/* Top actions toolbar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <Link to="/admin/applications" className="btn btn--outline" style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}>
-            ← Back to Applications
+            {t('backToList')}
           </Link>
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
             <Link
@@ -129,21 +134,21 @@ export default function ApplicationDetail() {
               className="btn btn--primary"
               style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}
             >
-              Print ID
+              {t('printIdBtn')}
             </Link>
             <Link
               to={`/admin/applications/${id}/print`}
               className="btn btn--outline"
               style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}
             >
-              Printable A4 View
+              {t('printA4Btn')}
             </Link>
             <button
               className="btn btn--danger"
               style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}
               onClick={() => setShowDeleteModal(true)}
             >
-              Delete
+              {t('deleteBtn')}
             </button>
           </div>
         </div>
@@ -277,7 +282,7 @@ export default function ApplicationDetail() {
             </div>
             <div style={{ textAlign: 'right' }}>
               <span className="text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                Submitted on
+                {t('submittedOn')}
               </span>
               <p style={{ margin: 0, fontWeight: 600, fontFamily: 'var(--font-mono)', fontSize: '0.88rem' }}>
                 {formatDate(d.createdAt)} at {new Date(d.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
@@ -288,15 +293,15 @@ export default function ApplicationDetail() {
 
         {/* Section 1: Personal Details */}
         <div className="form-section">
-          <h3 className="form-section__title">1. Personal Details</h3>
+          <h3 className="form-section__title">1. {t('personalDetailsTitle')}</h3>
           <table className="review-table">
             <tbody>
-              <tr><th>Full Name</th><td>{d.fullName || 'Not provided'}</td></tr>
-              <tr><th>Date of Birth</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth) || 'Not provided'}</td></tr>
-              <tr><th>Sex</th><td>{formatSex(d.sex)}</td></tr>
-              <tr><th>Aadhar No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.aadharNumber ? formatAadhar(d.aadharNumber) : 'Not provided'}</td></tr>
+              <tr><th>{t('nameLabel')}</th><td>{d.fullName || t('notProvided')}</td></tr>
+              <tr><th>{t('dobLabel')}</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth) || t('notProvided')}</td></tr>
+              <tr><th>{t('sexLabel')}</th><td>{formatSex(d.sex)}</td></tr>
+              <tr><th>{t('aadharLabel')}</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.aadharNumber ? formatAadhar(d.aadharNumber) : t('notProvided')}</td></tr>
               <tr>
-                <th>PAN No.</th>
+                <th>{t('panLabel')}</th>
                 <td>
                   {revealedPan ? (
                     <strong style={{ fontFamily: 'var(--font-mono)', letterSpacing: '0.05em', color: 'var(--secondary)' }}>
@@ -313,27 +318,27 @@ export default function ApplicationDetail() {
                         onClick={handleRevealPan}
                         disabled={revealing}
                       >
-                        {revealing ? 'Revealing…' : 'Reveal PAN'}
+                        {revealing ? t('revealingPanBtn') : t('revealPanBtn')}
                       </button>
                     </span>
                   ) : (
-                    <span className="text-muted">Not provided</span>
+                    <span className="text-muted">{t('notProvided')}</span>
                   )}
                 </td>
               </tr>
-              <tr><th>Contact No.</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo) || 'Not provided'}</td></tr>
-              <tr><th>Email</th><td>{d.email || 'Not provided'}</td></tr>
-              <tr><th>Address</th><td>{d.address || 'Not provided'}</td></tr>
-              <tr><th>Country</th><td>{d.country || 'Not provided'}</td></tr>
-              <tr><th>Profession</th><td>{d.profession || 'Not provided'}</td></tr>
-              <tr><th>Native Place</th><td>{d.nativePlace || 'Not provided'}</td></tr>
+              <tr><th>{t('contactLabel')}</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo) || t('notProvided')}</td></tr>
+              <tr><th>{t('emailLabel')}</th><td>{d.email || t('notProvided')}</td></tr>
+              <tr><th>{t('addressLabel')}</th><td>{d.address || t('notProvided')}</td></tr>
+              <tr><th>{t('countryLabel')}</th><td>{d.country || t('notProvided')}</td></tr>
+              <tr><th>{t('professionLabel')}</th><td>{d.profession || t('notProvided')}</td></tr>
+              <tr><th>{t('nativePlaceLabel')}</th><td>{d.nativePlace || t('notProvided')}</td></tr>
             </tbody>
           </table>
 
           {/* Photos and Signatures with Interactive Previews */}
           <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1.25rem' }}>
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Applicant Photograph</p>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>{t('applicantPhotoTitle')}</p>
               <div
                 role="button"
                 tabIndex={0}
@@ -387,12 +392,12 @@ export default function ApplicationDetail() {
                 onClick={() => setPreviewModal({ src: photoSrc, title: `${d.fullName} — Photograph` })}
                 style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
               >
-                Zoom Photo
+                {t('zoomPhotoBtn')}
               </button>
             </div>
 
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Applicant Signature</p>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>{t('applicantSigTitle')}</p>
               <div
                 role="button"
                 tabIndex={0}
@@ -443,12 +448,12 @@ export default function ApplicationDetail() {
                 onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
                 style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
               >
-                Zoom Signature
+                {t('zoomSigBtn')}
               </button>
             </div>
 
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Aadhar Card Image</p>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>{t('applicantAadharTitle')}</p>
               <div
                 role="button"
                 tabIndex={0}
@@ -499,8 +504,66 @@ export default function ApplicationDetail() {
                 onClick={() => setPreviewModal({ src: aadharSrc, title: `${d.fullName} — Aadhar Card` })}
                 style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
               >
-                Zoom Aadhar Card
+                {t('zoomAadharBtn')}
               </button>
+            </div>
+
+            <div style={{ textAlign: 'center' }}>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>{t('applicantPanTitle')}</p>
+              <div
+                role={hasPanFile ? 'button' : undefined}
+                tabIndex={hasPanFile ? 0 : undefined}
+                aria-label={hasPanFile ? 'Enlarge applicant PAN card' : undefined}
+                title={hasPanFile ? 'Click to enlarge PAN card' : undefined}
+                onClick={hasPanFile ? () => setPreviewModal({ src: panSrc, title: `${d.fullName} — PAN Card` }) : undefined}
+                onKeyDown={hasPanFile ? e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPreviewModal({ src: panSrc, title: `${d.fullName} — PAN Card` });
+                  }
+                } : undefined}
+                style={{
+                  width: '210px',
+                  height: '160px',
+                  borderRadius: 'var(--radius)',
+                  overflow: 'hidden',
+                  border: '1.5px solid var(--primary-border)',
+                  cursor: hasPanFile ? 'pointer' : 'default',
+                  boxShadow: 'var(--shadow-sm)',
+                  background: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '0.5rem'
+                }}
+              >
+                {hasPanFile && !panImgError ? (
+                  <img
+                    src={panSrc}
+                    alt="PAN Card"
+                    onError={() => setPanImgError(true)}
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '100%',
+                      objectFit: 'contain'
+                    }}
+                  />
+                ) : (
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                    {t('notProvided')}
+                  </div>
+                )}
+              </div>
+              {hasPanFile && (
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  onClick={() => setPreviewModal({ src: panSrc, title: `${d.fullName} — PAN Card` })}
+                  style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
+                >
+                  {t('zoomPanBtn')}
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -41,6 +41,13 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await fileInputs.nth(0).setInputFiles(photoPath);
     await fileInputs.nth(1).setInputFiles(signaturePath);
     await fileInputs.nth(2).setInputFiles(signaturePath);
+    await fileInputs.nth(3).setInputFiles(signaturePath);
+
+    // Verify language toggle switches UI to Hindi and back to English
+    await page.click('[data-testid="language-toggle"]');
+    await expect(page.locator('.site-header__title')).toContainText('भारतीय प्रेस एसोसिएशन');
+    await page.click('[data-testid="language-toggle"]');
+    await expect(page.locator('.site-header__title')).toContainText('INDIAN PRESS ASSOCIATION');
 
     await page.click('button:has-text("Next: Background →")');
 
@@ -129,6 +136,7 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page.locator('img[alt="Applicant"]').first()).toBeVisible();
     await expect(page.locator('img[alt="Signature"]')).toBeVisible();
     await expect(page.locator('img[alt="Aadhar Card"]')).toBeVisible();
+    await expect(page.locator('img[alt="PAN Card"]')).toBeVisible();
 
     // Verify click to zoom / preview photograph in detail view
     await page.click('div[aria-label="Enlarge applicant photograph"]');

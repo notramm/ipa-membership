@@ -76,6 +76,7 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   const photoFile = files?.photo?.[0];
   const signatureFile = files?.signature?.[0];
   const aadharFile = files?.aadhar?.[0];
+  const panFile = files?.pan?.[0];
 
   if (!photoFile) {
     const err = new Error('Please upload a recent photograph of yourself.');
@@ -101,12 +102,14 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   const processedPhoto = await processImage(photoFile, 'PHOTO');
   const processedSignature = await processImage(signatureFile, 'SIGNATURE');
   const processedAadhar = await processImage(aadharFile, 'AADHAR');
+  const processedPan = panFile ? await processImage(panFile, 'PAN') : null;
 
   // 5. Compute request hash
   const requestHash = computeRequestHash(data, {
     photo: processedPhoto,
     signature: processedSignature,
-    aadhar: processedAadhar
+    aadhar: processedAadhar,
+    ...(processedPan ? { pan: processedPan } : {})
   });
 
   // 6. Check existing idempotency key
@@ -130,6 +133,9 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   const photoObjectKey = `applications/${applicationId}/photo-${crypto.randomUUID()}.${processedPhoto.extension}`;
   const signatureObjectKey = `applications/${applicationId}/signature-${crypto.randomUUID()}.${processedSignature.extension}`;
   const aadharObjectKey = `applications/${applicationId}/aadhar-${crypto.randomUUID()}.${processedAadhar.extension}`;
+  const panObjectKey = processedPan
+    ? `applications/${applicationId}/pan-${crypto.randomUUID()}.${processedPan.extension}`
+    : null;
   const uploadedKeys = [];
 
   try {
@@ -153,6 +159,15 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       contentType: processedAadhar.mimeType
     });
     uploadedKeys.push(aadharObjectKey);
+
+    if (processedPan && panObjectKey) {
+      await putObject({
+        key: panObjectKey,
+        body: processedPan.buffer,
+        contentType: processedPan.mimeType
+      });
+      uploadedKeys.push(panObjectKey);
+    }
   } catch (err) {
     for (const key of uploadedKeys) {
       await deleteObject({ key }).catch(() => {});
@@ -246,6 +261,17 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       sizeBytes: processedAadhar.sizeBytes,
       sha256: processedAadhar.sha256
     });
+
+    if (processedPan && panObjectKey) {
+      await insertApplicationFile(client, {
+        applicationId,
+        kind: 'PAN',
+        objectKey: panObjectKey,
+        mimeType: processedPan.mimeType,
+        sizeBytes: processedPan.sizeBytes,
+        sha256: processedPan.sha256
+      });
+    }
 
     await client.query('COMMIT');
     return { srNo: appRow.sr_no, replay: false };

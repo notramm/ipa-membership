@@ -1,7 +1,9 @@
 import { useLocation, Link } from 'react-router-dom';
 import SiteHeader from '../../components/SiteHeader.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function SuccessPage() {
+  const { t } = useLanguage();
   const location = useLocation();
   const srNo = location.state?.srNo;
 
@@ -37,20 +39,21 @@ export default function SuccessPage() {
             <polyline points="9 12 11 14 15 10" />
           </svg>
         </div>
-        <h1 className="success-box__title">Form Submitted</h1>
-        <p className="text-muted">Your Application Registration Reference:</p>
+        <h1 className="success-box__title">{t('formSubmittedTitle')}</h1>
+        <p className="text-muted">{t('successRefLabel')}</p>
         <div className="success-box__ticket">
           <div className="success-box__sr">{srNo}</div>
         </div>
         <p className="success-box__note">
-          Your form has been submitted successfully. Please note that this is a registration application only —
-          <strong> you are not yet a member</strong>. The association will contact you after reviewing your application.
+          {t('successNoteBefore')}{' '}
+          <strong>{t('successNoteStrong')}</strong>
+          {t('successNoteAfter')}
         </p>
         <p className="text-muted mt-2" style={{ fontSize: '0.82rem' }}>
-          Please note and save your S.R. Number for all future correspondence.
+          {t('successSaveSr')}
         </p>
         <div style={{ marginTop: '2rem' }}>
-          <Link to="/apply" className="btn btn--outline">Submit another application</Link>
+          <Link to="/apply" className="btn btn--outline">{t('submitAnother')}</Link>
         </div>
       </div>
     </div>

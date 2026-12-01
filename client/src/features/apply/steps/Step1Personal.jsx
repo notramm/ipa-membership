@@ -4,6 +4,7 @@ import { Field, Input, Select, Textarea } from '../../../components/FormField.js
 import ImageUpload from '../../../components/ImageUpload.jsx';
 import DatePicker from '../../../components/DatePicker.jsx';
 import { normalizeISODate } from '@ipa/shared';
+import { useLanguage } from '../../../context/LanguageContext.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -21,6 +22,7 @@ function parsePhone(raw) {
 }
 
 export default function Step1Personal({ data, files, onNext, onClearError }) {
+  const { t } = useLanguage();
   const {
     register,
     handleSubmit,
@@ -70,13 +72,13 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="form-body">
         <div className="form-section">
-          <h2 className="form-section__title">Personal Details</h2>
+          <h2 className="form-section__title">{t('personalDetailsTitle')}</h2>
 
-          <Field id="fullName" label="Name" required error={errors.fullName?.message}>
+          <Field id="fullName" label={t('nameLabel')} required error={errors.fullName?.message}>
             <Input
               id="fullName"
               error={errors.fullName}
-              placeholder="Your full name"
+              placeholder={t('namePlaceholder')}
               {...register('fullName', {
                 required: 'Please enter your full name',
                 minLength: { value: 2, message: 'Please enter at least 2 characters' },
@@ -86,7 +88,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
           </Field>
 
           <div className="field-row">
-            <Field id="dateOfBirth" label="Date of Birth" required error={errors.dateOfBirth?.message} hint="Select from calendar or type DD/MM/YYYY">
+            <Field id="dateOfBirth" label={t('dobLabel')} required error={errors.dateOfBirth?.message} hint={t('dobHint')}>
               <DatePicker
                 id="dateOfBirth"
                 error={errors.dateOfBirth}
@@ -96,12 +98,12 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               />
             </Field>
 
-            <Field label="Sex" required error={errors.sex?.message}>
-              <div className="field__radio-group" role="radiogroup" aria-label="Sex">
+            <Field label={t('sexLabel')} required error={errors.sex?.message}>
+              <div className="field__radio-group" role="radiogroup" aria-label={t('sexLabel')}>
                 {['MALE', 'FEMALE', 'OTHER'].map(val => (
                   <label key={val} className="field__radio-label">
                     <input type="radio" value={val} {...register('sex', { required: 'Please select a gender option' })} />
-                    {val.charAt(0) + val.slice(1).toLowerCase()}
+                    {val === 'MALE' ? t('male') : val === 'FEMALE' ? t('female') : t('other')}
                   </label>
                 ))}
               </div>
@@ -110,12 +112,12 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
           </div>
 
           <div className="field-row">
-            <Field id="aadharNumber" label="Aadhar Card Number" required error={errors.aadharNumber?.message}
-              hint="12-digit number (e.g. 1234 5678 9012)">
+            <Field id="aadharNumber" label={t('aadharLabel')} required error={errors.aadharNumber?.message}
+              hint={t('aadharHint')}>
               <Input
                 id="aadharNumber"
                 error={errors.aadharNumber}
-                placeholder="1234 5678 9012"
+                placeholder={t('aadharPlaceholder')}
                 maxLength={14}
                 {...register('aadharNumber', {
                   required: 'Please enter your 12-digit Aadhar number',
@@ -131,12 +133,12 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               />
             </Field>
 
-            <Field id="pan" label="PAN No." error={errors.pan?.message}
-              hint="Optional. Format: ABCDE1234F">
+            <Field id="pan" label={t('panLabel')} error={errors.pan?.message}
+              hint={t('panHint')}>
               <Input
                 id="pan"
                 error={errors.pan}
-                placeholder="e.g. ABCDE1234F"
+                placeholder={t('panPlaceholder')}
                 style={{ textTransform: 'uppercase' }}
                 {...register('pan', {
                   pattern: {
@@ -149,8 +151,8 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             </Field>
           </div>
 
-          <Field id="contactNo" label="Contact No." required error={errors.contactNo?.message}
-            hint="Editable country code (default +91). For +91, enter 10 digits starting with 6–9.">
+          <Field id="contactNo" label={t('contactLabel')} required error={errors.contactNo?.message}
+            hint={t('contactHint')}>
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <Input
                 id="countryCode"
@@ -207,12 +209,12 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             />
           </Field>
 
-          <Field id="email" label="Email" required error={errors.email?.message}>
+          <Field id="email" label={t('emailLabel')} required error={errors.email?.message}>
             <Input
               id="email"
               type="email"
               error={errors.email}
-              placeholder="yourname@example.com"
+              placeholder={t('emailPlaceholder')}
               {...register('email', {
                 required: 'Please enter your email address',
                 maxLength: { value: 254, message: 'Email address must be under 254 characters' },
@@ -221,11 +223,11 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             />
           </Field>
 
-          <Field id="address" label="Address" required error={errors.address?.message}>
+          <Field id="address" label={t('addressLabel')} required error={errors.address?.message}>
             <Textarea
               id="address"
               error={errors.address}
-              placeholder="House / flat, street, city, PIN"
+              placeholder={t('addressPlaceholder')}
               rows={3}
               {...register('address', {
                 required: 'Please enter your residential address',
@@ -235,7 +237,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
           </Field>
 
           <div className="field-row">
-            <Field id="country" label="Country" required error={errors.country?.message}>
+            <Field id="country" label={t('countryLabel')} required error={errors.country?.message}>
               <Input
                 id="country"
                 error={errors.country}
@@ -244,11 +246,11 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               />
             </Field>
 
-            <Field id="profession" label="Profession" required error={errors.profession?.message}>
+            <Field id="profession" label={t('professionLabel')} required error={errors.profession?.message}>
               <Input
                 id="profession"
                 error={errors.profession}
-                placeholder="e.g. Journalist"
+                placeholder={t('professionPlaceholder')}
                 {...register('profession', {
                   required: 'Please enter your profession',
                   maxLength: { value: 100, message: 'Profession must be 100 characters or fewer' }
@@ -257,7 +259,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             </Field>
           </div>
 
-          <Field id="nativePlace" label="Native Place" error={errors.nativePlace?.message}>
+          <Field id="nativePlace" label={t('nativePlaceLabel')} error={errors.nativePlace?.message}>
             <Textarea
               id="nativePlace"
               error={errors.nativePlace}
@@ -270,11 +272,11 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">Photograph &amp; Aadhar Card</h2>
+          <h2 className="form-section__title">{t('docsSectionTitle')}</h2>
           <div className="field-row">
             <ImageUpload
               kind="PHOTO"
-              label="Recent colour photograph"
+              label={t('photoLabel')}
               required
               value={files.photo ? { preview: files.photo._preview } : null}
               onChange={(file) => {
@@ -285,7 +287,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             />
             <ImageUpload
               kind="AADHAR"
-              label="Aadhar card image"
+              label={t('aadharImgLabel')}
               required
               value={files.aadhar ? { preview: files.aadhar._preview } : null}
               onChange={(file) => {
@@ -295,13 +297,25 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               error={!files.aadhar && data.__aadharError}
             />
           </div>
+          <div style={{ marginTop: '1rem' }}>
+            <ImageUpload
+              kind="PAN"
+              label={t('panImgLabel')}
+              value={files.pan ? { preview: files.pan._preview } : null}
+              onChange={(file) => {
+                file._preview = URL.createObjectURL(file);
+                onNext.__setFile?.('pan', file);
+              }}
+              onClear={() => onNext.__setFile?.('pan', null)}
+            />
+          </div>
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">Signature</h2>
+          <h2 className="form-section__title">{t('signatureSectionTitle')}</h2>
           <ImageUpload
             kind="SIGNATURE"
-            label="Signature image"
+            label={t('signatureImgLabel')}
             required
             value={files.signature ? { preview: files.signature._preview } : null}
             onChange={(file) => {
@@ -316,11 +330,11 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
       <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
         {hasErrors && (
           <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
-            Please fill in all required fields and upload your photograph, Aadhar card image, and signature.
+            {t('step1ErrorAlert')}
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <button type="submit" className="btn btn--primary" disabled={hasErrors}>Next: Background →</button>
+          <button type="submit" className="btn btn--primary" disabled={hasErrors}>{t('nextBackground')}</button>
         </div>
       </div>
     </form>

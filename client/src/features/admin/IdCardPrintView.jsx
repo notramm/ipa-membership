@@ -3,6 +3,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchApplicationDetail } from '../../api/http.js';
 import { ORG_CONFIG, formatDate } from '@ipa/shared';
 import Barcode128 from '../../components/Barcode128.jsx';
+import LanguageToggle from '../../components/LanguageToggle.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 function getTodayAndNextYear() {
   const now = new Date();
@@ -16,6 +18,7 @@ function getTodayAndNextYear() {
 }
 
 export default function IdCardPrintView() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const navigate = useNavigate();
   const [app, setApp] = useState(null);
@@ -110,21 +113,24 @@ export default function IdCardPrintView() {
         }}
       >
         <Link to={`/admin/applications/${id}`} className="btn btn--outline" style={{ fontSize: '0.82rem' }}>
-          ← Back to Application
+          {t('backToApp')}
         </Link>
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={() => window.print()}
-          style={{ fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="6 9 6 2 18 2 18 9" />
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-            <rect x="6" y="14" width="12" height="8" />
-          </svg>
-          Print / Save ID Card
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <LanguageToggle variant="light" />
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => window.print()}
+            style={{ fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            {t('printSaveIdBtn')}
+          </button>
+        </div>
       </div>
 
       {/* Screen-only Card Fields Editor */}
@@ -140,7 +146,7 @@ export default function IdCardPrintView() {
         }}
       >
         <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.75rem' }}>
-          Press ID Card Details (Editable before printing)
+          {t('idEditorTitle')}
         </h2>
         <div
           style={{

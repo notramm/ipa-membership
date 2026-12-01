@@ -235,4 +235,23 @@ describe('Submission API (POST /api/v1/applications)', () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('IDEMPOTENCY_KEY_REQUIRED');
   });
+
+  it('successfully submits application with optional PAN card image attached', async () => {
+    const idempotencyKey = crypto.randomUUID();
+    const payload = getValidPayload();
+
+    const res = await request(app)
+      .post('/api/v1/applications')
+      .set('Idempotency-Key', idempotencyKey)
+      .field('data', JSON.stringify(payload))
+      .attach('photo', validPhotoBuffer, 'portrait.jpg')
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png')
+      .attach('pan', validSignatureBuffer, 'pan.png');
+
+    expect(res.status).toBe(201);
+    const { rows: appRows } = await pool.query('SELECT id FROM applications WHERE idempotency_key = $1', [idempotencyKey]);
+    const { rows: fileRows } = await pool.query('SELECT kind FROM application_files WHERE application_id = $1 ORDER BY kind', [appRows[0].id]);
+    expect(fileRows.map(r => r.kind)).toEqual(['PHOTO', 'SIGNATURE', 'AADHAR', 'PAN']);
+  });
 });

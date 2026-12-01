@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { LanguageProvider } from './context/LanguageContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import ApplyPage from './features/apply/ApplyPage.jsx';
 import SuccessPage from './features/apply/SuccessPage.jsx';
@@ -13,28 +14,30 @@ import IdCardPrintView from './features/admin/IdCardPrintView.jsx';
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Navigate to="/apply" replace />} />
-          <Route path="/apply" element={<ApplyPage />} />
-          <Route path="/apply/success" element={<SuccessPage />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
+    <LanguageProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Navigate to="/apply" replace />} />
+            <Route path="/apply" element={<ApplyPage />} />
+            <Route path="/apply/success" element={<SuccessPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
 
-          {/* Public Admin Login route (auto-redirects to /admin/applications if authenticated) */}
-          <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
+            {/* Public Admin Login route (auto-redirects to /admin/applications if authenticated) */}
+            <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
 
-          {/* Protected Admin Routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/admin/applications" element={<ApplicationList />} />
-            <Route path="/admin/applications/:id" element={<ApplicationDetail />} />
-            <Route path="/admin/applications/:id/print" element={<PrintView />} />
-            <Route path="/admin/applications/:id/id-card" element={<IdCardPrintView />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            {/* Protected Admin Routes */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/admin/applications" element={<ApplicationList />} />
+              <Route path="/admin/applications/:id" element={<ApplicationDetail />} />
+              <Route path="/admin/applications/:id/print" element={<PrintView />} />
+              <Route path="/admin/applications/:id/id-card" element={<IdCardPrintView />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

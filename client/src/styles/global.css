@@ -17,14 +17,14 @@
   --primary-tint: rgba(196, 183, 115, 0.12);
   --primary-border: rgba(196, 183, 115, 0.45);
   
-  --secondary: #114A34;
-  --secondary-hover: #0d3b2a;
-  --secondary-dark: #0a2d20;
-  --secondary-tint: rgba(17, 74, 52, 0.08);
+  --secondary: #162d5c;
+  --secondary-hover: #102247;
+  --secondary-dark: #0b1834;
+  --secondary-tint: rgba(22, 45, 92, 0.08);
 
   /* Neutrals (No pure black #000000) */
-  --text: #16201b;
-  --text-muted: #38483f;
+  --text: #151b26;
+  --text-muted: #3b4459;
   --border: #dcd6c5;
   --border-focus: #C4B773;
   
@@ -32,15 +32,15 @@
   --bg-page: #f5f2e9;
   --bg-card: #ffffff;
   --bg-subtle: #faf8f2;
-  --bg-header: #114A34;
+  --bg-header: #162d5c;
   
   /* Semantic */
   --error: #b52b27;
   --error-bg: #fdf3f2;
   --error-border: #f1c0be;
-  --success: #114A34;
-  --success-bg: #edf5f1;
-  --success-border: #b8ded0;
+  --success: #162d5c;
+  --success-bg: #eef2fa;
+  --success-border: #b8c7e4;
 
   /* Typography */
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -51,9 +51,9 @@
   --radius: 8px;
   --radius-sm: 4px;
   --radius-lg: 12px;
-  --shadow-sm: 0 2px 6px rgba(17, 74, 52, 0.05);
-  --shadow: 0 4px 16px rgba(17, 74, 52, 0.08);
-  --shadow-lg: 0 8px 30px rgba(17, 74, 52, 0.12);
+  --shadow-sm: 0 2px 6px rgba(22, 45, 92, 0.05);
+  --shadow: 0 4px 16px rgba(22, 45, 92, 0.08);
+  --shadow-lg: 0 8px 30px rgba(22, 45, 92, 0.12);
   --max-w: 720px;
 }
 
@@ -570,7 +570,7 @@ body {
 .btn--primary:hover:not(:disabled) {
   background: var(--secondary-hover);
   border-color: var(--secondary-hover);
-  box-shadow: 0 4px 12px rgba(17, 74, 52, 0.18);
+  box-shadow: 0 4px 12px rgba(22, 45, 92, 0.18);
 }
 
 .btn--accent {
@@ -972,7 +972,7 @@ body {
   background: #ffffff;
   border: 1.5px solid var(--primary-border);
   border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgba(17, 74, 52, 0.16);
+  box-shadow: 0 10px 30px rgba(22, 45, 92, 0.16);
   padding: 0.9rem;
   width: 305px;
   max-width: calc(100vw - 2rem);
@@ -1186,8 +1186,8 @@ body {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background: var(--primary-tint);
-  color: var(--primary);
+  background: var(--secondary-tint);
+  color: var(--secondary);
   padding: 0.15rem 0.45rem;
   border-radius: 4px;
 }

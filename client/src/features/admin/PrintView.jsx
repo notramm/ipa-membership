@@ -27,6 +27,8 @@ export default function PrintView() {
   const photoSrc = `/api/v1/admin/applications/${id}/files/PHOTO`;
   const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
   const aadharSrc = `/api/v1/admin/applications/${id}/files/AADHAR`;
+  const panSrc = `/api/v1/admin/applications/${id}/files/PAN`;
+  const hasPanFile = Boolean(d.files?.some(f => f.kind === 'PAN'));
 
   return (
     <div style={{ maxWidth: '820px', margin: '0 auto', padding: '1.5rem', background: '#fff', color: '#16201b', fontFamily: 'var(--font-body)' }}>
@@ -62,7 +64,7 @@ export default function PrintView() {
       ` }} />
 
       {/* Header */}
-      <div style={{ textAlign: 'center', borderBottom: '2px solid #114A34', paddingBottom: '0.65rem', marginBottom: '1.25rem' }}>
+      <div style={{ textAlign: 'center', borderBottom: '2px solid #162d5c', paddingBottom: '0.65rem', marginBottom: '1.25rem' }}>
         <div style={{ fontSize: '0.8rem', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>Regd. No. {ORG_CONFIG.regdNo}</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginTop: '0.15rem' }}>
           <img
@@ -71,7 +73,7 @@ export default function PrintView() {
             style={{ width: '68px', height: '68px', objectFit: 'contain', flexShrink: 0 }}
           />
           <div>
-            <h1 style={{ fontSize: '1.45rem', fontWeight: 700, margin: '0.2rem 0', textTransform: 'uppercase', letterSpacing: '-0.02em', color: '#114A34' }}>
+            <h1 style={{ fontSize: '1.45rem', fontWeight: 700, margin: '0.2rem 0', textTransform: 'uppercase', letterSpacing: '-0.02em', color: '#162d5c' }}>
               {ORG_CONFIG.title}
             </h1>
             <div style={{ fontSize: '0.88rem', fontStyle: 'italic', color: '#444' }}>{ORG_CONFIG.subtitle}</div>
@@ -189,6 +191,22 @@ export default function PrintView() {
               Aadhar Card
             </div>
           </div>
+
+          {hasPanFile && (
+            <div style={{ textAlign: 'center' }}>
+              <img
+                src={panSrc}
+                alt="Applicant PAN Card"
+                onError={e => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                style={{ width: '130px', height: '70px', objectFit: 'contain' }}
+              />
+              <div style={{ fontSize: '0.75rem', color: '#555', marginTop: '0.2rem' }}>
+                PAN Card
+              </div>
+            </div>
+          )}
 
           <div style={{ textAlign: 'center' }}>
             <img

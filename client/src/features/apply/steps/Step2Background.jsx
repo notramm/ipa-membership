@@ -1,21 +1,22 @@
 import { useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Field, Input, Textarea } from '../../../components/FormField.jsx';
+import { useLanguage } from '../../../context/LanguageContext.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
+function EducationRow({ label, boardKey, pctKey, yearKey, register, errors, t }) {
   return (
     <div className="field-row field-row--3">
       <Field label={label} error={errors[boardKey]?.message}>
         <Input
           id={boardKey}
           error={errors[boardKey]}
-          placeholder="School board"
+          placeholder={t('schoolBoardPlaceholder')}
           {...register(boardKey, { maxLength: { value: 150, message: 'Too long' } })}
         />
       </Field>
-      <Field label="Percentage (%)" error={errors[pctKey]?.message}>
+      <Field label={t('percentageLabel')} error={errors[pctKey]?.message}>
         <Input
           id={pctKey}
           type="number"
@@ -30,7 +31,7 @@ function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
           })}
         />
       </Field>
-      <Field label="Year" error={errors[yearKey]?.message}>
+      <Field label={t('yearLabel')} error={errors[yearKey]?.message}>
         <Input
           id={yearKey}
           type="number"
@@ -49,6 +50,7 @@ function EducationRow({ label, boardKey, pctKey, yearKey, register, errors }) {
 }
 
 export default function Step2Background({ data, onBack, onNext, onClearError }) {
+  const { t } = useLanguage();
   const {
     register,
     control,
@@ -104,8 +106,8 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
     <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
       <div className="form-body">
         <div className="form-section">
-          <h2 className="form-section__title">Office Details — Page 2</h2>
-          <Field id="officeAddressContact" label="Office Address & Contact No."
+          <h2 className="form-section__title">{t('officeDetailsTitle')}</h2>
+          <Field id="officeAddressContact" label={t('officeAddressLabel')}
             error={errors.officeAddressContact?.message}>
             <Textarea
               id="officeAddressContact"
@@ -119,13 +121,13 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">Education</h2>
-          <Field id="educationalQualification" label="Educational Qualification"
+          <h2 className="form-section__title">{t('educationTitle')}</h2>
+          <Field id="educationalQualification" label={t('eduQualificationLabel')}
             error={errors.educationalQualification?.message}>
             <Input
               id="educationalQualification"
               error={errors.educationalQualification}
-              placeholder="e.g. B.A., M.Sc."
+              placeholder={t('eduQualificationPlaceholder')}
               {...register('educationalQualification', {
                 maxLength: { value: 150, message: 'Too long' }
               })}
@@ -133,26 +135,26 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
           </Field>
 
           <EducationRow
-            label="10th School board"
+            label={t('sscBoardLabel')}
             boardKey="sscBoard" pctKey="sscPercent" yearKey="sscYear"
-            register={register} errors={errors}
+            register={register} errors={errors} t={t}
           />
           <EducationRow
-            label="12th School board"
+            label={t('hscBoardLabel')}
             boardKey="hscBoard" pctKey="hscPercent" yearKey="hscYear"
-            register={register} errors={errors}
+            register={register} errors={errors} t={t}
           />
 
           <div className="field-row field-row--3">
-            <Field label="Graduation University" error={errors.gradUniversity?.message}>
+            <Field label={t('gradUniLabel')} error={errors.gradUniversity?.message}>
               <Input
                 id="gradUniversity"
                 error={errors.gradUniversity}
-                placeholder="University name"
+                placeholder={t('gradUniPlaceholder')}
                 {...register('gradUniversity', { maxLength: { value: 150, message: 'Too long' } })}
               />
             </Field>
-            <Field label="Percentage (%)" error={errors.gradPercent?.message}>
+            <Field label={t('percentageLabel')} error={errors.gradPercent?.message}>
               <Input
                 id="gradPercent"
                 type="number" step="0.01" min="0" max="100"
@@ -164,7 +166,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                 })}
               />
             </Field>
-            <Field label="Year" error={errors.gradYear?.message}>
+            <Field label={t('yearLabel')} error={errors.gradYear?.message}>
               <Input
                 id="gradYear"
                 type="number" min="1940" max={CURRENT_YEAR}
@@ -179,15 +181,15 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
           </div>
 
           <div className="field-row">
-            <Field label="Degree" error={errors.gradDegree?.message}>
+            <Field label={t('gradDegreeLabel')} error={errors.gradDegree?.message}>
               <Input
                 id="gradDegree"
                 error={errors.gradDegree}
-                placeholder="e.g. B.Com"
+                placeholder={t('gradDegreePlaceholder')}
                 {...register('gradDegree', { maxLength: { value: 150, message: 'Too long' } })}
               />
             </Field>
-            <Field label="College Name" error={errors.collegeName?.message}>
+            <Field label={t('collegeNameLabel')} error={errors.collegeName?.message}>
               <Input
                 id="collegeName"
                 error={errors.collegeName}
@@ -198,8 +200,8 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">Other Details</h2>
-          <Field id="hobbies" label="Hobbies" error={errors.hobbies?.message}>
+          <h2 className="form-section__title">{t('otherDetailsTitle')}</h2>
+          <Field id="hobbies" label={t('hobbiesLabel')} error={errors.hobbies?.message}>
             <Input
               id="hobbies"
               error={errors.hobbies}
@@ -207,7 +209,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
             />
           </Field>
 
-          <Field id="extracurricular" label="Extracurricular Activities"
+          <Field id="extracurricular" label={t('extracurricularLabel')}
             error={errors.extracurricular?.message}>
             <Input
               id="extracurricular"
@@ -216,7 +218,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
             />
           </Field>
 
-          <Field id="awardsCertificates" label="Awards & Certificate"
+          <Field id="awardsCertificates" label={t('awardsLabel')}
             error={errors.awardsCertificates?.message}>
             <Input
               id="awardsCertificates"
@@ -225,13 +227,13 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
             />
           </Field>
 
-          <Field id="joinReason" label="Why do you want to join our NGO?" required
+          <Field id="joinReason" label={t('joinReasonLabel')} required
             error={errors.joinReason?.message}>
             <Textarea
               id="joinReason"
               error={errors.joinReason}
               rows={4}
-              placeholder="Please write at least 10 characters"
+              placeholder={t('joinReasonPlaceholder')}
               {...register('joinReason', {
                 required: 'Please tell us why you would like to join',
                 minLength: { value: 10, message: 'Please provide at least 10 characters explaining your interest' },
@@ -243,10 +245,10 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
           <div style={{ marginTop: '1.25rem', borderTop: '1px solid var(--primary-border)', paddingTop: '1.25rem' }}>
             <div style={{ marginBottom: '0.85rem' }}>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)', margin: '0 0 0.25rem' }}>
-                References <span style={{ color: '#b91c1c' }}>*</span>
+                {t('referencesTitle')} <span style={{ color: '#b91c1c' }}>*</span>
               </h3>
               <p className="text-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
-                Please provide at least two professional or personal references with their permission.
+                {t('referencesHint')}
               </p>
             </div>
 
@@ -263,7 +265,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                   <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--secondary)' }}>
-                    Reference #{index + 1} {index < 2 && <span style={{ color: '#b91c1c' }}>*</span>}
+                    {t('referenceItemTitle')}{index + 1} {index < 2 && <span style={{ color: '#b91c1c' }}>*</span>}
                   </span>
                   {fields.length > 2 && (
                     <button
@@ -273,7 +275,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                       style={{ padding: '0.2rem 0.55rem', fontSize: '0.75rem', color: '#b91c1c', borderColor: '#fca5a5' }}
                       aria-label={`Remove reference ${index + 1}`}
                     >
-                      Remove
+                      {t('removeBtn')}
                     </button>
                   )}
                 </div>
@@ -281,13 +283,13 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                 <div className="field-row">
                   <Field
                     id={`ref-name-${index}`}
-                    label="Reference Name"
+                    label={t('referenceNameLabel')}
                     required
                     error={errors.references?.[index]?.name?.message}
                   >
                     <Input
                       id={`ref-name-${index}`}
-                      placeholder="Full name of reference"
+                      placeholder={t('referenceNamePlaceholder')}
                       error={errors.references?.[index]?.name}
                       {...register(`references.${index}.name`, {
                         required: 'Please enter reference name',
@@ -299,14 +301,14 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
 
                   <Field
                     id={`ref-contact-${index}`}
-                    label="Contact No."
+                    label={t('referenceContactLabel')}
                     required
                     error={errors.references?.[index]?.contact?.message}
-                    hint="Phone number or mobile"
+                    hint={t('referenceContactHint')}
                   >
                     <Input
                       id={`ref-contact-${index}`}
-                      placeholder="e.g. +91 98765 43210"
+                      placeholder={t('referenceContactPlaceholder')}
                       error={errors.references?.[index]?.contact}
                       {...register(`references.${index}.contact`, {
                         required: 'Please enter reference contact number',
@@ -326,7 +328,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                 onClick={() => append({ name: '', contact: '' })}
                 style={{ fontSize: '0.82rem' }}
               >
-                + Add Another Reference
+                {t('addReferenceBtn')}
               </button>
             </div>
           </div>
@@ -336,12 +338,12 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
       <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
         {hasErrors && (
           <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
-            Please fill in all required fields including your reason for joining and at least 2 references before proceeding.
+            {t('step2ErrorAlert')}
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-          <button type="button" className="btn btn--outline" onClick={onBack}>← Back</button>
-          <button type="submit" className="btn btn--primary" disabled={hasErrors}>Next: Terms & Declaration →</button>
+          <button type="button" className="btn btn--outline" onClick={onBack}>{t('backBtn')}</button>
+          <button type="submit" className="btn btn--primary" disabled={hasErrors}>{t('nextTerms')}</button>
         </div>
       </div>
     </form>

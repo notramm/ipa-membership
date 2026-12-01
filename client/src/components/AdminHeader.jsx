@@ -1,9 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ORG_CONFIG } from '@ipa/shared';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import LanguageToggle from './LanguageToggle.jsx';
 
 export default function AdminHeader() {
   const { admin, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -20,10 +22,11 @@ export default function AdminHeader() {
             alt="Indian Press Association Logo"
             className="admin-header__logo"
           />
-          <span className="admin-header__title">{ORG_CONFIG.title}</span>
-          <span className="admin-header__badge">Admin Portal</span>
+          <span className="admin-header__title">{t('orgTitle')}</span>
+          <span className="admin-header__badge">{t('adminPortalBadge')}</span>
         </Link>
         <div className="admin-header__actions">
+          <LanguageToggle variant="light" />
           {admin?.email && (
             <span className="admin-header__email" title={`Logged in as ${admin.email}`}>
               <svg
@@ -48,9 +51,9 @@ export default function AdminHeader() {
             type="button"
             className="btn btn--outline admin-header__logout-btn"
             onClick={handleLogout}
-            aria-label="Log Out"
+            aria-label={t('logOut')}
           >
-            Log Out
+            {t('logOut')}
           </button>
         </div>
       </div>

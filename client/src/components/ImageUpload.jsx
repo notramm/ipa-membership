@@ -1,15 +1,18 @@
 import { useState, useRef } from 'react';
 import { LIMITS } from '@ipa/shared';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const ACCEPT = 'image/jpeg,image/png';
 const MAX_SIZES = {
   PHOTO: LIMITS.PHOTO_MAX_BYTES,
   SIGNATURE: LIMITS.SIGNATURE_MAX_BYTES,
-  AADHAR: LIMITS.AADHAR_MAX_BYTES
+  AADHAR: LIMITS.AADHAR_MAX_BYTES,
+  PAN: LIMITS.PAN_MAX_BYTES
 };
-const MAX_LABELS = { PHOTO: '2MB', SIGNATURE: '1MB', AADHAR: '2MB' };
+const MAX_LABELS = { PHOTO: '2MB', SIGNATURE: '1MB', AADHAR: '2MB', PAN: '2MB' };
 
-export default function ImageUpload({ kind, label, required, value, onChange, error }) {
+export default function ImageUpload({ kind, label, required, value, onChange, onClear, error }) {
+  const { t } = useLanguage();
   const [preview, setPreview] = useState(value?.preview || null);
   const [localError, setLocalError] = useState('');
   const inputRef = useRef(null);
@@ -39,7 +42,16 @@ export default function ImageUpload({ kind, label, required, value, onChange, er
     onChange(file);
   }
 
+  function handleClear(e) {
+    e.stopPropagation();
+    setPreview(null);
+    setLocalError('');
+    if (inputRef.current) inputRef.current.value = '';
+    onClear?.();
+  }
+
   const displayError = localError || error;
+  const activePreview = value?.preview || preview;
 
   return (
     <div className="field">
@@ -63,10 +75,20 @@ export default function ImageUpload({ kind, label, required, value, onChange, er
           tabIndex={-1}
         />
 
-        {preview ? (
+        {activePreview ? (
           <>
-            <img src={preview} alt={`${label} preview`} className="upload-box__preview" />
-            <p className="upload-box__meta text-muted mt-1">Click to replace file</p>
+            <img src={activePreview} alt={`${label} preview`} className="upload-box__preview" />
+            <p className="upload-box__meta text-muted mt-1">{t('uploadReplace')}</p>
+            {!required && onClear && (
+              <button
+                type="button"
+                className="btn btn--outline"
+                onClick={handleClear}
+                style={{ marginTop: '0.4rem', padding: '0.2rem 0.6rem', fontSize: '0.74rem' }}
+              >
+                {t('uploadRemove')}
+              </button>
+            )}
           </>
         ) : (
           <div>
@@ -85,9 +107,9 @@ export default function ImageUpload({ kind, label, required, value, onChange, er
               </svg>
             </div>
             <p className="upload-box__label">
-              <strong>Click to upload</strong> or drag and drop<br />
-              <span>JPEG or PNG, max {MAX_LABELS[kind]}</span>
-              {kind === 'PHOTO' && <span style={{ display: 'block', fontSize: '0.78rem' }}>Min 300×300 px</span>}
+              <strong>{t('uploadClick')}</strong> {t('uploadOrDrag')}<br />
+              <span>{t('uploadFormatPrefix')} {MAX_LABELS[kind]}</span>
+              {kind === 'PHOTO' && <span style={{ display: 'block', fontSize: '0.78rem' }}>{t('uploadMinPhoto')}</span>}
             </p>
           </div>
         )}

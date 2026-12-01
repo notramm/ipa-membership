@@ -3,8 +3,10 @@ import { useForm } from 'react-hook-form';
 import { Field, Input } from '../../../components/FormField.jsx';
 import { TERMS_AND_CONDITIONS, CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '@ipa/shared';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../../../context/LanguageContext.jsx';
 
 export default function Step3Terms({ data, onBack, onNext, onClearError }) {
+  const { t } = useLanguage();
   const {
     register,
     handleSubmit,
@@ -38,7 +40,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
     <form onSubmit={handleSubmit(onNext)} noValidate>
       <div className="form-body">
         <div className="form-section">
-          <h2 className="form-section__title">Terms and Conditions</h2>
+          <h2 className="form-section__title">{t('termsSectionTitle')}</h2>
           <div className="terms-container" style={{ maxHeight: '280px', overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '1rem', background: 'var(--bg-subtle)', border: '1.5px solid var(--border)', borderRadius: 'var(--radius)' }}>
             <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.5rem' }}>
               {TERMS_AND_CONDITIONS.title}
@@ -51,7 +53,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
               ))}
             </ol>
             <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border)', paddingTop: '0.85rem' }}>
-              <strong style={{ fontSize: '0.88rem', color: 'var(--secondary)' }}>ADMISSION FEE &amp; SUBSCRIPTION</strong>
+              <strong style={{ fontSize: '0.88rem', color: 'var(--secondary)' }}>{t('feeSectionTitle')}</strong>
               <p style={{ marginTop: '0.35rem', fontSize: '0.84rem', lineHeight: '1.5', color: 'var(--text)' }}>
                 {TERMS_AND_CONDITIONS.admissionFeeClause.intro}
               </p>
@@ -59,10 +61,10 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                 <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: '320px', fontSize: '0.82rem' }}>
                   <thead>
                     <tr style={{ background: 'var(--secondary-tint)' }}>
-                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'left', fontWeight: 600 }}>Category</th>
-                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>At admission</th>
-                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>Annual</th>
-                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>Foreign</th>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'left', fontWeight: 600 }}>{t('feeCatCol')}</th>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>{t('feeAdmCol')}</th>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>{t('feeAnnCol')}</th>
+                      <th style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>{t('feeForCol')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -87,7 +89,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                 {TERMS_AND_CONDITIONS.admissionFeeClause.subclause}
               </p>
               <p style={{ marginTop: '0.4rem', fontStyle: 'italic', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                Note: Fee information is for display only. No payment is collected through this online form.
+                {t('feeDisplayNote')}
               </p>
             </div>
           </div>
@@ -98,7 +100,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                 type="checkbox"
                 {...register('termsAccepted', { required: 'You must accept the Terms and Conditions' })}
               />
-              <span>I have read and accept the <Link to="/terms" target="_blank" className="link">Terms and Conditions</Link> <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
+              <span>{t('termsAcceptPrefix')} <Link to="/terms" target="_blank" className="link">{t('termsLinkText')}</Link> <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.termsAccepted && (
               <span className="field__error" role="alert">{errors.termsAccepted.message}</span>
@@ -111,7 +113,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                 type="checkbox"
                 {...register('privacyConsented', { required: 'You must consent to the privacy notice' })}
               />
-              <span>I consent to the collection of my personal data as described in the <Link to="/privacy" target="_blank" className="link">Privacy Notice</Link> <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
+              <span>{t('privacyConsentPrefix')} <Link to="/privacy" target="_blank" className="link">{t('privacyLinkText')}</Link> <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.privacyConsented && (
               <span className="field__error" role="alert">{errors.privacyConsented.message}</span>
@@ -120,7 +122,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">Declaration</h2>
+          <h2 className="form-section__title">{t('declarationSectionTitle')}</h2>
           <p style={{ fontSize: '0.86rem', marginBottom: '0.85rem', lineHeight: '1.65', color: 'var(--text)', background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
             {TERMS_AND_CONDITIONS.declarationText}
           </p>
@@ -131,7 +133,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                 type="checkbox"
                 {...register('ageConfirmed', { required: 'Please confirm that you are at least 18 years of age' })}
               />
-              <span>I confirm I am at least 18 years of age <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
+              <span>{t('ageConfirmLabel')} <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.ageConfirmed && (
               <span className="field__error" role="alert">{errors.ageConfirmed.message}</span>
@@ -146,29 +148,29 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                   required: 'Please confirm the criminal background declaration'
                 })}
               />
-              <span>I declare that I have no criminal background <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
+              <span>{t('criminalConfirmLabel')} <span style={{ color: 'var(--error)', fontWeight: 'bold' }}>*</span></span>
             </label>
             {errors.noCriminalBackgroundDeclared && (
               <span className="field__error" role="alert">{errors.noCriminalBackgroundDeclared.message}</span>
             )}
           </div>
 
-          <Field id="declarationName" label="Full Name (as declaration)" required
+          <Field id="declarationName" label={t('declarationNameLabel')} required
             error={errors.declarationName?.message}
-            hint="Must match the name you entered on Page 1">
+            hint={t('declarationNamePlaceholder')}>
             <Input
               id="declarationName"
               error={errors.declarationName}
-              placeholder="Your full name"
+              placeholder={t('namePlaceholder')}
               {...register('declarationName', { required: 'Please enter your full name as your declaration signature' })}
             />
           </Field>
 
-          <Field id="place" label="Place" required error={errors.place?.message}>
+          <Field id="place" label={t('placeLabel')} required error={errors.place?.message}>
             <Input
               id="place"
               error={errors.place}
-              placeholder="City / Town"
+              placeholder={t('placePlaceholder')}
               {...register('place', {
                 required: 'Please enter your current town or city',
                 maxLength: { value: 150, message: 'Must be 150 characters or fewer' }
@@ -185,12 +187,12 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
       <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
         {hasErrors && (
           <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
-            Please accept the required declarations and consents before continuing.
+            {t('step3ErrorAlert')}
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-          <button type="button" className="btn btn--outline" onClick={onBack}>← Back</button>
-          <button type="submit" className="btn btn--primary" disabled={hasErrors}>Review Application →</button>
+          <button type="button" className="btn btn--outline" onClick={onBack}>{t('backBtn')}</button>
+          <button type="submit" className="btn btn--primary" disabled={hasErrors}>{t('nextReview')}</button>
         </div>
       </div>
     </form>

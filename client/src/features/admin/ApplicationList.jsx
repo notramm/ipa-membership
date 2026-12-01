@@ -4,9 +4,11 @@ import AdminHeader from '../../components/AdminHeader.jsx';
 import ImagePreviewModal from '../../components/ImagePreviewModal.jsx';
 import { fetchApplications } from '../../api/http.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { formatPhone, formatDate } from '@ipa/shared';
 
 export default function ApplicationList() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [applications, setApplications] = useState([]);
@@ -67,7 +69,7 @@ export default function ApplicationList() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
               <h2 className="form-section__title" style={{ margin: 0, border: 'none', padding: 0 }}>
-                {debouncedSearch ? 'Search Results' : 'Submitted Applications'}
+                {debouncedSearch ? t('searchResultsTitle') : t('submittedAppsTitle')}
               </h2>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <span>
@@ -82,7 +84,7 @@ export default function ApplicationList() {
                     className="btn btn--outline"
                     style={{ fontSize: '0.74rem', padding: '0.15rem 0.5rem', height: 'auto' }}
                   >
-                    Clear Filter
+                    {t('clearFilter')}
                   </button>
                 )}
               </div>
@@ -109,10 +111,10 @@ export default function ApplicationList() {
             <input
               type="search"
               className="field__input"
-              placeholder="Search by applicant name…"
+              placeholder={t('searchPlaceholder')}
               value={searchName}
               onChange={e => setSearchName(e.target.value)}
-              aria-label="Search by applicant name"
+              aria-label={t('searchPlaceholder')}
               style={{ paddingLeft: '2.4rem', paddingRight: searchName ? '2.4rem' : '0.85rem' }}
             />
             <div
@@ -202,7 +204,7 @@ export default function ApplicationList() {
                 </svg>
               </div>
               <p style={{ fontWeight: 600, color: 'var(--secondary)', margin: '0.25rem 0' }}>
-                {debouncedSearch ? 'No applications match your search.' : 'No applications submitted yet.'}
+                {debouncedSearch ? t('noSearchMatch') : t('noAppsYet')}
               </p>
               {debouncedSearch ? (
                 <div style={{ marginTop: '0.75rem' }}>
@@ -215,12 +217,12 @@ export default function ApplicationList() {
                     className="btn btn--outline"
                     style={{ fontSize: '0.8rem', padding: '0.35rem 0.85rem' }}
                   >
-                    Clear Search
+                    {t('clearSearch')}
                   </button>
                 </div>
               ) : (
                 <p className="text-muted" style={{ fontSize: '0.82rem' }}>
-                  Submitted membership forms will appear here in real time.
+                  {t('noAppsHint')}
                 </p>
               )}
             </div>
@@ -231,12 +233,12 @@ export default function ApplicationList() {
                 <table className="review-table admin-table" style={{ fontSize: '0.88rem', width: '100%' }}>
                   <thead>
                     <tr>
-                      <th style={{ width: '52px', textAlign: 'center' }}>Photo</th>
-                      <th style={{ whiteSpace: 'nowrap' }}>S.R. No.</th>
-                      <th>Name</th>
-                      <th style={{ whiteSpace: 'nowrap' }}>Contact No.</th>
-                      <th style={{ whiteSpace: 'nowrap' }}>Date</th>
-                      <th style={{ textAlign: 'center', whiteSpace: 'nowrap', width: '90px' }}>Action</th>
+                      <th style={{ width: '52px', textAlign: 'center' }}>{t('colPhoto')}</th>
+                      <th style={{ whiteSpace: 'nowrap' }}>{t('colSrNo')}</th>
+                      <th>{t('colName')}</th>
+                      <th style={{ whiteSpace: 'nowrap' }}>{t('colContact')}</th>
+                      <th style={{ whiteSpace: 'nowrap' }}>{t('colDate')}</th>
+                      <th style={{ textAlign: 'center', whiteSpace: 'nowrap', width: '90px' }}>{t('colAction')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -318,7 +320,7 @@ export default function ApplicationList() {
                             className="btn btn--primary"
                             style={{ padding: '0.35rem 0.85rem', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
                           >
-                            View
+                            {t('viewBtn')}
                           </Link>
                         </td>
                       </tr>
@@ -338,7 +340,7 @@ export default function ApplicationList() {
                     style={{ fontSize: '0.82rem', padding: '0.35rem 0.85rem' }}
                     aria-label="Go to previous page"
                   >
-                    ← Previous
+                    {t('prevPage')}
                   </button>
                   <span className="text-muted" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
                     Page {page} of {totalPages} ({totalCount} total)
@@ -351,7 +353,7 @@ export default function ApplicationList() {
                     style={{ fontSize: '0.82rem', padding: '0.35rem 0.85rem' }}
                     aria-label="Go to next page"
                   >
-                    Next →
+                    {t('nextPage')}
                   </button>
                 </div>
               )}

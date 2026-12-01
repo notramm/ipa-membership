@@ -3,8 +3,10 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import SiteHeader from '../../components/SiteHeader.jsx';
 import ErrorAlert from '../../components/ErrorAlert.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function AdminLogin() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { login, isAuthenticated, isLoading } = useAuth();
   const [email, setEmail] = useState('');
@@ -94,10 +96,10 @@ export default function AdminLogin() {
             </svg>
           </div>
           <h2 className="form-section__title" style={{ justifyContent: 'center', border: 'none', margin: 0, padding: 0 }}>
-            Admin Login
+            {t('adminLoginTitle')}
           </h2>
           <p className="text-muted" style={{ marginTop: '0.35rem' }}>
-            Authorised personnel portal access
+            {t('adminLoginSubtitle')}
           </p>
         </div>
 
@@ -109,7 +111,7 @@ export default function AdminLogin() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">
-            <label className="field__label" htmlFor="email">Admin Email</label>
+            <label className="field__label" htmlFor="email">{t('adminEmailLabel')}</label>
             <input
               id="email"
               type="email"
@@ -122,7 +124,7 @@ export default function AdminLogin() {
           </div>
 
           <div className="field">
-            <label className="field__label" htmlFor="password">Password</label>
+            <label className="field__label" htmlFor="password">{t('passwordLabel')}</label>
             <input
               id="password"
               type="password"
@@ -136,7 +138,7 @@ export default function AdminLogin() {
 
           <div style={{ marginTop: '1.75rem' }}>
             <button type="submit" className="btn btn--primary btn--full" disabled={loading}>
-              {loading ? 'Authenticating…' : 'Log In'}
+              {loading ? t('loggingInBtn') : t('logInBtn')}
             </button>
           </div>
         </form>

@@ -1,9 +1,13 @@
-const STEPS = ['Personal', 'Background', 'Terms & Declaration'];
+import { useLanguage } from '../context/LanguageContext.jsx';
+
+const STEP_KEYS = ['stepPersonal', 'stepBackground', 'stepTerms'];
 
 export default function StepIndicator({ current }) {
+  const { t } = useLanguage();
+
   return (
     <nav className="step-indicator" aria-label="Form progress">
-      {STEPS.map((label, idx) => {
+      {STEP_KEYS.map((key, idx) => {
         const step = idx + 1;
         const isDone = step < current;
         const isActive = step === current;
@@ -32,8 +36,8 @@ export default function StepIndicator({ current }) {
                 step
               )}
             </span>
-            <span className="step-indicator__label">{label}</span>
-            {step < STEPS.length && <span className="step-indicator__line" aria-hidden="true" />}
+            <span className="step-indicator__label">{t(key)}</span>
+            {step < STEP_KEYS.length && <span className="step-indicator__line" aria-hidden="true" />}
           </div>
         );
       })}

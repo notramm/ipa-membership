@@ -36,7 +36,8 @@ const FRIENDLY_FIELD_NAMES = {
   noCriminalBackgroundDeclared: 'Criminal Background Declaration',
   photo: 'Recent Photograph',
   signature: 'Signature Image',
-  aadhar: 'Aadhar Card Image'
+  aadhar: 'Aadhar Card Image',
+  panImage: 'PAN Card Image'
 };
 
 function generateUUID() {
@@ -75,16 +76,18 @@ export default function ApplyPage() {
   }, []);
 
   const setFile = useCallback((kind, file) => {
-    setFiles(prev => ({ ...prev, [kind]: file }));
+    setFiles(prev => ({ ...prev, [kind]: file || undefined }));
     // Reset idempotency key when files change
     idempotencyKey.current = generateUUID();
     // Clear submission error and file-specific errors
     setSubmitError(null);
-    const errKey = kind === 'photo' ? '__photoError' : kind === 'aadhar' ? '__aadharError' : '__sigError';
-    setFormData(prev => ({
-      ...prev,
-      [errKey]: ''
-    }));
+    const errKey = kind === 'photo' ? '__photoError' : kind === 'aadhar' ? '__aadharError' : kind === 'signature' ? '__sigError' : null;
+    if (errKey) {
+      setFormData(prev => ({
+        ...prev,
+        [errKey]: ''
+      }));
+    }
   }, []);
 
   function handleStep1Next(values) {
@@ -162,6 +165,9 @@ export default function ApplyPage() {
       payload.append('photo', files.photo);
       payload.append('signature', files.signature);
       payload.append('aadhar', files.aadhar);
+      if (files.pan) {
+        payload.append('pan', files.pan);
+      }
 
       const result = await submitApplication(payload, idempotencyKey.current);
       navigate('/apply/success', { state: { srNo: result.srNo } });
