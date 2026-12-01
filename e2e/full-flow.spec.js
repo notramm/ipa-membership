@@ -40,6 +40,7 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     const fileInputs = page.locator('input[type="file"]');
     await fileInputs.nth(0).setInputFiles(photoPath);
     await fileInputs.nth(1).setInputFiles(signaturePath);
+    await fileInputs.nth(2).setInputFiles(signaturePath);
 
     await page.click('button:has-text("Next: Background →")');
 
@@ -126,6 +127,7 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page.locator('h2')).toContainText(srNo);
     await expect(page.locator('text=****777K')).toBeVisible();
     await expect(page.locator('img[alt="Applicant"]').first()).toBeVisible();
+    await expect(page.locator('img[alt="Signature"]')).toBeVisible();
     await expect(page.locator('img[alt="Aadhar Card"]')).toBeVisible();
 
     // Verify click to zoom / preview photograph in detail view
@@ -140,8 +142,19 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page.locator('text=ABCDE7777K')).toBeVisible();
 
     // ----------------------------------------------------
-    // 5. Printable A4 View
+    // 5. Printable A4 View & Press ID Card
     // ----------------------------------------------------
+    await page.click('a:has-text("Print ID")');
+    await expect(page).toHaveURL(/\/id-card$/);
+    await expect(page.locator('[aria-label="Press ID Card Front"]')).toBeVisible();
+    await expect(page.locator('[aria-label="Press ID Card Back"]')).toBeVisible();
+    await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText(srNo);
+    await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText(applicantName);
+    await page.fill('#id-card-post', 'Maharashtra Vice President');
+    await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText('Post : Maharashtra Vice President');
+    await page.click('a:has-text("Back to Application")');
+    await expect(page).toHaveURL(/\/admin\/applications\/[^/]+$/);
+
     await page.click('a:has-text("Printable A4 View")');
     await expect(page).toHaveURL(/\/print$/);
     await expect(page.locator('text=MEMBERSHIP REGISTRATION FORM')).toBeVisible();

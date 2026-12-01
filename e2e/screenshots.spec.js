@@ -61,5 +61,18 @@ test('capture responsive screenshots at 360px and 1366px', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.screenshot({ path: path.join(ARTIFACT_DIR, 'admin-detail-360px.png'), fullPage: true });
     await page.screenshot({ path: path.join(DOCS_DIR, 'admin-detail-360px.png'), fullPage: true });
+
+    // 7. Press ID Card View at 1366px & 360px
+    await page.click('a:has-text("Print ID")');
+    await expect(page).toHaveURL(/\/id-card$/);
+    await expect(page.locator('[aria-label="Press ID Card Front"]')).toBeVisible();
+
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, 'id-card-1366px.png'), fullPage: true });
+    await page.screenshot({ path: path.join(DOCS_DIR, 'id-card-1366px.png'), fullPage: true });
+
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, 'id-card-360px.png'), fullPage: true });
+    await page.screenshot({ path: path.join(DOCS_DIR, 'id-card-360px.png'), fullPage: true });
   }
 });

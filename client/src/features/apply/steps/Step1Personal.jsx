@@ -61,7 +61,10 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
     onNext({ ...values, dateOfBirth: normalizedDob, aadharNumber: cleanAadhar });
   }
 
-  const hasErrors = Object.keys(errors).length > 0 || (!files.photo && Boolean(data.__photoError)) || (!files.signature && Boolean(data.__sigError));
+  const hasErrors = Object.keys(errors).length > 0
+    || (!files.photo && Boolean(data.__photoError))
+    || (!files.aadhar && Boolean(data.__aadharError))
+    || (!files.signature && Boolean(data.__sigError));
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -281,24 +284,39 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               error={!files.photo && data.__photoError}
             />
             <ImageUpload
-              kind="SIGNATURE"
+              kind="AADHAR"
               label="Aadhar card image"
               required
-              value={files.signature ? { preview: files.signature._preview } : null}
+              value={files.aadhar ? { preview: files.aadhar._preview } : null}
               onChange={(file) => {
                 file._preview = URL.createObjectURL(file);
-                onNext.__setFile?.('signature', file);
+                onNext.__setFile?.('aadhar', file);
               }}
-              error={!files.signature && data.__sigError}
+              error={!files.aadhar && data.__aadharError}
             />
           </div>
+        </div>
+
+        <div className="form-section">
+          <h2 className="form-section__title">Signature</h2>
+          <ImageUpload
+            kind="SIGNATURE"
+            label="Signature image"
+            required
+            value={files.signature ? { preview: files.signature._preview } : null}
+            onChange={(file) => {
+              file._preview = URL.createObjectURL(file);
+              onNext.__setFile?.('signature', file);
+            }}
+            error={!files.signature && data.__sigError}
+          />
         </div>
       </div>
 
       <div className="form-nav" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '0.75rem' }}>
         {hasErrors && (
           <div className="alert alert--error" style={{ marginBottom: 0, padding: '0.75rem 1rem', fontSize: '0.86rem' }}>
-            Please fill in all required fields and upload both your photograph and Aadhar card image.
+            Please fill in all required fields and upload your photograph, Aadhar card image, and signature.
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>

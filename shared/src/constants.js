@@ -1,6 +1,6 @@
 export const SEX = ['MALE', 'FEMALE', 'OTHER'];
 
-export const FILE_KIND = ['PHOTO', 'SIGNATURE'];
+export const FILE_KIND = ['PHOTO', 'SIGNATURE', 'AADHAR'];
 
 export const LIMITS = {
   MIN_NAME_LENGTH: 2,
@@ -18,6 +18,7 @@ export const LIMITS = {
   MIN_YEAR: 1940,
   PHOTO_MAX_BYTES: 2 * 1024 * 1024, // 2MB
   SIGNATURE_MAX_BYTES: 1 * 1024 * 1024, // 1MB
+  AADHAR_MAX_BYTES: 2 * 1024 * 1024, // 2MB
   PHOTO_MIN_DIMENSION: 300 // min 300x300 pixels
 };
 

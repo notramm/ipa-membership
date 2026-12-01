@@ -2,8 +2,12 @@ import { useState, useRef } from 'react';
 import { LIMITS } from '@ipa/shared';
 
 const ACCEPT = 'image/jpeg,image/png';
-const MAX_SIZES = { PHOTO: LIMITS.PHOTO_MAX_BYTES, SIGNATURE: LIMITS.SIGNATURE_MAX_BYTES };
-const MAX_LABELS = { PHOTO: '2MB', SIGNATURE: '1MB' };
+const MAX_SIZES = {
+  PHOTO: LIMITS.PHOTO_MAX_BYTES,
+  SIGNATURE: LIMITS.SIGNATURE_MAX_BYTES,
+  AADHAR: LIMITS.AADHAR_MAX_BYTES
+};
+const MAX_LABELS = { PHOTO: '2MB', SIGNATURE: '1MB', AADHAR: '2MB' };
 
 export default function ImageUpload({ kind, label, required, value, onChange, error }) {
   const [preview, setPreview] = useState(value?.preview || null);

@@ -14,6 +14,7 @@ function Row({ label, value }) {
 export default function ReviewStep({ data, files, onBack, onSubmit, loading, error, onDismissError }) {
   const d = data;
   const photoUrl = files.photo ? URL.createObjectURL(files.photo) : null;
+  const aadharUrl = files.aadhar ? URL.createObjectURL(files.aadhar) : null;
   const sigUrl = files.signature ? URL.createObjectURL(files.signature) : null;
 
   return (
@@ -50,8 +51,8 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
             </tbody>
           </table>
 
-          {(photoUrl || sigUrl) && (
-            <div className="field-row" style={{ marginTop: '1rem', gap: '1.25rem' }}>
+          {(photoUrl || sigUrl || aadharUrl) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: '1rem', gap: '1.25rem', justifyContent: 'flex-start' }}>
               {photoUrl && (
                 <div style={{ textAlign: 'center' }}>
                   <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Photograph</p>
@@ -70,9 +71,28 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
               )}
               {sigUrl && (
                 <div style={{ textAlign: 'center' }}>
-                  <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Aadhar Card</p>
+                  <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Signature</p>
                   <img
                     src={sigUrl}
+                    alt="Signature"
+                    style={{
+                      maxWidth: '150px',
+                      maxHeight: '60px',
+                      border: '1.5px solid var(--primary-border)',
+                      borderRadius: 'var(--radius)',
+                      boxShadow: 'var(--shadow-sm)',
+                      background: '#fff',
+                      padding: '0.2rem',
+                      objectFit: 'contain'
+                    }}
+                  />
+                </div>
+              )}
+              {aadharUrl && (
+                <div style={{ textAlign: 'center' }}>
+                  <p className="text-muted" style={{ marginBottom: '0.35rem', fontWeight: 500 }}>Applicant Aadhar Card</p>
+                  <img
+                    src={aadharUrl}
                     alt="Aadhar Card"
                     style={{
                       maxWidth: '160px',

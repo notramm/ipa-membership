@@ -53,7 +53,11 @@ export function detectMimeType(buffer) {
  * Validates, strips EXIF, auto-rotates, and re-encodes the image using sharp
  */
 export async function processImage(file, kind) {
-  const friendlyKind = kind === 'PHOTO' ? 'photograph' : 'Aadhar card image';
+  const friendlyKind = kind === 'PHOTO'
+    ? 'photograph'
+    : kind === 'AADHAR'
+      ? 'Aadhar card image'
+      : 'signature';
 
   if (!file || !file.buffer) {
     const err = new Error(`Please upload your ${friendlyKind}.`);
@@ -63,7 +67,11 @@ export async function processImage(file, kind) {
   }
 
   // 1. Check size limits
-  const maxBytes = kind === 'PHOTO' ? LIMITS.PHOTO_MAX_BYTES : LIMITS.SIGNATURE_MAX_BYTES;
+  const maxBytes = kind === 'PHOTO'
+    ? LIMITS.PHOTO_MAX_BYTES
+    : kind === 'AADHAR'
+      ? LIMITS.AADHAR_MAX_BYTES
+      : LIMITS.SIGNATURE_MAX_BYTES;
   if (file.buffer.length > maxBytes) {
     const err = new Error(`The ${friendlyKind} is too large. Please upload an image under ${maxBytes / (1024 * 1024)} MB.`);
     err.status = 400;

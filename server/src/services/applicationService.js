@@ -74,7 +74,8 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
 
   // 4. Verify and process uploaded images
   const photoFile = files?.photo?.[0];
-  const signatureFile = files?.aadhar?.[0] || files?.signature?.[0];
+  const signatureFile = files?.signature?.[0];
+  const aadharFile = files?.aadhar?.[0];
 
   if (!photoFile) {
     const err = new Error('Please upload a recent photograph of yourself.');
@@ -84,19 +85,28 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   }
 
   if (!signatureFile) {
-    const err = new Error('Please upload your Aadhar card image.');
+    const err = new Error('Please upload an image of your signature.');
     err.status = 400;
     err.code = 'SIGNATURE_REQUIRED';
     throw err;
   }
 
+  if (!aadharFile) {
+    const err = new Error('Please upload your Aadhar card image.');
+    err.status = 400;
+    err.code = 'AADHAR_REQUIRED';
+    throw err;
+  }
+
   const processedPhoto = await processImage(photoFile, 'PHOTO');
   const processedSignature = await processImage(signatureFile, 'SIGNATURE');
+  const processedAadhar = await processImage(aadharFile, 'AADHAR');
 
   // 5. Compute request hash
   const requestHash = computeRequestHash(data, {
     photo: processedPhoto,
-    signature: processedSignature
+    signature: processedSignature,
+    aadhar: processedAadhar
   });
 
   // 6. Check existing idempotency key
@@ -119,6 +129,7 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   // 8. Upload objects to S3
   const photoObjectKey = `applications/${applicationId}/photo-${crypto.randomUUID()}.${processedPhoto.extension}`;
   const signatureObjectKey = `applications/${applicationId}/signature-${crypto.randomUUID()}.${processedSignature.extension}`;
+  const aadharObjectKey = `applications/${applicationId}/aadhar-${crypto.randomUUID()}.${processedAadhar.extension}`;
   const uploadedKeys = [];
 
   try {
@@ -135,6 +146,13 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       contentType: processedSignature.mimeType
     });
     uploadedKeys.push(signatureObjectKey);
+
+    await putObject({
+      key: aadharObjectKey,
+      body: processedAadhar.buffer,
+      contentType: processedAadhar.mimeType
+    });
+    uploadedKeys.push(aadharObjectKey);
   } catch (err) {
     for (const key of uploadedKeys) {
       await deleteObject({ key }).catch(() => {});
@@ -218,6 +236,15 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       mimeType: processedSignature.mimeType,
       sizeBytes: processedSignature.sizeBytes,
       sha256: processedSignature.sha256
+    });
+
+    await insertApplicationFile(client, {
+      applicationId,
+      kind: 'AADHAR',
+      objectKey: aadharObjectKey,
+      mimeType: processedAadhar.mimeType,
+      sizeBytes: processedAadhar.sizeBytes,
+      sha256: processedAadhar.sha256
     });
 
     await client.query('COMMIT');

@@ -22,6 +22,7 @@ export default function ApplicationDetail() {
   const [previewModal, setPreviewModal] = useState(null);
   const [photoError, setPhotoError] = useState(false);
   const [sigError, setSigError] = useState(false);
+  const [aadharError, setAadharError] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -110,6 +111,7 @@ export default function ApplicationDetail() {
   const d = app;
   const photoSrc = `/api/v1/admin/applications/${id}/files/PHOTO`;
   const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
+  const aadharSrc = `/api/v1/admin/applications/${id}/files/AADHAR`;
 
   return (
     <>
@@ -121,7 +123,14 @@ export default function ApplicationDetail() {
           <Link to="/admin/applications" className="btn btn--outline" style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}>
             ← Back to Applications
           </Link>
-          <div style={{ display: 'flex', gap: '0.6rem' }}>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <Link
+              to={`/admin/applications/${id}/id-card`}
+              className="btn btn--primary"
+              style={{ fontSize: '0.82rem', padding: '0.4rem 0.85rem' }}
+            >
+              Print ID
+            </Link>
             <Link
               to={`/admin/applications/${id}/print`}
               className="btn btn--outline"
@@ -383,17 +392,17 @@ export default function ApplicationDetail() {
             </div>
 
             <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Aadhar Card Image</p>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Applicant Signature</p>
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Enlarge applicant aadhar card"
-                title="Click to enlarge aadhar card"
-                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Aadhar Card` })}
+                aria-label="Enlarge applicant signature"
+                title="Click to enlarge signature"
+                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Aadhar Card` });
+                    setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` });
                   }
                 }}
                 style={{
@@ -414,8 +423,64 @@ export default function ApplicationDetail() {
                 {!sigError ? (
                   <img
                     src={signatureSrc}
-                    alt="Aadhar Card"
+                    alt="Signature"
                     onError={() => setSigError(true)}
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '100%',
+                      objectFit: 'contain'
+                    }}
+                  />
+                ) : (
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                    Signature Unavailable
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                className="btn btn--outline"
+                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
+                style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
+              >
+                Zoom Signature
+              </button>
+            </div>
+
+            <div style={{ textAlign: 'center' }}>
+              <p className="field__label" style={{ marginBottom: '0.45rem' }}>Aadhar Card Image</p>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Enlarge applicant aadhar card"
+                title="Click to enlarge aadhar card"
+                onClick={() => setPreviewModal({ src: aadharSrc, title: `${d.fullName} — Aadhar Card` })}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPreviewModal({ src: aadharSrc, title: `${d.fullName} — Aadhar Card` });
+                  }
+                }}
+                style={{
+                  width: '210px',
+                  height: '160px',
+                  borderRadius: 'var(--radius)',
+                  overflow: 'hidden',
+                  border: '1.5px solid var(--primary-border)',
+                  cursor: 'pointer',
+                  boxShadow: 'var(--shadow-sm)',
+                  background: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '0.5rem'
+                }}
+              >
+                {!aadharError ? (
+                  <img
+                    src={aadharSrc}
+                    alt="Aadhar Card"
+                    onError={() => setAadharError(true)}
                     style={{
                       maxWidth: '100%',
                       maxHeight: '100%',
@@ -431,7 +496,7 @@ export default function ApplicationDetail() {
               <button
                 type="button"
                 className="btn btn--outline"
-                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Aadhar Card` })}
+                onClick={() => setPreviewModal({ src: aadharSrc, title: `${d.fullName} — Aadhar Card` })}
                 style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
               >
                 Zoom Aadhar Card

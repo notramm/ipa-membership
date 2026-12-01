@@ -9,6 +9,7 @@ import AdminLogin from './features/admin/AdminLogin.jsx';
 import ApplicationList from './features/admin/ApplicationList.jsx';
 import ApplicationDetail from './features/admin/ApplicationDetail.jsx';
 import PrintView from './features/admin/PrintView.jsx';
+import IdCardPrintView from './features/admin/IdCardPrintView.jsx';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/admin/applications" element={<ApplicationList />} />
             <Route path="/admin/applications/:id" element={<ApplicationDetail />} />
             <Route path="/admin/applications/:id/print" element={<PrintView />} />
+            <Route path="/admin/applications/:id/id-card" element={<IdCardPrintView />} />
           </Route>
         </Routes>
       </BrowserRouter>

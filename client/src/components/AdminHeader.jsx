@@ -15,6 +15,11 @@ export default function AdminHeader() {
     <header className="admin-header">
       <div className="admin-header__container">
         <Link to="/admin/applications" className="admin-header__brand" title="IPA Admin Portal">
+          <img
+            src="/ipa-logo.png"
+            alt="Indian Press Association Logo"
+            className="admin-header__logo"
+          />
           <span className="admin-header__title">{ORG_CONFIG.title}</span>
           <span className="admin-header__badge">Admin Portal</span>
         </Link>

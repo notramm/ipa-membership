@@ -39,6 +39,7 @@ test.describe('Mobile Form Submission at 360px width', () => {
     const fileInputs = page.locator('input[type="file"]');
     await fileInputs.nth(0).setInputFiles(photoPath);
     await fileInputs.nth(1).setInputFiles(signaturePath);
+    await fileInputs.nth(2).setInputFiles(signaturePath);
 
     // Proceed to Step 2
     await page.click('button:has-text("Next: Background →")');
@@ -140,6 +141,7 @@ test.describe('Mobile Form Submission at 360px width', () => {
     const fileInputs = page.locator('input[type="file"]');
     await fileInputs.nth(0).setInputFiles(photoPath);
     await fileInputs.nth(1).setInputFiles(signaturePath);
+    await fileInputs.nth(2).setInputFiles(signaturePath);
 
     // Error alert disappears as soon as user works on the error
     await expect(page.locator('.alert--prominent')).not.toBeVisible();

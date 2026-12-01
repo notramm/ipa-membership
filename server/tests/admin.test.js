@@ -54,7 +54,8 @@ describe('Admin & Auth API', () => {
         privacyVersion: CURRENT_PRIVACY_VERSION
       }))
       .attach('photo', photoBuffer, 'photo.jpg')
-      .attach('signature', signatureBuffer, 'signature.png');
+      .attach('signature', signatureBuffer, 'signature.png')
+      .attach('aadhar', signatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(201);
 
@@ -142,7 +143,7 @@ describe('Admin & Auth API', () => {
     expect(res.body.data.aadharNumber).toBe('123456789012');
     expect(res.body.data.panMasked).toBe('****876F');
     expect(res.body.data.hasPan).toBe(true);
-    expect(res.body.data.files.length).toBe(2);
+    expect(res.body.data.files.length).toBe(3);
   });
 
   it('blocks PAN reveal without CSRF token with 403', async () => {

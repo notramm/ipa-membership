@@ -82,7 +82,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(201);
     expect(res.body.data).toHaveProperty('srNo');
@@ -120,7 +121,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
     expect(res1.status).toBe(201);
     const srNo1 = res1.body.data.srNo;
 
@@ -130,7 +132,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
     expect(res2.status).toBe(200);
     expect(res2.body.data.srNo).toBe(srNo1);
   });
@@ -144,7 +147,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
     expect(res1.status).toBe(201);
 
     // Reusing the same key with different name
@@ -159,7 +163,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(modifiedPayload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res2.status).toBe(409);
     expect(res2.body.error.code).toBe('IDEMPOTENCY_CONFLICT');
@@ -174,7 +179,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', smallPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('IMAGE_DIMENSIONS_TOO_SMALL');
@@ -190,7 +196,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', fakeImageBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('INVALID_FILE_TYPE');
@@ -208,7 +215,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('VERSION_CHANGED');
@@ -221,7 +229,8 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .post('/api/v1/applications')
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png');
+      .attach('signature', validSignatureBuffer, 'signature.png')
+      .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('IDEMPOTENCY_KEY_REQUIRED');

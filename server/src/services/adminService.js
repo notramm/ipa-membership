@@ -112,7 +112,7 @@ export async function getApplicationById(id) {
 }
 
 export async function getApplicationFileStream(applicationId, kind) {
-  const normKind = kind.toUpperCase() === 'AADHAR' ? 'SIGNATURE' : kind.toUpperCase();
+  const normKind = kind.toUpperCase();
   const sql = `
     SELECT object_key, mime_type, size_bytes
     FROM application_files
