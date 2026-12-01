@@ -301,7 +301,7 @@ export default function IdCardPrintView() {
             <div className="ipa-id-top-bar" />
 
             {/* Header: Official Logo + Red Title */}
-            <div style={{ padding: '8px 10px 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ padding: '8px 10px 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
               <img
                 src="/ipa-logo.png"
                 alt="Indian Press Association Logo"
@@ -315,7 +315,8 @@ export default function IdCardPrintView() {
                   fontSize: '19px',
                   lineHeight: 1.05,
                   letterSpacing: '0.01em',
-                  textTransform: 'uppercase'
+                  textTransform: 'uppercase',
+                  textAlign: 'center'
                 }}
               >
                 INDIAN PRESS
