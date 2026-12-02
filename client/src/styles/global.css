@@ -1319,4 +1319,158 @@ body {
   }
 }
 
+/* ---- Landing Page & Header Hamburger Menu ---- */
+.site-header__top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+  min-height: 30px;
+}
+
+.site-header__menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(196, 183, 115, 0.65);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 180ms ease-out;
+}
+
+.site-header__menu-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.site-header__menu-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.site-header__dropdown {
+  position: absolute;
+  top: 3.1rem;
+  left: 1rem;
+  min-width: 210px;
+  background: #ffffff;
+  border: 1.5px solid var(--primary-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 0.45rem;
+  z-index: 250;
+  text-align: left;
+  animation: fadeInUp 160ms ease-out;
+}
+
+.site-header__dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  color: var(--secondary);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 150ms ease-out;
+}
+
+.site-header__dropdown-item:hover {
+  background: var(--secondary-tint);
+}
+
+.landing-section {
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+
+.landing-cta-box {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--primary-border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.landing-president-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.25rem 1rem 0.5rem;
+}
+
+.landing-photo-frame {
+  border-radius: 50%;
+  border: 2px dashed var(--primary-border);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.landing-photo-frame--president {
+  width: 148px;
+  height: 148px;
+  border-style: solid;
+  border-color: var(--secondary);
+}
+
+.landing-photo-frame--member {
+  width: 108px;
+  height: 108px;
+  margin: 0 auto;
+}
+
+.landing-members-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 0.85rem;
+}
+
+.landing-member-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.75rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 480px) {
+  .landing-section {
+    padding: 1.15rem 0.9rem 0.35rem;
+  }
+
+  .landing-members-grid {
+    gap: 0.5rem;
+  }
+
+  .landing-photo-frame--member {
+    width: 72px;
+    height: 72px;
+  }
+
+  .landing-member-card {
+    padding: 0.6rem 0.25rem;
+  }
+}
+
+
 

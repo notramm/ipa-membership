@@ -9,6 +9,17 @@ const ARTIFACT_DIR = 'C:/Users/ACER/.gemini/antigravity/brain/53641fdb-f892-4278
 const DOCS_DIR = path.resolve(__dirname, '../docs/screenshots');
 
 test('capture responsive screenshots at 360px and 1366px', async ({ page }) => {
+  // 0. Landing Page at 360px & 1366px
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await expect(page.locator('[data-testid="landing-apply-btn"]')).toBeVisible();
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'landing-360px.png'), fullPage: true });
+  await page.screenshot({ path: path.join(DOCS_DIR, 'landing-360px.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'landing-1366px.png'), fullPage: true });
+  await page.screenshot({ path: path.join(DOCS_DIR, 'landing-1366px.png'), fullPage: true });
+
   // 1. Form Step 1 at 360px
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/apply');
