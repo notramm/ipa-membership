@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Landing Page', () => {
-  test('renders header, hamburger menu, President & 3 Members, bilingual toggle, and redirects to /apply', async ({ page }) => {
+  test('renders header, hamburger menu, Leadership Team, 6 Core Members, About Us, bilingual toggle, and redirects to /apply', async ({ page }) => {
     await page.goto('/');
 
-    // 1. Header unchanged + Hamburger Menu button present
-    await expect(page.locator('.site-header__title')).toContainText('INDIAN PRESS ASSOCIATION');
+    // 1. Header shows Mira Bhayandar + Hamburger Menu button present
+    await expect(page.locator('.site-header__title')).toContainText('INDIAN PRESS ASSOCIATION (MIRA BHAYANDAR)');
     const menuBtn = page.locator('[data-testid="hamburger-menu-btn"]');
     await expect(menuBtn).toBeVisible();
 
@@ -21,14 +21,27 @@ test.describe('Landing Page', () => {
     await page.keyboard.press('Escape');
     await expect(dropdown).not.toBeVisible();
 
-    // 3. President Section & 3-Member Horizontal Grid
-    await expect(page.locator('[data-testid="president-section"]')).toContainText('President');
+    // 3. President Section, 2 Office Bearers & 6 Core Team Members
+    const presidentSection = page.locator('[data-testid="president-section"]');
+    await expect(presidentSection).toContainText('Prabhakar Dashrath Giri');
+    await expect(presidentSection).toContainText('President');
+
+    const officeBearersGrid = page.locator('[data-testid="office-bearers-grid"]');
+    await expect(officeBearersGrid.locator('.landing-member-card')).toHaveCount(2);
+    await expect(officeBearersGrid).toContainText('Ghanshyam Ambokar');
+    await expect(officeBearersGrid).toContainText('Seshmani Yadav');
+
     const membersGrid = page.locator('[data-testid="members-grid"]');
-    await expect(membersGrid.locator('.landing-member-card')).toHaveCount(3);
+    await expect(membersGrid.locator('.landing-member-card')).toHaveCount(6);
+    await expect(membersGrid).toContainText('Dharmendra Pal');
+    await expect(membersGrid).toContainText('Mehboob Qureshi');
+
+    await expect(page.locator('[data-testid="leadership-team-details"]')).toContainText('One Association, One Voice, One Strong Journalistic Community!');
+    await expect(page.locator('#about-us')).toContainText('हमारा उद्देश्य (Our Mission)');
 
     // 4. Language toggle works on Landing Page
     await page.click('[data-testid="language-toggle"]');
-    await expect(page.locator('.site-header__title')).toContainText('भारतीय प्रेस एसोसिएशन');
+    await expect(page.locator('.site-header__title')).toContainText('भारतीय प्रेस एसोसिएशन (मीरा-भाईंदर)');
     await expect(page.locator('[data-testid="president-section"]')).toContainText('अध्यक्ष');
     await page.click('[data-testid="language-toggle"]');
 

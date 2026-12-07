@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchApplicationDetail } from '../../api/http.js';
 import { ORG_CONFIG, formatDate } from '@ipa/shared';
-import Barcode128 from '../../components/Barcode128.jsx';
+import QrCodeSvg from '../../components/QrCodeSvg.jsx';
 import LanguageToggle from '../../components/LanguageToggle.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 
@@ -92,6 +92,7 @@ export default function IdCardPrintView() {
   }
 
   const photoSrc = `/api/v1/admin/applications/${id}/files/PHOTO`;
+  const siteUrl = typeof window !== 'undefined' ? window.location.origin : '';
 
   return (
     <div style={{ maxWidth: '920px', margin: '0 auto', padding: '1.25rem 0.75rem', color: '#16201b' }}>
@@ -338,6 +339,17 @@ export default function IdCardPrintView() {
                 INDIAN PRESS
                 <br />
                 ASSOCIATION
+                <div
+                  style={{
+                    fontSize: '9.5px',
+                    fontWeight: 800,
+                    letterSpacing: '0.04em',
+                    marginTop: '2px',
+                    color: '#1e3a8a'
+                  }}
+                >
+                  (MIRA BHAYANDAR)
+                </div>
               </div>
             </div>
 
@@ -434,7 +446,7 @@ export default function IdCardPrintView() {
           </div>
 
           <div>
-            {/* Barcode + Authorised Signature */}
+            {/* Website QR Code + Authorised Signature */}
             <div
               style={{
                 padding: '6px 14px 4px',
@@ -444,9 +456,27 @@ export default function IdCardPrintView() {
                 gap: '8px'
               }}
             >
-              <div style={{ flexShrink: 0 }}>
-                <Barcode128 value={cardIdNo || app.srNo} height={32} width={132} />
-              </div>
+              <a
+                href={siteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Visit ${siteUrl}`}
+                style={{
+                  flexShrink: 0,
+                  display: 'inline-flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  textDecoration: 'none',
+                  color: '#1f2937'
+                }}
+              >
+                <div style={{ border: '1px solid #d1d5db', padding: '2px', background: '#ffffff', borderRadius: '2px' }}>
+                  <QrCodeSvg value={siteUrl} size={56} />
+                </div>
+                <span style={{ fontSize: '7.5px', fontWeight: 700, marginTop: '2px', fontFamily: 'Arial, Helvetica, sans-serif' }}>
+                  Scan to visit site
+                </span>
+              </a>
               <div style={{ textAlign: 'center', minWidth: '94px' }}>
                 <div
                   style={{

@@ -164,6 +164,8 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page.locator('[aria-label="Press ID Card Front"]')).toBeVisible();
     await expect(page.locator('[aria-label="Press ID Card Back"]')).toBeVisible();
     await expect(page.locator('img[alt="Authorised Signature"]')).toBeVisible();
+    await expect(page.locator('[aria-label^="QR code linking to http"]')).toBeVisible();
+    await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText('(MIRA BHAYANDAR)');
     await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText(srNo);
     await expect(page.locator('[aria-label="Press ID Card Front"]')).toContainText(applicantName);
     await page.fill('#id-card-post', 'Maharashtra Vice President');

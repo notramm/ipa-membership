@@ -1,5 +1,5 @@
 export const ORG_CONFIG = {
-  title: 'INDIAN PRESS ASSOCIATION',
+  title: 'INDIAN PRESS ASSOCIATION (MIRA BHAYANDAR)',
   subtitle: 'Regd.: By Registrar Of Government Of India',
   regdNo: '1958/18', // Visible on photo 1 header; UNCONFIRMED per Q4 until official certificate is provided
   unconfirmed: false, // Marked UNCONFIRMED per Q4 until official certificate is provided

@@ -1161,9 +1161,11 @@ body {
 .admin-header__brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
   text-decoration: none;
   color: var(--secondary);
+  min-width: 0;
 }
 
 .admin-header__logo {
@@ -1421,23 +1423,47 @@ body {
   overflow: hidden;
 }
 
+.landing-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+}
+
 .landing-photo-frame--president {
-  width: 148px;
-  height: 148px;
+  width: 152px;
+  height: 152px;
   border-style: solid;
   border-color: var(--secondary);
 }
 
-.landing-photo-frame--member {
-  width: 108px;
-  height: 108px;
+.landing-photo-frame--office-bearer {
+  width: 124px;
+  height: 124px;
+  border-style: solid;
+  border-color: var(--secondary);
   margin: 0 auto;
+}
+
+.landing-photo-frame--member {
+  width: 104px;
+  height: 104px;
+  margin: 0 auto;
+}
+
+.landing-office-bearers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  max-width: 480px;
+  margin: 1rem auto 0;
 }
 
 .landing-members-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 1.1rem;
   margin-top: 0.85rem;
 }
 
@@ -1446,11 +1472,103 @@ body {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 0.75rem 0.4rem;
+  padding: 0.85rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: #ffffff;
   box-shadow: var(--shadow-sm);
+}
+
+.landing-leadership-summary {
+  margin-top: 1.35rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.landing-leadership-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0.85rem 0;
+}
+
+.landing-leadership-lists ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.landing-leadership-lists li {
+  margin-bottom: 0.2rem;
+}
+
+.landing-motto {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+  color: var(--secondary);
+  text-align: center;
+  font-size: 0.94rem;
+}
+
+.about-us-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+  font-size: 0.9rem;
+  line-height: 1.68;
+  color: var(--text);
+}
+
+.about-us-tagline {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 0.85rem;
+}
+
+.about-us-block {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.about-us-block h3 {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 0.5rem;
+}
+
+.about-us-block p {
+  margin-bottom: 0.55rem;
+}
+
+.about-us-block ul,
+.about-us-block ol {
+  margin: 0.45rem 0 0.65rem;
+  padding-left: 1.25rem;
+}
+
+.about-us-block li {
+  margin-bottom: 0.35rem;
+}
+
+.about-us-banner {
+  margin-top: 1.15rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--bg-header);
+  color: #ffffff;
+  text-align: center;
+  border: 1.5px solid var(--primary);
 }
 
 @media (max-width: 480px) {
@@ -1458,17 +1576,35 @@ body {
     padding: 1.15rem 0.9rem 0.35rem;
   }
 
+  .landing-office-bearers-grid {
+    gap: 0.75rem;
+  }
+
+  .landing-photo-frame--office-bearer {
+    width: 96px;
+    height: 96px;
+  }
+
   .landing-members-grid {
-    gap: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
   }
 
   .landing-photo-frame--member {
-    width: 72px;
-    height: 72px;
+    width: 78px;
+    height: 78px;
   }
 
   .landing-member-card {
-    padding: 0.6rem 0.25rem;
+    padding: 0.65rem 0.35rem;
+  }
+
+  .landing-leadership-lists {
+    grid-template-columns: 1fr;
+  }
+
+  .about-us-card {
+    padding: 1rem 0.95rem;
   }
 }
 
