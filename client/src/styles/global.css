@@ -1539,6 +1539,7 @@ body {
   border-top: 1px solid var(--border);
 }
 
+.about-us-block h2,
 .about-us-block h3 {
   font-family: var(--font-display);
   font-size: 1.02rem;

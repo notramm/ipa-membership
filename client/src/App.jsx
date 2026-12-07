@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LandingPage from './features/home/LandingPage.jsx';
+import AboutUsPage from './features/home/AboutUsPage.jsx';
 import ApplyPage from './features/apply/ApplyPage.jsx';
 import SuccessPage from './features/apply/SuccessPage.jsx';
 import TermsPage from './features/legal/TermsPage.jsx';
@@ -20,6 +21,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/aboutus" element={<AboutUsPage />} />
+            <Route path="/about-us" element={<Navigate to="/aboutus" replace />} />
             <Route path="/apply" element={<ApplyPage />} />
             <Route path="/apply/success" element={<SuccessPage />} />
             <Route path="/terms" element={<TermsPage />} />

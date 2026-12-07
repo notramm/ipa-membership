@@ -37,7 +37,6 @@ test.describe('Landing Page', () => {
     await expect(membersGrid).toContainText('Mehboob Qureshi');
 
     await expect(page.locator('[data-testid="leadership-team-details"]')).toContainText('One Association, One Voice, One Strong Journalistic Community!');
-    await expect(page.locator('#about-us')).toContainText('हमारा उद्देश्य (Our Mission)');
 
     // 4. Language toggle works on Landing Page
     await page.click('[data-testid="language-toggle"]');
@@ -45,7 +44,20 @@ test.describe('Landing Page', () => {
     await expect(page.locator('[data-testid="president-section"]')).toContainText('अध्यक्ष');
     await page.click('[data-testid="language-toggle"]');
 
-    // 5. Check zero horizontal overflow at 360px
+    // 5. Clicking "About Us" in hamburger menu navigates to /aboutus
+    await menuBtn.click();
+    await dropdown.locator('a:has-text("About Us")').click();
+    await expect(page).toHaveURL(/\/aboutus$/);
+    await expect(page.locator('[data-testid="about-us-page-content"]')).toContainText('हमारा उद्देश्य (Our Mission)');
+
+    // Check zero horizontal overflow on /aboutus at 360px
+    const aboutOverflow360 = await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.document.documentElement.clientWidth);
+    expect(aboutOverflow360).toBe(false);
+
+    // Navigate back to Landing Page
+    await page.goto('/');
+
+    // 6. Check zero horizontal overflow on / at 360px
     const overflow360 = await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.document.documentElement.clientWidth);
     expect(overflow360).toBe(false);
 

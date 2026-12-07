@@ -199,8 +199,11 @@ export const TRANSLATIONS = {
     cancelBtn: 'Cancel',
     // Landing Page & Navigation Menu
     menuAria: 'Open navigation menu',
+    menuHome: 'Home',
     menuAboutUs: 'About Us',
     menuRegistration: 'Registration',
+    backToHome: '← Back to Home',
+    learnMoreAboutUs: 'About Us & Our Mission →',
     landingHeroTitle: 'Join Indian Press Association (Mira Bhayandar)',
     landingHeroDesc: 'Apply online for official membership with the Indian Press Association (Mira Bhayandar). Complete your details, upload your documents, and track your application using your S.R. number.',
     landingApplyCta: 'Apply for Membership →',
@@ -424,8 +427,11 @@ export const TRANSLATIONS = {
     cancelBtn: 'रद्द करें',
     // Landing Page & Navigation Menu
     menuAria: 'नेविगेशन मेनू खोलें',
+    menuHome: 'होम',
     menuAboutUs: 'हमारे बारे में',
     menuRegistration: 'पंजीकरण',
+    backToHome: '← होम पर वापस जाएं',
+    learnMoreAboutUs: 'हमारे बारे में और उद्देश्य पढ़ें →',
     landingHeroTitle: 'भारतीय प्रेस एसोसिएशन (मीरा-भाईंदर) से जुड़ें',
     landingHeroDesc: 'भारतीय प्रेस एसोसिएशन (मीरा-भाईंदर) की आधिकारिक सदस्यता के लिए ऑनलाइन आवेदन करें। अपना विवरण भरें, दस्तावेज़ अपलोड करें और अपने S.R. नंबर से आवेदन की स्थिति जानें।',
     landingApplyCta: 'सदस्यता के लिए आवेदन करें →',

@@ -29,14 +29,6 @@ export default function SiteHeader({ showMenu = false }) {
     };
   }, [menuOpen]);
 
-  function handleAboutClick() {
-    setMenuOpen(false);
-    const el = document.getElementById('about-us');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
   return (
     <header className="site-header" ref={menuRef}>
       <div className="site-header__top-bar">
@@ -69,13 +61,20 @@ export default function SiteHeader({ showMenu = false }) {
           aria-label="Site navigation"
           data-testid="hamburger-menu-dropdown"
         >
-          <button
-            type="button"
+          <Link
+            to="/"
             className="site-header__dropdown-item"
-            onClick={handleAboutClick}
+            onClick={() => setMenuOpen(false)}
+          >
+            {t('menuHome')}
+          </Link>
+          <Link
+            to="/aboutus"
+            className="site-header__dropdown-item"
+            onClick={() => setMenuOpen(false)}
           >
             {t('menuAboutUs')}
-          </button>
+          </Link>
           <Link
             to="/apply"
             className="site-header__dropdown-item"
