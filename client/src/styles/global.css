@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+
 /* ============================================================
    Fraunces Typography & Heritage Editorial Design System
    Docs/design.md: Primary #C4B773, Secondary #114A34
@@ -1449,6 +1451,8 @@ body {
 .landing-photo-frame--member {
   width: 104px;
   height: 104px;
+  border-style: solid;
+  border-color: var(--secondary);
   margin: 0 auto;
 }
 
@@ -1607,6 +1611,14 @@ body {
   .about-us-card {
     padding: 1rem 0.95rem;
   }
+}
+
+/* Scoped Outfit font for Membership Form and Admin Detail View */
+.font-outfit {
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Outfit', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
 }
 
 

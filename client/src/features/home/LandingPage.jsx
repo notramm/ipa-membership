@@ -3,33 +3,13 @@ import SiteHeader from '../../components/SiteHeader.jsx';
 import { ORG_CONFIG } from '@ipa/shared';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 
-function PortraitPlaceholderIcon({ size = 40 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ opacity: 0.55 }}
-      aria-hidden="true"
-    >
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <circle cx="12" cy="7" r="4" />
-    </svg>
-  );
-}
-
 const CORE_MEMBERS = [
-  'Dharmendra Pal',
-  'English Khan',
-  'Arvind Joshi',
-  'Vivek More',
-  'Jitesh Vora',
-  'Mehboob Qureshi'
+  { name: 'Dharmendra Pal', photo: '/team/dharmendra-pal.jpeg' },
+  { name: 'English Khan', photo: '/team/english-khan.jpeg' },
+  { name: 'Arvind Joshi', photo: '/team/arvind-joshi.jpeg' },
+  { name: 'Vivek More', photo: '/team/vivek-more.jpeg' },
+  { name: 'Jitesh Vora', photo: '/team/jitesh-vora.jpeg' },
+  { name: 'Mehboob Qureshi', photo: '/team/mehboob-qureshi.jpeg' }
 ];
 
 export default function LandingPage() {
@@ -159,16 +139,13 @@ export default function LandingPage() {
         </h2>
 
         <div className="landing-members-grid" data-testid="members-grid">
-          {CORE_MEMBERS.map(name => (
-            <div key={name} className="landing-member-card">
+          {CORE_MEMBERS.map(member => (
+            <div key={member.name} className="landing-member-card">
               <div className="landing-photo-frame landing-photo-frame--member">
-                <PortraitPlaceholderIcon size={32} />
-                <span style={{ fontSize: '0.62rem', marginTop: '0.2rem', fontWeight: 500, padding: '0 0.25rem' }}>
-                  {t('memberPhotoPlaceholder')}
-                </span>
+                <img src={member.photo} alt={`${member.name} — ${t('designationCoreMember')}`} />
               </div>
               <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text)', marginTop: '0.65rem', lineHeight: 1.25 }}>
-                {name}
+                {member.name}
               </div>
               <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginTop: '0.2rem' }}>
                 {t('designationCoreMember')}
@@ -201,8 +178,8 @@ export default function LandingPage() {
             <div>
               <strong>Core Team Members</strong>
               <ul>
-                {CORE_MEMBERS.map(name => (
-                  <li key={name}>{name}</li>
+                {CORE_MEMBERS.map(member => (
+                  <li key={member.name}>{member.name}</li>
                 ))}
               </ul>
             </div>

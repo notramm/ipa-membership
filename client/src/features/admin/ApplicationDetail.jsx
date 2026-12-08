@@ -86,7 +86,7 @@ export default function ApplicationDetail() {
     return (
       <>
         <AdminHeader />
-        <div className="page page--admin" style={{ maxWidth: '1200px' }}>
+        <div className="page page--admin font-outfit" style={{ maxWidth: '1200px' }}>
           <div className="form-body" style={{ padding: '2rem 1.5rem' }}>
             <div className="skeleton" style={{ height: '70px', marginBottom: '1.5rem' }} />
             <div className="skeleton" style={{ height: '220px', marginBottom: '1.5rem' }} />
@@ -101,7 +101,7 @@ export default function ApplicationDetail() {
     return (
       <>
         <AdminHeader />
-        <div className="page page--admin" style={{ maxWidth: '1200px' }}>
+        <div className="page page--admin font-outfit" style={{ maxWidth: '1200px' }}>
           <div className="form-body">
             <div className="alert alert--error">{error || 'Application not found'}</div>
             <Link to="/admin/applications" className="btn btn--outline">← Back to List</Link>
@@ -121,7 +121,7 @@ export default function ApplicationDetail() {
   return (
     <>
       <AdminHeader />
-      <div className="page page--admin" style={{ maxWidth: '1200px' }}>
+      <div className="page page--admin font-outfit" style={{ maxWidth: '1200px' }}>
         <div className="form-body">
         {/* Top actions toolbar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>

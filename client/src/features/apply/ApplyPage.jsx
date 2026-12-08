@@ -221,53 +221,55 @@ export default function ApplyPage() {
   return (
     <div className="page">
       <SiteHeader />
-      {step <= 3 && <StepIndicator current={step} />}
+      <div className="font-outfit">
+        {step <= 3 && <StepIndicator current={step} />}
 
-      {/* Render top error banner on Steps 1, 2, and 3 if an error occurred */}
-      {step < 4 && submitError && (
-        <div style={{ maxWidth: '800px', margin: '0 auto 1.25rem', width: '100%' }}>
-          <ErrorAlert
-            error={submitError}
-            onDismiss={() => setSubmitError(null)}
+        {/* Render top error banner on Steps 1, 2, and 3 if an error occurred */}
+        {step < 4 && submitError && (
+          <div style={{ maxWidth: '800px', margin: '0 auto 1.25rem', width: '100%' }}>
+            <ErrorAlert
+              error={submitError}
+              onDismiss={() => setSubmitError(null)}
+            />
+          </div>
+        )}
+
+        {step === 1 && (
+          <Step1Personal
+            data={formData}
+            files={files}
+            onNext={handleStep1Next}
+            onClearError={clearError}
           />
-        </div>
-      )}
-
-      {step === 1 && (
-        <Step1Personal
-          data={formData}
-          files={files}
-          onNext={handleStep1Next}
-          onClearError={clearError}
-        />
-      )}
-      {step === 2 && (
-        <Step2Background
-          data={formData}
-          onBack={() => { setSubmitError(null); setStep(1); window.scrollTo(0, 0); }}
-          onNext={handleStep2Next}
-          onClearError={clearError}
-        />
-      )}
-      {step === 3 && (
-        <Step3Terms
-          data={formData}
-          onBack={goBack}
-          onNext={handleStep3Next}
-          onClearError={clearError}
-        />
-      )}
-      {step === 4 && (
-        <ReviewStep
-          data={formData}
-          files={files}
-          onBack={goBack}
-          onSubmit={handleSubmit}
-          loading={loading}
-          error={submitError}
-          onDismissError={() => setSubmitError(null)}
-        />
-      )}
+        )}
+        {step === 2 && (
+          <Step2Background
+            data={formData}
+            onBack={() => { setSubmitError(null); setStep(1); window.scrollTo(0, 0); }}
+            onNext={handleStep2Next}
+            onClearError={clearError}
+          />
+        )}
+        {step === 3 && (
+          <Step3Terms
+            data={formData}
+            onBack={goBack}
+            onNext={handleStep3Next}
+            onClearError={clearError}
+          />
+        )}
+        {step === 4 && (
+          <ReviewStep
+            data={formData}
+            files={files}
+            onBack={goBack}
+            onSubmit={handleSubmit}
+            loading={loading}
+            error={submitError}
+            onDismissError={() => setSubmitError(null)}
+          />
+        )}
+      </div>
     </div>
   );
 }

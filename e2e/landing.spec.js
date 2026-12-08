@@ -33,6 +33,7 @@ test.describe('Landing Page', () => {
 
     const membersGrid = page.locator('[data-testid="members-grid"]');
     await expect(membersGrid.locator('.landing-member-card')).toHaveCount(6);
+    await expect(membersGrid.locator('img')).toHaveCount(6);
     await expect(membersGrid).toContainText('Dharmendra Pal');
     await expect(membersGrid).toContainText('Mehboob Qureshi');
 
@@ -61,9 +62,15 @@ test.describe('Landing Page', () => {
     const overflow360 = await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.document.documentElement.clientWidth);
     expect(overflow360).toBe(false);
 
-    // 6. Clicking Apply CTA redirects to /apply
+    // 7. Clicking Apply CTA redirects to /apply where form uses Outfit and header keeps Fraunces
     await page.click('[data-testid="landing-apply-btn"]');
     await expect(page).toHaveURL(/\/apply$/);
     await expect(page.locator('h2:has-text("Personal Details")')).toBeVisible();
+    const fonts = await page.evaluate(() => ({
+      header: globalThis.getComputedStyle(globalThis.document.querySelector('.site-header__title')).fontFamily,
+      form: globalThis.getComputedStyle(globalThis.document.querySelector('.font-outfit .form-section__title')).fontFamily
+    }));
+    expect(fonts.header).toContain('Fraunces');
+    expect(fonts.form).toContain('Outfit');
   });
 });

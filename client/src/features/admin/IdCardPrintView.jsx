@@ -480,7 +480,7 @@ export default function IdCardPrintView() {
               <div style={{ textAlign: 'center', minWidth: '94px' }}>
                 <div
                   style={{
-                    height: '28px',
+                    height: '32px',
                     display: 'flex',
                     alignItems: 'flex-end',
                     justifyContent: 'center',
@@ -491,7 +491,7 @@ export default function IdCardPrintView() {
                     <img
                       src={authSigUrl}
                       alt="Authorised Signature"
-                      style={{ maxHeight: '26px', maxWidth: '90px', objectFit: 'contain' }}
+                      style={{ maxHeight: '30px', maxWidth: '94px', objectFit: 'contain' }}
                     />
                   )}
                 </div>
