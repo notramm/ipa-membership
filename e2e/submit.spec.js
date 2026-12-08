@@ -32,14 +32,13 @@ test.describe('Mobile Form Submission at 360px width', () => {
     await page.fill('#country', 'India');
     await page.fill('#profession', 'Journalist');
 
-    // Attach Photo, Aadhar & Signature (leaving optional PAN card omitted)
+    // Attach Photo & Aadhar (leaving optional PAN card omitted)
     const photoPath = path.resolve(__dirname, 'fixtures/photo.jpg');
     const signaturePath = path.resolve(__dirname, 'fixtures/signature.png');
 
     const fileInputs = page.locator('input[type="file"]');
     await fileInputs.nth(0).setInputFiles(photoPath);
     await fileInputs.nth(1).setInputFiles(signaturePath);
-    await fileInputs.nth(3).setInputFiles(signaturePath);
 
     // Proceed to Step 2
     await page.click('button:has-text("Next: Background →")');
@@ -129,19 +128,18 @@ test.describe('Mobile Form Submission at 360px width', () => {
     // Button re-enables once text errors are resolved
     await expect(nextBtn).toBeEnabled();
 
-    // 3. Try to advance without photo/signature
+    // 3. Try to advance without photo/aadhar
     await nextBtn.click();
     // Top banner alert shows photograph required and button is disabled
     await expect(page.locator('.alert--prominent .alert__title')).toContainText('Photograph Required');
     await expect(nextBtn).toBeDisabled();
 
-    // 4. Attach required images (photo, aadhar, signature) — error clears automatically and button re-enables
+    // 4. Attach required images (photo, aadhar) — error clears automatically and button re-enables
     const photoPath = path.resolve(__dirname, 'fixtures/photo.jpg');
     const signaturePath = path.resolve(__dirname, 'fixtures/signature.png');
     const fileInputs = page.locator('input[type="file"]');
     await fileInputs.nth(0).setInputFiles(photoPath);
     await fileInputs.nth(1).setInputFiles(signaturePath);
-    await fileInputs.nth(3).setInputFiles(signaturePath);
 
     // Error alert disappears as soon as user works on the error
     await expect(page.locator('.alert--prominent')).not.toBeVisible();

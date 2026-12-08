@@ -98,7 +98,7 @@ export default function IdCardPrintView() {
     <div style={{ maxWidth: '920px', margin: '0 auto', padding: '1.25rem 0.75rem', color: '#16201b' }}>
       {/* Screen-only toolbar */}
       <div
-        className="no-print"
+        className="no-print font-outfit"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -136,7 +136,7 @@ export default function IdCardPrintView() {
 
       {/* Screen-only Card Fields Editor */}
       <div
-        className="no-print"
+        className="no-print font-outfit"
         style={{
           background: '#ffffff',
           border: '1px solid var(--border)',

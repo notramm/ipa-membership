@@ -41,7 +41,6 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await fileInputs.nth(0).setInputFiles(photoPath);
     await fileInputs.nth(1).setInputFiles(signaturePath);
     await fileInputs.nth(2).setInputFiles(signaturePath);
-    await fileInputs.nth(3).setInputFiles(signaturePath);
 
     // Verify language toggle switches UI to Hindi and back to English
     await page.click('[data-testid="language-toggle"]');
@@ -134,7 +133,6 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await expect(page.locator('h2')).toContainText(srNo);
     await expect(page.locator('text=****777K')).toBeVisible();
     await expect(page.locator('img[alt="Applicant"]').first()).toBeVisible();
-    await expect(page.locator('img[alt="Signature"]')).toBeVisible();
     await expect(page.locator('img[alt="Aadhar Card"]')).toBeVisible();
     await expect(page.locator('img[alt="PAN Card"]')).toBeVisible();
 

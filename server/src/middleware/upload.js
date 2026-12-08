@@ -9,7 +9,7 @@ export const upload = multer({
   storage,
   limits: {
     fileSize: LIMITS.PHOTO_MAX_BYTES, // 2MB max for any file
-    files: 4, // photo + signature + aadhar + optional pan
+    files: 3, // photo + aadhar + optional pan
     fields: 5,
     fieldSize: 100 * 1024 // 100KB for JSON data string
   }
@@ -17,7 +17,6 @@ export const upload = multer({
 
 export const uploadFields = upload.fields([
   { name: 'photo', maxCount: 1 },
-  { name: 'signature', maxCount: 1 },
   { name: 'aadhar', maxCount: 1 },
   { name: 'pan', maxCount: 1 }
 ]);
@@ -58,9 +57,7 @@ export async function processImage(file, kind) {
     ? 'photograph'
     : kind === 'AADHAR'
       ? 'Aadhar card image'
-      : kind === 'PAN'
-        ? 'PAN card image'
-        : 'signature';
+      : 'PAN card image';
 
   if (!file || !file.buffer) {
     const err = new Error(`Please upload your ${friendlyKind}.`);
@@ -74,9 +71,7 @@ export async function processImage(file, kind) {
     ? LIMITS.PHOTO_MAX_BYTES
     : kind === 'AADHAR'
       ? LIMITS.AADHAR_MAX_BYTES
-      : kind === 'PAN'
-        ? LIMITS.PAN_MAX_BYTES
-        : LIMITS.SIGNATURE_MAX_BYTES;
+      : LIMITS.PAN_MAX_BYTES;
   if (file.buffer.length > maxBytes) {
     const err = new Error(`The ${friendlyKind} is too large. Please upload an image under ${maxBytes / (1024 * 1024)} MB.`);
     err.status = 400;

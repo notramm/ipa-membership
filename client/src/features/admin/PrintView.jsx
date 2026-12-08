@@ -25,7 +25,6 @@ export default function PrintView() {
 
   const d = app;
   const photoSrc = `/api/v1/admin/applications/${id}/files/PHOTO`;
-  const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
   const aadharSrc = `/api/v1/admin/applications/${id}/files/AADHAR`;
   const panSrc = `/api/v1/admin/applications/${id}/files/PAN`;
   const hasPanFile = Boolean(d.files?.some(f => f.kind === 'PAN'));
@@ -209,15 +208,7 @@ export default function PrintView() {
           )}
 
           <div style={{ textAlign: 'center' }}>
-            <img
-              src={signatureSrc}
-              alt="Applicant Signature"
-              onError={e => {
-                e.currentTarget.style.display = 'none';
-              }}
-              style={{ width: '130px', height: '50px', objectFit: 'contain' }}
-            />
-            <div style={{ borderTop: '1px solid #000', width: '150px', paddingTop: '0.25rem', marginTop: '0.25rem', fontSize: '0.8rem' }}>
+            <div style={{ borderTop: '1px solid #000', width: '150px', paddingTop: '0.25rem', marginTop: '3.2rem', fontSize: '0.8rem' }}>
               Signature of Applicant
             </div>
           </div>

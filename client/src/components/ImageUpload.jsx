@@ -5,11 +5,10 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 const ACCEPT = 'image/jpeg,image/png';
 const MAX_SIZES = {
   PHOTO: LIMITS.PHOTO_MAX_BYTES,
-  SIGNATURE: LIMITS.SIGNATURE_MAX_BYTES,
   AADHAR: LIMITS.AADHAR_MAX_BYTES,
   PAN: LIMITS.PAN_MAX_BYTES
 };
-const MAX_LABELS = { PHOTO: '2MB', SIGNATURE: '1MB', AADHAR: '2MB', PAN: '2MB' };
+const MAX_LABELS = { PHOTO: '2MB', AADHAR: '2MB', PAN: '2MB' };
 
 export default function ImageUpload({ kind, label, required, value, onChange, onClear, error }) {
   const { t } = useLanguage();

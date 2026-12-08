@@ -82,7 +82,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(201);
@@ -121,7 +120,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
     expect(res1.status).toBe(201);
     const srNo1 = res1.body.data.srNo;
@@ -132,7 +130,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
     expect(res2.status).toBe(200);
     expect(res2.body.data.srNo).toBe(srNo1);
@@ -147,7 +144,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
     expect(res1.status).toBe(201);
 
@@ -163,7 +159,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(modifiedPayload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res2.status).toBe(409);
@@ -179,7 +174,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', smallPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(400);
@@ -196,7 +190,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', fakeImageBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(400);
@@ -215,7 +208,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(409);
@@ -229,7 +221,6 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .post('/api/v1/applications')
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png');
 
     expect(res.status).toBe(400);
@@ -245,13 +236,12 @@ describe('Submission API (POST /api/v1/applications)', () => {
       .set('Idempotency-Key', idempotencyKey)
       .field('data', JSON.stringify(payload))
       .attach('photo', validPhotoBuffer, 'portrait.jpg')
-      .attach('signature', validSignatureBuffer, 'signature.png')
       .attach('aadhar', validSignatureBuffer, 'aadhar.png')
       .attach('pan', validSignatureBuffer, 'pan.png');
 
     expect(res.status).toBe(201);
     const { rows: appRows } = await pool.query('SELECT id FROM applications WHERE idempotency_key = $1', [idempotencyKey]);
     const { rows: fileRows } = await pool.query('SELECT kind FROM application_files WHERE application_id = $1 ORDER BY kind', [appRows[0].id]);
-    expect(fileRows.map(r => r.kind)).toEqual(['PHOTO', 'SIGNATURE', 'AADHAR', 'PAN']);
+    expect(fileRows.map(r => r.kind)).toEqual(['PHOTO', 'AADHAR', 'PAN']);
   });
 });

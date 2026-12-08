@@ -59,7 +59,7 @@ export const TRANSLATIONS = {
     uploadRemove: 'Remove file',
     uploadFormatPrefix: 'JPEG or PNG, max',
     uploadMinPhoto: 'Min 300×300 px',
-    step1ErrorAlert: 'Please fill in all required fields and upload your photograph, Aadhar card image, and signature.',
+    step1ErrorAlert: 'Please fill in all required fields and upload your photograph and Aadhar card image.',
     nextBackground: 'Next: Background →',
     // Step 2 Background
     officeDetailsTitle: 'Office Details — Page 2',
@@ -287,7 +287,7 @@ export const TRANSLATIONS = {
     uploadRemove: 'फ़ाइल हटाएं',
     uploadFormatPrefix: 'JPEG या PNG, अधिकतम',
     uploadMinPhoto: 'न्यूनतम 300×300 px',
-    step1ErrorAlert: 'कृपया सभी अनिवार्य फ़ील्ड भरें और फ़ोटो, आधार कार्ड छवि तथा हस्ताक्षर अपलोड करें।',
+    step1ErrorAlert: 'कृपया सभी अनिवार्य फ़ील्ड भरें और फ़ोटो तथा आधार कार्ड छवि अपलोड करें।',
     nextBackground: 'अगला: पृष्ठभूमि →',
     // Step 2 Background
     officeDetailsTitle: 'कार्यालय विवरण — पृष्ठ 2',

@@ -74,7 +74,6 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
 
   // 4. Verify and process uploaded images
   const photoFile = files?.photo?.[0];
-  const signatureFile = files?.signature?.[0];
   const aadharFile = files?.aadhar?.[0];
   const panFile = files?.pan?.[0];
 
@@ -82,13 +81,6 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
     const err = new Error('Please upload a recent photograph of yourself.');
     err.status = 400;
     err.code = 'PHOTO_REQUIRED';
-    throw err;
-  }
-
-  if (!signatureFile) {
-    const err = new Error('Please upload an image of your signature.');
-    err.status = 400;
-    err.code = 'SIGNATURE_REQUIRED';
     throw err;
   }
 
@@ -100,14 +92,12 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
   }
 
   const processedPhoto = await processImage(photoFile, 'PHOTO');
-  const processedSignature = await processImage(signatureFile, 'SIGNATURE');
   const processedAadhar = await processImage(aadharFile, 'AADHAR');
   const processedPan = panFile ? await processImage(panFile, 'PAN') : null;
 
   // 5. Compute request hash
   const requestHash = computeRequestHash(data, {
     photo: processedPhoto,
-    signature: processedSignature,
     aadhar: processedAadhar,
     ...(processedPan ? { pan: processedPan } : {})
   });
@@ -131,7 +121,6 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
 
   // 8. Upload objects to S3
   const photoObjectKey = `applications/${applicationId}/photo-${crypto.randomUUID()}.${processedPhoto.extension}`;
-  const signatureObjectKey = `applications/${applicationId}/signature-${crypto.randomUUID()}.${processedSignature.extension}`;
   const aadharObjectKey = `applications/${applicationId}/aadhar-${crypto.randomUUID()}.${processedAadhar.extension}`;
   const panObjectKey = processedPan
     ? `applications/${applicationId}/pan-${crypto.randomUUID()}.${processedPan.extension}`
@@ -145,13 +134,6 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       contentType: processedPhoto.mimeType
     });
     uploadedKeys.push(photoObjectKey);
-
-    await putObject({
-      key: signatureObjectKey,
-      body: processedSignature.buffer,
-      contentType: processedSignature.mimeType
-    });
-    uploadedKeys.push(signatureObjectKey);
 
     await putObject({
       key: aadharObjectKey,
@@ -242,15 +224,6 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       mimeType: processedPhoto.mimeType,
       sizeBytes: processedPhoto.sizeBytes,
       sha256: processedPhoto.sha256
-    });
-
-    await insertApplicationFile(client, {
-      applicationId,
-      kind: 'SIGNATURE',
-      objectKey: signatureObjectKey,
-      mimeType: processedSignature.mimeType,
-      sizeBytes: processedSignature.sizeBytes,
-      sha256: processedSignature.sha256
     });
 
     await insertApplicationFile(client, {

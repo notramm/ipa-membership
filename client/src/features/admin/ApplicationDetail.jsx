@@ -23,7 +23,6 @@ export default function ApplicationDetail() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [previewModal, setPreviewModal] = useState(null);
   const [photoError, setPhotoError] = useState(false);
-  const [sigError, setSigError] = useState(false);
   const [aadharError, setAadharError] = useState(false);
   const [panImgError, setPanImgError] = useState(false);
   const [error, setError] = useState('');
@@ -113,7 +112,6 @@ export default function ApplicationDetail() {
 
   const d = app;
   const photoSrc = `/api/v1/admin/applications/${id}/files/PHOTO`;
-  const signatureSrc = `/api/v1/admin/applications/${id}/files/SIGNATURE`;
   const aadharSrc = `/api/v1/admin/applications/${id}/files/AADHAR`;
   const panSrc = `/api/v1/admin/applications/${id}/files/PAN`;
   const hasPanFile = Boolean(d.files?.some(f => f.kind === 'PAN'));
@@ -335,7 +333,7 @@ export default function ApplicationDetail() {
             </tbody>
           </table>
 
-          {/* Photos and Signatures with Interactive Previews */}
+          {/* Photos and Identity Documents with Interactive Previews */}
           <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1.25rem' }}>
             <div style={{ textAlign: 'center' }}>
               <p className="field__label" style={{ marginBottom: '0.45rem' }}>{t('applicantPhotoTitle')}</p>
@@ -393,62 +391,6 @@ export default function ApplicationDetail() {
                 style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
               >
                 {t('zoomPhotoBtn')}
-              </button>
-            </div>
-
-            <div style={{ textAlign: 'center' }}>
-              <p className="field__label" style={{ marginBottom: '0.45rem' }}>{t('applicantSigTitle')}</p>
-              <div
-                role="button"
-                tabIndex={0}
-                aria-label="Enlarge applicant signature"
-                title="Click to enlarge signature"
-                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` });
-                  }
-                }}
-                style={{
-                  width: '210px',
-                  height: '160px',
-                  borderRadius: 'var(--radius)',
-                  overflow: 'hidden',
-                  border: '1.5px solid var(--primary-border)',
-                  cursor: 'pointer',
-                  boxShadow: 'var(--shadow-sm)',
-                  background: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '0.5rem'
-                }}
-              >
-                {!sigError ? (
-                  <img
-                    src={signatureSrc}
-                    alt="Signature"
-                    onError={() => setSigError(true)}
-                    style={{
-                      maxWidth: '100%',
-                      maxHeight: '100%',
-                      objectFit: 'contain'
-                    }}
-                  />
-                ) : (
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-                    Signature Unavailable
-                  </div>
-                )}
-              </div>
-              <button
-                type="button"
-                className="btn btn--outline"
-                onClick={() => setPreviewModal({ src: signatureSrc, title: `${d.fullName} — Signature` })}
-                style={{ marginTop: '0.5rem', fontSize: '0.78rem', padding: '0.25rem 0.75rem' }}
-              >
-                {t('zoomSigBtn')}
               </button>
             </div>
 

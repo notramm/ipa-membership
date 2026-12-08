@@ -65,8 +65,7 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
 
   const hasErrors = Object.keys(errors).length > 0
     || (!files.photo && Boolean(data.__photoError))
-    || (!files.aadhar && Boolean(data.__aadharError))
-    || (!files.signature && Boolean(data.__sigError));
+    || (!files.aadhar && Boolean(data.__aadharError));
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -309,21 +308,6 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
               onClear={() => onNext.__setFile?.('pan', null)}
             />
           </div>
-        </div>
-
-        <div className="form-section">
-          <h2 className="form-section__title">{t('signatureSectionTitle')}</h2>
-          <ImageUpload
-            kind="SIGNATURE"
-            label={t('signatureImgLabel')}
-            required
-            value={files.signature ? { preview: files.signature._preview } : null}
-            onChange={(file) => {
-              file._preview = URL.createObjectURL(file);
-              onNext.__setFile?.('signature', file);
-            }}
-            error={!files.signature && data.__sigError}
-          />
         </div>
       </div>
 
