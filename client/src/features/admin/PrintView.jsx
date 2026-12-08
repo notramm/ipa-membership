@@ -156,9 +156,6 @@ export default function PrintView() {
           {d.hscBoard && <><div className="print-label">12th Board:</div><div>{d.hscBoard} {d.hscPercent ? `(${d.hscPercent}%)` : ''} {d.hscYear ? `[${d.hscYear}]` : ''}</div></>}
           {d.gradUniversity && <><div className="print-label">Graduation:</div><div>{d.gradUniversity} {d.gradDegree ? `, ${d.gradDegree}` : ''} {d.gradPercent ? `(${d.gradPercent}%)` : ''} {d.gradYear ? `[${d.gradYear}]` : ''}</div></>}
           {d.collegeName && <><div className="print-label">College:</div><div>{d.collegeName}</div></>}
-          {d.hobbies && <><div className="print-label">Hobbies:</div><div>{d.hobbies}</div></>}
-          {d.extracurricular && <><div className="print-label">Extracurricular:</div><div>{d.extracurricular}</div></>}
-          {d.awardsCertificates && <><div className="print-label">Awards:</div><div>{d.awardsCertificates}</div></>}
           <div className="print-label">Reason to Join:</div><div>{d.joinReason}</div>
           {d.referencesText && <><div className="print-label">References:</div><div style={{ whiteSpace: 'pre-line' }}>{d.referencesText}</div></>}
         </div>

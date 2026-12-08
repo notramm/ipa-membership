@@ -528,9 +528,6 @@ export default function ApplicationDetail() {
               <tr><th>{t('adminGradPercent')}</th><td>{d.gradPercent != null && d.gradPercent !== '' ? `${d.gradPercent}%` : t('notProvided')}</td></tr>
               <tr><th>{t('adminGradYear')}</th><td>{d.gradYear || t('notProvided')}</td></tr>
               <tr><th>{t('collegeNameLabel')}</th><td>{d.collegeName || t('notProvided')}</td></tr>
-              <tr><th>{t('hobbiesLabel')}</th><td>{d.hobbies || t('notProvided')}</td></tr>
-              <tr><th>{t('extracurricularLabel')}</th><td>{d.extracurricular || t('notProvided')}</td></tr>
-              <tr><th>{t('awardsLabel')}</th><td>{d.awardsCertificates || t('notProvided')}</td></tr>
               <tr><th>{t('joinReasonLabel')}</th><td>{d.joinReason || t('notProvided')}</td></tr>
               <tr><th>{t('adminRefLabel')}</th><td style={{ whiteSpace: 'pre-line' }}>{d.referencesText || t('notProvided')}</td></tr>
             </tbody>

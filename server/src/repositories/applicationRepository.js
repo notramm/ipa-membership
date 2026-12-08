@@ -38,9 +38,6 @@ export async function insertApplication(client, {
   gradDegree,
   gradYear,
   collegeName,
-  hobbies,
-  extracurricular,
-  awardsCertificates,
   joinReason,
   referencesText,
   aadharNumber,
@@ -84,9 +81,6 @@ export async function insertApplication(client, {
       grad_degree,
       grad_year,
       college_name,
-      hobbies,
-      extracurricular,
-      awards_certificates,
       join_reason,
       references_text,
       aadhar_number,
@@ -102,8 +96,7 @@ export async function insertApplication(client, {
       $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
       $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
       $21, $22, $23, $24, $25, $26, $27, $28, $29, $30,
-      $31, $32, $33, $34, $35, $36, $37, $38, $39, $40,
-      $41, $42, $43
+      $31, $32, $33, $34, $35, $36, $37, $38, $39, $40
     )
     RETURNING id, sr_no, idempotency_key, created_at;
   `;
@@ -138,9 +131,6 @@ export async function insertApplication(client, {
     gradDegree || null,
     gradYear || null,
     collegeName || null,
-    hobbies || null,
-    extracurricular || null,
-    awardsCertificates || null,
     joinReason,
     referencesText || null,
     aadharNumber || null,

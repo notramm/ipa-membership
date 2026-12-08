@@ -123,9 +123,6 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
               {d.hscBoard && <Row label={t('hscBoardLabel')} value={`${d.hscBoard}${d.hscPercent ? ` — ${d.hscPercent}%` : ''}${d.hscYear ? ` (${d.hscYear})` : ''}`} />}
               {d.gradUniversity && <Row label={t('gradUniLabel')} value={`${d.gradUniversity}${d.gradDegree ? `, ${d.gradDegree}` : ''}${d.gradYear ? ` (${d.gradYear})` : ''}`} />}
               {d.collegeName && <Row label={t('collegeNameLabel')} value={d.collegeName} />}
-              {d.hobbies && <Row label={t('hobbiesLabel')} value={d.hobbies} />}
-              {d.extracurricular && <Row label={t('extracurricularLabel')} value={d.extracurricular} />}
-              {d.awardsCertificates && <Row label={t('awardsLabel')} value={d.awardsCertificates} />}
               <Row label={t('joinReasonLabel')} value={d.joinReason} />
               {Array.isArray(d.references) && d.references.length > 0 ? (
                 <Row

@@ -200,33 +200,6 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
         </div>
 
         <div className="form-section">
-          <h2 className="form-section__title">{t('otherDetailsTitle')}</h2>
-          <Field id="hobbies" label={t('hobbiesLabel')} error={errors.hobbies?.message}>
-            <Input
-              id="hobbies"
-              error={errors.hobbies}
-              {...register('hobbies', { maxLength: { value: 150, message: 'Too long' } })}
-            />
-          </Field>
-
-          <Field id="extracurricular" label={t('extracurricularLabel')}
-            error={errors.extracurricular?.message}>
-            <Input
-              id="extracurricular"
-              error={errors.extracurricular}
-              {...register('extracurricular', { maxLength: { value: 150, message: 'Too long' } })}
-            />
-          </Field>
-
-          <Field id="awardsCertificates" label={t('awardsLabel')}
-            error={errors.awardsCertificates?.message}>
-            <Input
-              id="awardsCertificates"
-              error={errors.awardsCertificates}
-              {...register('awardsCertificates', { maxLength: { value: 150, message: 'Too long' } })}
-            />
-          </Field>
-
           <Field id="joinReason" label={t('joinReasonLabel')} required
             error={errors.joinReason?.message}>
             <Textarea

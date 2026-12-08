@@ -187,9 +187,6 @@ export const step2Schema = z.object({
   gradDegree: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
   gradYear: optionalYear,
   collegeName: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  hobbies: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  extracurricular: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  awardsCertificates: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
   joinReason: z
     .string({ required_error: 'Please tell us your reason for joining' })
     .trim()
