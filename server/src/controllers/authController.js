@@ -1,16 +1,10 @@
 import { login, logout } from '../services/authService.js';
 import { getOrCreateCsrfToken } from '../middleware/csrf.js';
 
-export function getCsrf(req, res) {
-  const csrfToken = req.session ? getOrCreateCsrfToken(req) : null;
-  return res.status(200).json({
-    data: { csrfToken }
-  });
-}
-
 export async function postLogin(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const { email, password } = body;
     const loginResult = await login(req, email, password);
     const csrfToken = req.session ? getOrCreateCsrfToken(req) : null;
     return res.status(200).json({

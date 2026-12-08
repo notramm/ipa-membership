@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -14,21 +14,29 @@ import ApplicationDetail from './features/admin/ApplicationDetail.jsx';
 import PrintView from './features/admin/PrintView.jsx';
 import IdCardPrintView from './features/admin/IdCardPrintView.jsx';
 
+function AdminAuthLayout() {
+  return (
+    <AuthProvider>
+      <Outlet />
+    </AuthProvider>
+  );
+}
+
 export default function App() {
   return (
     <LanguageProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/aboutus" element={<AboutUsPage />} />
-            <Route path="/about-us" element={<Navigate to="/aboutus" replace />} />
-            <Route path="/apply" element={<ApplyPage />} />
-            <Route path="/apply/success" element={<SuccessPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/aboutus" element={<AboutUsPage />} />
+          <Route path="/about-us" element={<Navigate to="/aboutus" replace />} />
+          <Route path="/apply" element={<ApplyPage />} />
+          <Route path="/apply/success" element={<SuccessPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
 
-            {/* Public Admin Login route (auto-redirects to /admin/applications if authenticated) */}
+          {/* Admin Routes (scoped AuthProvider so public routes don't trigger 401 on /auth/me) */}
+          <Route element={<AdminAuthLayout />}>
             <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
             <Route path="/admin/login" element={<AdminLogin />} />
 
@@ -39,9 +47,9 @@ export default function App() {
               <Route path="/admin/applications/:id/print" element={<PrintView />} />
               <Route path="/admin/applications/:id/id-card" element={<IdCardPrintView />} />
             </Route>
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+          </Route>
+        </Routes>
+      </BrowserRouter>
     </LanguageProvider>
   );
 }

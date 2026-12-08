@@ -18,8 +18,8 @@ export async function seedAdmin(email, fullName, password) {
   if (!fullName || fullName.trim().length < 2) {
     throw new Error('Full name required');
   }
-  if (!password || password.length < 12) {
-    throw new Error('Password must be at least 12 characters');
+  if (!password || password.length < 12 || password.length > 128) {
+    throw new Error('Password must be between 12 and 128 characters');
   }
 
   const passwordHash = await hashPassword(password);
@@ -48,7 +48,7 @@ async function main() {
     try {
       email = await rl.question('Admin Email: ');
       fullName = await rl.question('Admin Full Name: ');
-      password = await rl.question('Admin Password (min 12 chars): ');
+      password = await rl.question('Admin Password (12-128 chars): ');
     } finally {
       rl.close();
     }

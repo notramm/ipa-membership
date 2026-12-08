@@ -94,20 +94,40 @@ const healthHandler = async (_req, res) => {
 app.get('/health', healthHandler);
 app.get('/api/v1/health', healthHandler);
 
+function noStore(_req, res, next) {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+}
+
 // Mount API routes with security rate limiters
 app.use('/api/v1/auth/login', authLimiter);
-app.use('/api/v1/auth', authRouter);
-app.use('/api/v1/admin', adminRouter);
+app.use('/api/v1/auth', noStore, authRouter);
+app.use('/api/v1/admin', noStore, adminRouter);
 app.use('/api/v1/applications', applicationSubmitLimiter);
 app.use('/api/v1', publicRouter);
 
 // Central error handler matching docs/API.md
-app.use((err, _req, res, _next) => {
-  const status = err.status || 500;
+app.use((err, req, res, _next) => {
+  const status = Number.isInteger(err.status)
+    ? err.status
+    : Number.isInteger(err.statusCode)
+      ? err.statusCode
+      : 500;
+
+  if (status >= 500) {
+    console.error(`[ERROR] ${req.method} ${req.originalUrl} -> ${status}:`, err.stack || err.message);
+    return res.status(status).json({
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: 'An unexpected error occurred. Please try again later.'
+      }
+    });
+  }
+
   const response = {
     error: {
-      code: err.code || 'INTERNAL_ERROR',
-      message: err.message || 'Internal Server Error'
+      code: err.code || 'REQUEST_ERROR',
+      message: err.message || 'Request failed'
     }
   };
 

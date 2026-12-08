@@ -28,12 +28,7 @@ export default function AdminLogin() {
       await login(email, password);
       navigate('/admin/applications', { replace: true });
     } catch (err) {
-      if (err.code === 'ACCOUNT_LOCKED') {
-        setError({
-          title: 'Account Temporarily Locked',
-          message: 'Too many incorrect attempts were detected. For your security, this account is temporarily locked for 15 minutes. Please try again later.'
-        });
-      } else if (err.code === 'TOO_MANY_REQUESTS') {
+      if (err.code === 'TOO_MANY_REQUESTS') {
         setError({
           title: 'Too Many Attempts',
           message: 'Multiple sign-in attempts were made from this network. Please wait a few moments before trying again.'
@@ -41,7 +36,7 @@ export default function AdminLogin() {
       } else if (err.code === 'INVALID_CREDENTIALS') {
         setError({
           title: 'Incorrect Credentials',
-          message: 'The email address or password does not match our records. Please check your credentials and try again.'
+          message: 'Incorrect email or password, or too many attempts. Wait 15 minutes and try again.'
         });
       } else {
         setError({

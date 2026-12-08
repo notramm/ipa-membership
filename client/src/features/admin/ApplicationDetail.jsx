@@ -7,8 +7,7 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import {
   fetchApplicationDetail,
   revealApplicationPan,
-  deleteApplication,
-  getCsrfToken
+  deleteApplication
 } from '../../api/http.js';
 
 export default function ApplicationDetail() {
@@ -50,12 +49,7 @@ export default function ApplicationDetail() {
   async function handleRevealPan() {
     setRevealing(true);
     try {
-      let csrfToken = sessionStorage.getItem('adminCsrfToken');
-      if (!csrfToken) {
-        csrfToken = await getCsrfToken();
-        sessionStorage.setItem('adminCsrfToken', csrfToken);
-      }
-      const data = await revealApplicationPan(id, csrfToken);
+      const data = await revealApplicationPan(id);
       setRevealedPan(data.pan || '—');
     } catch (err) {
       alert(`Could not reveal PAN: ${err.message}`);
@@ -67,12 +61,7 @@ export default function ApplicationDetail() {
   async function handleDeleteConfirm() {
     setDeleting(true);
     try {
-      let csrfToken = sessionStorage.getItem('adminCsrfToken');
-      if (!csrfToken) {
-        csrfToken = await getCsrfToken();
-        sessionStorage.setItem('adminCsrfToken', csrfToken);
-      }
-      await deleteApplication(id, csrfToken);
+      await deleteApplication(id);
       navigate('/admin/applications');
     } catch (err) {
       alert(`Delete failed: ${err.message}`);

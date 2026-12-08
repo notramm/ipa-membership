@@ -58,8 +58,14 @@ export async function ensureBucket(bucket = defaultBucket) {
   } catch (err) {
     if (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) {
       console.log(`[storage] Creating private bucket: ${bucket}...`);
-      await s3Client.send(new CreateBucketCommand({ Bucket: bucket }));
-      console.log(`[storage] Created bucket: ${bucket}`);
+      try {
+        await s3Client.send(new CreateBucketCommand({ Bucket: bucket }));
+        console.log(`[storage] Created bucket: ${bucket}`);
+      } catch (createErr) {
+        if (createErr.name !== 'BucketAlreadyOwnedByYou' && createErr.name !== 'BucketAlreadyExists') {
+          throw createErr;
+        }
+      }
     } else {
       throw err;
     }

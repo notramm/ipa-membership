@@ -1,34 +1,28 @@
 let inMemoryCsrfToken = null;
 
 export function setCsrfTokenState(token) {
-  inMemoryCsrfToken = token;
-  if (typeof sessionStorage !== 'undefined') {
-    if (token) {
-      sessionStorage.setItem('adminCsrfToken', token);
-    } else {
-      sessionStorage.removeItem('adminCsrfToken');
-    }
-  }
+  inMemoryCsrfToken = token || null;
 }
 
 export default async function fetchApi(path, options = {}) {
-  const csrfToken = inMemoryCsrfToken || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('adminCsrfToken') : null);
+  const { headers: optionHeaders, ...restOptions } = options;
 
   const requestHeaders = {
     'Content-Type': 'application/json',
-    ...options.headers
+    ...optionHeaders
   };
 
   // Attach CSRF token on mutating HTTP methods
   const mutatingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
-  if (csrfToken && mutatingMethods.includes(options.method?.toUpperCase()) && !requestHeaders['X-CSRF-Token']) {
-    requestHeaders['X-CSRF-Token'] = csrfToken;
+  const hasExplicitCsrf = Object.keys(requestHeaders).some(k => k.toLowerCase() === 'x-csrf-token');
+  if (inMemoryCsrfToken && mutatingMethods.includes(restOptions.method?.toUpperCase()) && !hasExplicitCsrf) {
+    requestHeaders['X-CSRF-Token'] = inMemoryCsrfToken;
   }
 
   const res = await fetch(`/api/v1${path}`, {
     credentials: 'include',
-    headers: requestHeaders,
-    ...options
+    ...restOptions,
+    headers: requestHeaders
   });
 
   const body = await res.json().catch(() => ({}));
@@ -64,14 +58,6 @@ export async function submitApplication(formData, idempotencyKey) {
   return body.data;
 }
 
-export async function getCsrfToken() {
-  const data = await fetchApi('/auth/csrf');
-  if (data?.csrfToken) {
-    setCsrfTokenState(data.csrfToken);
-  }
-  return data?.csrfToken;
-}
-
 export async function loginAdmin(email, password) {
   const data = await fetchApi('/auth/login', {
     method: 'POST',
@@ -88,10 +74,6 @@ export async function logoutAdmin() {
     return await fetchApi('/auth/logout', { method: 'POST' });
   } finally {
     setCsrfTokenState(null);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminCsrfToken');
-    }
   }
 }
 
