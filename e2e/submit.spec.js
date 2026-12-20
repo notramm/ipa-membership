@@ -48,6 +48,7 @@ test.describe('Mobile Form Submission at 360px width', () => {
     await page.fill('#joinReason', 'I wish to actively participate in investigative reporting and social work.');
     await page.fill('#ref-name-0', 'Dr. Ramesh Gupta');
     await page.fill('#ref-contact-0', '+919811122233');
+    await page.click('button:has-text("+ Add Another Reference")');
     await page.fill('#ref-name-1', 'Sunita Sharma');
     await page.fill('#ref-contact-1', '+919822233344');
     await page.click('button:has-text("Next: Terms & Declaration →")');

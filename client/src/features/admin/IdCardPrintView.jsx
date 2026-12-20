@@ -158,7 +158,7 @@ export default function IdCardPrintView() {
         >
           <div>
             <label htmlFor="id-card-no" className="field__label" style={{ display: 'block', marginBottom: '0.25rem' }}>
-              Id No.
+              {t('idNoLabel')}
             </label>
             <input
               id="id-card-no"
@@ -170,7 +170,7 @@ export default function IdCardPrintView() {
           </div>
           <div>
             <label htmlFor="id-card-post" className="field__label" style={{ display: 'block', marginBottom: '0.25rem' }}>
-              Post / Designation
+              {t('idPostLabel')}
             </label>
             <input
               id="id-card-post"
@@ -183,7 +183,7 @@ export default function IdCardPrintView() {
           </div>
           <div>
             <label htmlFor="id-card-from" className="field__label" style={{ display: 'block', marginBottom: '0.25rem' }}>
-              Valid From
+              {t('idValidFromLabel')}
             </label>
             <input
               id="id-card-from"
@@ -196,7 +196,7 @@ export default function IdCardPrintView() {
           </div>
           <div>
             <label htmlFor="id-card-to" className="field__label" style={{ display: 'block', marginBottom: '0.25rem' }}>
-              Valid To
+              {t('idValidToLabel')}
             </label>
             <input
               id="id-card-to"
@@ -209,7 +209,7 @@ export default function IdCardPrintView() {
           </div>
           <div>
             <label htmlFor="id-card-sig" className="field__label" style={{ display: 'block', marginBottom: '0.25rem' }}>
-              Authorised Signature (Sample default loaded)
+              {t('idAuthSigLabel')}
             </label>
             <input
               id="id-card-sig"
@@ -225,7 +225,7 @@ export default function IdCardPrintView() {
                 onClick={() => setAuthSigUrl('/default-auth-signature.svg')}
                 style={{ fontSize: '0.74rem', marginTop: '0.25rem' }}
               >
-                Reset to sample signature
+                {t('idResetSigBtn')}
               </button>
             )}
           </div>
@@ -440,6 +440,7 @@ export default function IdCardPrintView() {
               <div style={{ fontWeight: 700, fontSize: '11.5px', lineHeight: 1.48 }}>
                 <div>Name : {app.fullName}</div>
                 <div>Post : {cardPost || 'Member'}</div>
+                {app.bloodGroup && <div>Blood Group : {app.bloodGroup}</div>}
                 <div>Validity : {validFrom} To {validTo}</div>
               </div>
             </div>

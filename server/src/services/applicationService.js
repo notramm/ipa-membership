@@ -178,6 +178,7 @@ export async function submitApplication({ dataJson, files, idempotencyKey }) {
       fullName: data.fullName,
       dateOfBirth: data.dateOfBirth,
       sex: data.sex,
+      bloodGroup: data.bloodGroup || null,
       panCiphertext: panEncrypted.ciphertext,
       panIv: panEncrypted.iv,
       panTag: panEncrypted.tag,

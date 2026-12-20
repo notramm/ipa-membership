@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Field, Input, Select, Textarea } from '../../../components/FormField.jsx';
 import ImageUpload from '../../../components/ImageUpload.jsx';
 import DatePicker from '../../../components/DatePicker.jsx';
-import { normalizeISODate } from '@ipa/shared';
+import { BLOOD_GROUPS, normalizeISODate } from '@ipa/shared';
 import { useLanguage } from '../../../context/LanguageContext.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -258,16 +258,31 @@ export default function Step1Personal({ data, files, onNext, onClearError }) {
             </Field>
           </div>
 
-          <Field id="nativePlace" label={t('nativePlaceLabel')} error={errors.nativePlace?.message}>
-            <Textarea
-              id="nativePlace"
-              error={errors.nativePlace}
-              rows={2}
-              {...register('nativePlace', {
-                maxLength: { value: 500, message: 'Must be 500 characters or fewer' }
-              })}
-            />
-          </Field>
+          <div className="field-row">
+            <Field id="bloodGroup" label={t('bloodGroupLabel')} error={errors.bloodGroup?.message} hint={t('bloodGroupHint')}>
+              <Select
+                id="bloodGroup"
+                error={errors.bloodGroup}
+                {...register('bloodGroup')}
+              >
+                <option value="">{t('bloodGroupPlaceholder')}</option>
+                {BLOOD_GROUPS.map(bg => (
+                  <option key={bg} value={bg}>{bg}</option>
+                ))}
+              </Select>
+            </Field>
+
+            <Field id="nativePlace" label={t('nativePlaceLabel')} error={errors.nativePlace?.message} hint={t('nativePlaceHint')}>
+              <Textarea
+                id="nativePlace"
+                error={errors.nativePlace}
+                rows={2}
+                {...register('nativePlace', {
+                  maxLength: { value: 500, message: 'Must be 500 characters or fewer' }
+                })}
+              />
+            </Field>
+          </div>
         </div>
 
         <div className="form-section">

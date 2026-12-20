@@ -157,26 +157,26 @@ export default function LandingPage() {
         {/* Core Member & Leadership Team Details */}
         <div className="landing-leadership-summary" data-testid="leadership-team-details">
           <div style={{ fontWeight: 700, color: 'var(--secondary)', fontSize: '0.96rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-            OUR LEADERSHIP TEAM
+            {t('leadershipHeading')}
           </div>
           <div style={{ fontWeight: 600, color: 'var(--text)', marginTop: '0.15rem' }}>
-            Indian Press Association – Mira Bhayandar
+            {t('leadershipOrgSubtitle')}
           </div>
           <p style={{ marginTop: '0.45rem' }}>
-            A strong organization is built on dedicated leadership, teamwork and a shared vision. Our leadership team is committed to strengthening the association, promoting journalistic unity and working for the welfare, dignity and professional growth of journalists.
+            {t('leadershipIntro')}
           </p>
 
           <div className="landing-leadership-lists">
             <div>
               <strong>{t('officeBearersHeading')}</strong>
               <ul>
-                <li><strong>President:</strong> Prabhakar Giri</li>
-                <li><strong>Secretary:</strong> Ghanshyam Ambokar</li>
-                <li><strong>Treasurer:</strong> Seshmani Yadav</li>
+                <li><strong>{t('designationPresident')}:</strong> Prabhakar Giri</li>
+                <li><strong>{t('designationSecretary')}:</strong> Ghanshyam Ambokar</li>
+                <li><strong>{t('designationTreasurer')}:</strong> Seshmani Yadav</li>
               </ul>
             </div>
             <div>
-              <strong>Core Team Members</strong>
+              <strong>{t('membersHeading')}</strong>
               <ul>
                 {CORE_MEMBERS.map(member => (
                   <li key={member.name}>{member.name}</li>

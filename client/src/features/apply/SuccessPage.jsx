@@ -13,7 +13,7 @@ export default function SuccessPage() {
         <SiteHeader />
         <div className="form-body">
           <div className="alert alert--error">
-            No submission found. <Link to="/apply" className="link">Start a new application</Link>.
+            {t('noSubmissionFound')} <Link to="/apply" className="link">{t('startNewApplication')}</Link>.
           </div>
         </div>
       </div>

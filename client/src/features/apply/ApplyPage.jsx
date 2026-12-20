@@ -15,6 +15,7 @@ const FRIENDLY_FIELD_NAMES = {
   fullName: 'Full Name',
   dateOfBirth: 'Date of Birth',
   sex: 'Gender',
+  bloodGroup: 'Blood Group',
   aadharNumber: 'Aadhar Card Number',
   pan: 'Permanent Account Number (PAN)',
   contactNo: 'Mobile / Phone Number',

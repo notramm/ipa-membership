@@ -68,6 +68,7 @@ export async function getApplicationById(id) {
     fullName: app.full_name,
     dateOfBirth: app.date_of_birth,
     sex: app.sex,
+    bloodGroup: app.blood_group || null,
     aadharNumber: app.aadhar_number || null,
     panMasked: app.pan_last4 ? `****${app.pan_last4}` : null,
     hasPan: !!app.pan_ciphertext,

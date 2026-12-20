@@ -389,25 +389,81 @@ describe('formatAadhar helper', () => {
 });
 
 describe('Step 2 References validation', () => {
-  it('accepts 2 or more valid references', () => {
-    const valid = step2Schema.safeParse({
+  it('accepts omitted, empty, or blank references (references are optional)', () => {
+    expect(step2Schema.safeParse({
+      joinReason: 'Passionate about journalism and public interest causes.'
+    }).success).toBe(true);
+
+    expect(step2Schema.safeParse({
+      joinReason: 'Passionate about journalism and public interest causes.',
+      references: []
+    }).success).toBe(true);
+
+    const blankRes = step2Schema.safeParse({
+      joinReason: 'Passionate about journalism and public interest causes.',
+      references: [{ name: '', contact: '' }]
+    });
+    expect(blankRes.success).toBe(true);
+    if (blankRes.success) {
+      expect(blankRes.data.references).toEqual([]);
+    }
+  });
+
+  it('accepts 1 or more valid references', () => {
+    expect(step2Schema.safeParse({
+      joinReason: 'Passionate about journalism and public interest causes.',
+      references: [
+        { name: 'Dr. S. K. Gupta', contact: '+919811122233' }
+      ]
+    }).success).toBe(true);
+
+    expect(step2Schema.safeParse({
       joinReason: 'Passionate about journalism and public interest causes.',
       references: [
         { name: 'Dr. S. K. Gupta', contact: '+919811122233' },
         { name: 'Meena Joshi', contact: '+919822233344' }
       ]
-    });
-    expect(valid.success).toBe(true);
+    }).success).toBe(true);
   });
 
-  it('rejects if fewer than 2 references are provided in the references array', () => {
+  it('rejects a partially filled reference (name without contact)', () => {
     const invalid = step2Schema.safeParse({
       joinReason: 'Passionate about journalism and public interest causes.',
       references: [
-        { name: 'Dr. S. K. Gupta', contact: '+919811122233' }
+        { name: 'Dr. S. K. Gupta', contact: '' }
       ]
     });
     expect(invalid.success).toBe(false);
-    expect(invalid.error.issues[0].message).toContain('At least 2 references are required');
+  });
+});
+
+describe('Blood group validation', () => {
+  const base = {
+    fullName: 'Rahul Sharma',
+    dateOfBirth: '2000-01-01',
+    sex: 'MALE',
+    aadharNumber: '123456789012',
+    contactNo: '+919876543210',
+    email: 'rahul@example.com',
+    address: '123 Main St',
+    country: 'India',
+    profession: 'Journalist'
+  };
+
+  it('accepts valid blood groups and allows blank/omitted', () => {
+    expect(step1Schema.safeParse(base).success).toBe(true);
+    const blank = step1Schema.safeParse({ ...base, bloodGroup: '' });
+    expect(blank.success).toBe(true);
+    if (blank.success) expect(blank.data.bloodGroup).toBeNull();
+
+    for (const bg of ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']) {
+      const res = step1Schema.safeParse({ ...base, bloodGroup: bg });
+      expect(res.success).toBe(true);
+      if (res.success) expect(res.data.bloodGroup).toBe(bg);
+    }
+  });
+
+  it('rejects invalid blood group values', () => {
+    expect(step1Schema.safeParse({ ...base, bloodGroup: 'Z+' }).success).toBe(false);
   });
 });

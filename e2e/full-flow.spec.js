@@ -42,10 +42,12 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await fileInputs.nth(1).setInputFiles(signaturePath);
     await fileInputs.nth(2).setInputFiles(signaturePath);
 
-    // Verify language toggle switches UI to Hindi and back to English
-    await page.click('[data-testid="language-toggle"]');
+    // Verify language toggle switches UI to Hindi, Marathi, and back to English
+    await page.click('[data-testid="lang-hi"]');
     await expect(page.locator('.site-header__title')).toContainText('भारतीय प्रेस एसोसिएशन');
-    await page.click('[data-testid="language-toggle"]');
+    await page.click('[data-testid="lang-mr"]');
+    await expect(page.locator('.site-header__title')).toContainText('भारतीय प्रेस असोसिएशन');
+    await page.click('[data-testid="lang-en"]');
     await expect(page.locator('.site-header__title')).toContainText('INDIAN PRESS ASSOCIATION');
 
     await page.click('button:has-text("Next: Background →")');
@@ -55,6 +57,7 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await page.fill('#joinReason', 'Advancing ethical media and community-driven reportage.');
     await page.fill('#ref-name-0', 'Dr. Ramesh Gupta');
     await page.fill('#ref-contact-0', '+919811122233');
+    await page.click('button:has-text("+ Add Another Reference")');
     await page.fill('#ref-name-1', 'Sunita Sharma');
     await page.fill('#ref-contact-1', '+919822233344');
     await page.click('button:has-text("Next: Terms & Declaration →")');
@@ -147,12 +150,15 @@ test.describe('Full E2E Flow: submit -> admin login -> search -> view -> print -
     await page.click('button:has-text("Reveal PAN")');
     await expect(page.locator('text=ABCDE7777K')).toBeVisible();
 
-    // Verify Admin Detail Sections 2 & 3 translate to Hindi & back and show confirmed consents
+    // Verify Admin Detail Sections 2 & 3 translate to Hindi, Marathi & back and show confirmed consents
     await expect(page.locator('h3:has-text("3. Declaration & Consents")')).toBeVisible();
-    await page.click('[data-testid="language-toggle"]');
+    await page.click('[data-testid="lang-hi"]');
     await expect(page.locator('h3:has-text("2. पृष्ठभूमि और शिक्षा")')).toBeVisible();
     await expect(page.locator('h3:has-text("3. घोषणा और सहमति")')).toBeVisible();
-    await page.click('[data-testid="language-toggle"]');
+    await page.click('[data-testid="lang-mr"]');
+    await expect(page.locator('h3:has-text("2. पार्श्वभूमी आणि शिक्षण")')).toBeVisible();
+    await expect(page.locator('h3:has-text("3. घोषणापत्र आणि संमती")')).toBeVisible();
+    await page.click('[data-testid="lang-en"]');
 
     // ----------------------------------------------------
     // 5. Printable A4 View & Press ID Card

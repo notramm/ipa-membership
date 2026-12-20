@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SEX, LIMITS, REGEX, CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from './constants.js';
+import { SEX, BLOOD_GROUPS, LIMITS, REGEX, CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from './constants.js';
 import { normalizeISODate } from './formatters.js';
 
 /**
@@ -103,6 +103,13 @@ export const step1Schema = z.object({
     errorMap: () => ({ message: 'Please select a gender option' })
   }),
 
+  bloodGroup: z.preprocess(
+    v => (v === '' || v === undefined ? null : v),
+    z.enum(BLOOD_GROUPS, {
+      errorMap: () => ({ message: 'Please select a valid blood group' })
+    }).nullable().optional()
+  ),
+
   aadharNumber: z
     .preprocess(
       v => typeof v === 'string' ? v.replace(/\s+/g, '') : v,
@@ -192,10 +199,16 @@ export const step2Schema = z.object({
     .trim()
     .min(LIMITS.MIN_JOIN_REASON_LENGTH, `Please provide at least ${LIMITS.MIN_JOIN_REASON_LENGTH} characters explaining your reason for joining`)
     .max(LIMITS.MAX_JOIN_REASON_LENGTH, `Reason cannot exceed ${LIMITS.MAX_JOIN_REASON_LENGTH} characters`),
-  references: z
-    .array(referenceItemSchema)
-    .min(2, 'At least 2 references are required')
-    .optional(),
+  references: z.preprocess(
+    v => {
+      if (!Array.isArray(v)) return v;
+      return v.filter(r => r && (
+        (typeof r.name === 'string' && r.name.trim() !== '') ||
+        (typeof r.contact === 'string' && r.contact.trim() !== '')
+      ));
+    },
+    z.array(referenceItemSchema).optional()
+  ),
   referencesText: optionalString(LIMITS.MAX_REFERENCES_LENGTH)
 });
 

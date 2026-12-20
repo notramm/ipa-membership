@@ -39,11 +39,14 @@ test.describe('Landing Page', () => {
 
     await expect(page.locator('[data-testid="leadership-team-details"]')).toContainText('One Association, One Voice, One Strong Journalistic Community!');
 
-    // 4. Language toggle works on Landing Page
-    await page.click('[data-testid="language-toggle"]');
+    // 4. Language toggle works on Landing Page (EN -> HI -> MR -> EN)
+    await page.click('[data-testid="lang-hi"]');
     await expect(page.locator('.site-header__title')).toContainText('भारतीय प्रेस एसोसिएशन (मीरा-भाईंदर)');
     await expect(page.locator('[data-testid="president-section"]')).toContainText('अध्यक्ष');
-    await page.click('[data-testid="language-toggle"]');
+    await page.click('[data-testid="lang-mr"]');
+    await expect(page.locator('.site-header__title')).toContainText('भारतीय प्रेस असोसिएशन (मीरा-भाईंदर)');
+    await expect(page.locator('[data-testid="landing-apply-btn"]')).toContainText('सदस्यत्वासाठी अर्ज करा');
+    await page.click('[data-testid="lang-en"]');
 
     // 5. Clicking "About Us" in hamburger menu navigates to /aboutus
     await menuBtn.click();

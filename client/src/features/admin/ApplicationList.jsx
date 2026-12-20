@@ -74,8 +74,8 @@ export default function ApplicationList() {
               <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <span>
                   {debouncedSearch
-                    ? `Found ${totalCount} matching application${totalCount === 1 ? '' : 's'} for "${debouncedSearch}"`
-                    : `Total ${totalCount} registered application${totalCount === 1 ? '' : 's'}`}
+                    ? `${t('foundMatchingPrefix')} ${totalCount} ${t('foundMatchingSuffix')} "${debouncedSearch}"`
+                    : `${t('totalAppsPrefix')} ${totalCount} ${t('totalAppsSuffix')}`}
                 </span>
                 {debouncedSearch && (
                   <button
@@ -101,7 +101,7 @@ export default function ApplicationList() {
                 className="btn btn--outline"
                 style={{ fontSize: '0.78rem', padding: '0.25rem 0.6rem' }}
               >
-                Retry
+                {t('retry')}
               </button>
             </div>
           )}
@@ -343,7 +343,7 @@ export default function ApplicationList() {
                     {t('prevPage')}
                   </button>
                   <span className="text-muted" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
-                    Page {page} of {totalPages} ({totalCount} total)
+                    {t('pageLabel')} {page} {t('ofLabel')} {totalPages} ({totalCount})
                   </span>
                   <button
                     type="button"

@@ -1,5 +1,7 @@
 export const SEX = ['MALE', 'FEMALE', 'OTHER'];
 
+export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
 export const FILE_KIND = ['PHOTO', 'AADHAR', 'PAN'];
 
 export const LIMITS = {

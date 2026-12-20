@@ -41,7 +41,8 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
             <tbody>
               <Row label={t('nameLabel')} value={d.fullName} />
               <Row label={t('dobLabel')} value={formatDate(d.dateOfBirth)} />
-              <Row label={t('sexLabel')} value={formatSex(d.sex)} />
+              <Row label={t('sexLabel')} value={d.sex === 'MALE' ? t('male') : d.sex === 'FEMALE' ? t('female') : d.sex === 'OTHER' ? t('other') : formatSex(d.sex)} />
+              <Row label={t('bloodGroupLabel')} value={d.bloodGroup || `— (${t('notProvided')})`} />
               <Row label={t('aadharLabel')} value={formatAadhar(d.aadharNumber)} />
               <Row label={t('panLabel')} value={d.pan ? `****${d.pan.slice(-4)}` : `— (${t('notProvided')})`} />
               <Row label={t('contactLabel')} value={formatPhone(d.contactNo)} />
@@ -124,14 +125,20 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
               {d.gradUniversity && <Row label={t('gradUniLabel')} value={`${d.gradUniversity}${d.gradDegree ? `, ${d.gradDegree}` : ''}${d.gradYear ? ` (${d.gradYear})` : ''}`} />}
               {d.collegeName && <Row label={t('collegeNameLabel')} value={d.collegeName} />}
               <Row label={t('joinReasonLabel')} value={d.joinReason} />
-              {Array.isArray(d.references) && d.references.length > 0 ? (
-                <Row
-                  label={t('referencesTitle')}
-                  value={d.references.filter(r => r?.name || r?.contact).map((r, i) => `${i + 1}. ${r.name} (${r.contact})`).join('\n')}
-                />
-              ) : d.referencesText ? (
-                <Row label={t('referencesTitle')} value={d.referencesText} />
-              ) : null}
+              {(() => {
+                const nonEmptyRefs = Array.isArray(d.references)
+                  ? d.references.filter(r => r?.name?.trim() || r?.contact?.trim())
+                  : [];
+                if (nonEmptyRefs.length > 0) {
+                  return (
+                    <Row
+                      label={t('referencesTitle')}
+                      value={nonEmptyRefs.map((r, i) => `${i + 1}. ${r.name} (${r.contact})`).join('\n')}
+                    />
+                  );
+                }
+                return d.referencesText ? <Row label={t('referencesTitle')} value={d.referencesText} /> : null;
+              })()}
             </tbody>
           </table>
         </div>

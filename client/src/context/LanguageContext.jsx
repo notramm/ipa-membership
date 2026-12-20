@@ -3,16 +3,23 @@ import { TRANSLATIONS } from '../i18n/translations.js';
 
 const LanguageContext = createContext(null);
 const STORAGE_KEY = 'ipa_ui_language';
+const SUPPORTED_LANGS = ['en', 'hi', 'mr'];
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(() => {
+  const [lang, setLangState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved === 'hi' ? 'hi' : 'en';
+      return SUPPORTED_LANGS.includes(saved) ? saved : 'en';
     } catch {
       return 'en';
     }
   });
+
+  const setLang = useCallback((nextLang) => {
+    if (SUPPORTED_LANGS.includes(nextLang)) {
+      setLangState(nextLang);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -21,12 +28,15 @@ export function LanguageProvider({ children }) {
       // ignore storage failure
     }
     if (typeof document !== 'undefined') {
-      document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+      document.documentElement.lang = lang;
     }
   }, [lang]);
 
   const toggleLanguage = useCallback(() => {
-    setLang(prev => (prev === 'en' ? 'hi' : 'en'));
+    setLangState(prev => {
+      const idx = SUPPORTED_LANGS.indexOf(prev);
+      return SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
+    });
   }, []);
 
   const t = useCallback((key) => {

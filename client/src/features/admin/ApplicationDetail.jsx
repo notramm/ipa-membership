@@ -173,12 +173,12 @@ export default function ApplicationDetail() {
                 {t('deleteModalTitle')}
               </h3>
               <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: '1.55', color: 'var(--text)' }}>
-                Are you sure you want to permanently delete the application for:
+                {t('deleteModalIntro')}
                 <br />
                 <strong>{d.fullName}</strong> (S.R. No. <strong>{d.srNo}</strong>)?
                 <br />
                 <span className="text-muted" style={{ display: 'block', marginTop: '0.4rem', fontSize: '0.8rem' }}>
-                  This action permanently removes all database records and stored image files from secure S3 storage.
+                  {t('deleteModalWarning')}
                 </span>
               </p>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
@@ -285,7 +285,8 @@ export default function ApplicationDetail() {
             <tbody>
               <tr><th>{t('nameLabel')}</th><td>{d.fullName || t('notProvided')}</td></tr>
               <tr><th>{t('dobLabel')}</th><td style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth) || t('notProvided')}</td></tr>
-              <tr><th>{t('sexLabel')}</th><td>{formatSex(d.sex)}</td></tr>
+              <tr><th>{t('sexLabel')}</th><td>{d.sex === 'MALE' ? t('male') : d.sex === 'FEMALE' ? t('female') : d.sex === 'OTHER' ? t('other') : formatSex(d.sex)}</td></tr>
+              <tr><th>{t('bloodGroupLabel')}</th><td>{d.bloodGroup || t('notProvided')}</td></tr>
               <tr><th>{t('aadharLabel')}</th><td style={{ fontFamily: 'var(--font-mono)' }}>{d.aadharNumber ? formatAadhar(d.aadharNumber) : t('notProvided')}</td></tr>
               <tr>
                 <th>{t('panLabel')}</th>

@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchApplicationDetail } from '../../api/http.js';
 import { ORG_CONFIG, formatPhone, formatDate, formatSex, formatAadhar } from '@ipa/shared';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function PrintView() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const [app, setApp] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -16,11 +18,11 @@ export default function PrintView() {
   }, [id]);
 
   if (loading) {
-    return <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'var(--font-display)' }}>Loading print preview…</div>;
+    return <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'var(--font-display)' }}>{t('printLoading')}</div>;
   }
 
   if (!app) {
-    return <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'var(--font-display)' }}>Application not found.</div>;
+    return <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'var(--font-display)' }}>{t('printNotFound')}</div>;
   }
 
   const d = app;
@@ -34,7 +36,7 @@ export default function PrintView() {
       {/* Screen-only top action bar */}
       <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', borderBottom: '1px solid #dcd6c5', paddingBottom: '0.85rem' }}>
         <Link to={`/admin/applications/${id}`} className="btn btn--outline" style={{ fontSize: '0.82rem' }}>
-          ← Back to Application
+          {t('backToApp')}
         </Link>
         <button
           className="btn btn--primary"
@@ -46,7 +48,7 @@ export default function PrintView() {
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
             <rect x="6" y="14" width="12" height="8" />
           </svg>
-          Print / Save to PDF
+          {t('printSavePdfBtn')}
         </button>
       </div>
 
@@ -90,25 +92,26 @@ export default function PrintView() {
       {/* S.R. Number row */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.85rem', fontSize: '0.92rem', fontWeight: 700 }}>
         <div>S.R. No.: <span style={{ textDecoration: 'underline', fontFamily: 'var(--font-mono)' }}>{d.srNo}</span></div>
-        <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn)}</span></div>
+        <div>{t('printDateLabel')}: <span style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn)}</span></div>
       </div>
 
       {/* Section 1: Personal Details */}
       <div className="print-section">
-        <div className="print-section-title">Personal Details</div>
+        <div className="print-section-title">{t('personalDetailsTitle')}</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
           <div className="print-grid" style={{ flex: 1 }}>
-            <div className="print-label">Full Name:</div><div>{d.fullName}</div>
-            <div className="print-label">Date of Birth:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth)}</div>
-            <div className="print-label">Sex:</div><div>{formatSex(d.sex)}</div>
-            <div className="print-label">Aadhar No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.aadharNumber ? formatAadhar(d.aadharNumber) : '—'}</div>
-            <div className="print-label">PAN No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.panMasked || '—'}</div>
-            <div className="print-label">Contact No.:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo)}</div>
-            <div className="print-label">Email:</div><div>{d.email}</div>
-            <div className="print-label">Address:</div><div>{d.address}</div>
-            <div className="print-label">Country:</div><div>{d.country}</div>
-            <div className="print-label">Profession:</div><div>{d.profession}</div>
-            {d.nativePlace && <><div className="print-label">Native Place:</div><div>{d.nativePlace}</div></>}
+            <div className="print-label">{t('nameLabel')}:</div><div>{d.fullName}</div>
+            <div className="print-label">{t('dobLabel')}:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.dateOfBirth)}</div>
+            <div className="print-label">{t('sexLabel')}:</div><div>{d.sex === 'MALE' ? t('male') : d.sex === 'FEMALE' ? t('female') : d.sex === 'OTHER' ? t('other') : formatSex(d.sex)}</div>
+            <div className="print-label">{t('bloodGroupLabel')}:</div><div>{d.bloodGroup || '—'}</div>
+            <div className="print-label">{t('aadharLabel')}:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.aadharNumber ? formatAadhar(d.aadharNumber) : '—'}</div>
+            <div className="print-label">{t('panLabel')}:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{d.panMasked || '—'}</div>
+            <div className="print-label">{t('contactLabel')}:</div><div style={{ fontFamily: 'var(--font-mono)' }}>{formatPhone(d.contactNo)}</div>
+            <div className="print-label">{t('emailLabel')}:</div><div>{d.email}</div>
+            <div className="print-label">{t('addressLabel')}:</div><div>{d.address}</div>
+            <div className="print-label">{t('countryLabel')}:</div><div>{d.country}</div>
+            <div className="print-label">{t('professionLabel')}:</div><div>{d.profession}</div>
+            {d.nativePlace && <><div className="print-label">{t('nativePlaceLabel')}:</div><div>{d.nativePlace}</div></>}
           </div>
 
           <div style={{ textAlign: 'center', width: '130px', flexShrink: 0 }}>
@@ -139,39 +142,39 @@ export default function PrintView() {
                 textAlign: 'center'
               }}
             >
-              Affix Photo
+              {t('printAffixPhoto')}
             </div>
-            <div style={{ fontSize: '0.72rem', marginTop: '0.25rem', color: '#555' }}>Photograph</div>
+            <div style={{ fontSize: '0.72rem', marginTop: '0.25rem', color: '#555' }}>{t('printPhotoLabel')}</div>
           </div>
         </div>
       </div>
 
       {/* Section 2: Background & Education */}
       <div className="print-section">
-        <div className="print-section-title">Background &amp; Education</div>
+        <div className="print-section-title">{t('adminSection2Title')}</div>
         <div className="print-grid">
-          {d.officeAddressContact && <><div className="print-label">Office Address:</div><div>{d.officeAddressContact}</div></>}
-          {d.educationalQualification && <><div className="print-label">Qualification:</div><div>{d.educationalQualification}</div></>}
-          {d.sscBoard && <><div className="print-label">10th Board:</div><div>{d.sscBoard} {d.sscPercent ? `(${d.sscPercent}%)` : ''} {d.sscYear ? `[${d.sscYear}]` : ''}</div></>}
-          {d.hscBoard && <><div className="print-label">12th Board:</div><div>{d.hscBoard} {d.hscPercent ? `(${d.hscPercent}%)` : ''} {d.hscYear ? `[${d.hscYear}]` : ''}</div></>}
-          {d.gradUniversity && <><div className="print-label">Graduation:</div><div>{d.gradUniversity} {d.gradDegree ? `, ${d.gradDegree}` : ''} {d.gradPercent ? `(${d.gradPercent}%)` : ''} {d.gradYear ? `[${d.gradYear}]` : ''}</div></>}
-          {d.collegeName && <><div className="print-label">College:</div><div>{d.collegeName}</div></>}
-          <div className="print-label">Reason to Join:</div><div>{d.joinReason}</div>
-          {d.referencesText && <><div className="print-label">References:</div><div style={{ whiteSpace: 'pre-line' }}>{d.referencesText}</div></>}
+          {d.officeAddressContact && <><div className="print-label">{t('officeAddressLabel')}:</div><div>{d.officeAddressContact}</div></>}
+          {d.educationalQualification && <><div className="print-label">{t('eduQualificationLabel')}:</div><div>{d.educationalQualification}</div></>}
+          {d.sscBoard && <><div className="print-label">{t('adminSscBoard')}:</div><div>{d.sscBoard} {d.sscPercent ? `(${d.sscPercent}%)` : ''} {d.sscYear ? `[${d.sscYear}]` : ''}</div></>}
+          {d.hscBoard && <><div className="print-label">{t('adminHscBoard')}:</div><div>{d.hscBoard} {d.hscPercent ? `(${d.hscPercent}%)` : ''} {d.hscYear ? `[${d.hscYear}]` : ''}</div></>}
+          {d.gradUniversity && <><div className="print-label">{t('adminGradUni')}:</div><div>{d.gradUniversity} {d.gradDegree ? `, ${d.gradDegree}` : ''} {d.gradPercent ? `(${d.gradPercent}%)` : ''} {d.gradYear ? `[${d.gradYear}]` : ''}</div></>}
+          {d.collegeName && <><div className="print-label">{t('collegeNameLabel')}:</div><div>{d.collegeName}</div></>}
+          <div className="print-label">{t('joinReasonLabel')}:</div><div>{d.joinReason}</div>
+          {d.referencesText && <><div className="print-label">{t('referencesTitle')}:</div><div style={{ whiteSpace: 'pre-line' }}>{d.referencesText}</div></>}
         </div>
       </div>
 
       {/* Section 3: Declaration & Signatures */}
       <div className="print-section">
-        <div className="print-section-title">Declaration &amp; Signatures</div>
+        <div className="print-section-title">{t('printDeclTitle')}</div>
         <p style={{ fontSize: '0.8rem', fontStyle: 'italic', marginBottom: '0.85rem', lineHeight: '1.45', color: '#333' }}>
           I, {d.declarationName}, declare that all the information furnished in this form is true to the best of my knowledge and belief. I have read the terms and condition and rules. And I will abide by them and work in the interest of the organization. My membership can be cancelled by the chairman without assigning any reason if my activities or conduct are deemed unfit for the organization or for any other reason. By signing this document I agree to be part of this organization and work for it and ready to obey and follow orders task assigned by the core group under leadership of chairman &amp; founder.
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '1.5rem', fontSize: '0.84rem', gap: '1rem', flexWrap: 'wrap' }}>
           <div>
-            <div>Date: <span style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn)}</span></div>
-            <div>Place: {d.place}</div>
+            <div>{t('printDateLabel')}: <span style={{ fontFamily: 'var(--font-mono)' }}>{formatDate(d.declaredOn)}</span></div>
+            <div>{t('printPlaceLabel')}: {d.place}</div>
           </div>
 
           <div style={{ textAlign: 'center' }}>
@@ -184,7 +187,7 @@ export default function PrintView() {
               style={{ width: '130px', height: '70px', objectFit: 'contain' }}
             />
             <div style={{ fontSize: '0.75rem', color: '#555', marginTop: '0.2rem' }}>
-              Aadhar Card
+              {t('printAadharCardLabel')}
             </div>
           </div>
 
@@ -199,14 +202,14 @@ export default function PrintView() {
                 style={{ width: '130px', height: '70px', objectFit: 'contain' }}
               />
               <div style={{ fontSize: '0.75rem', color: '#555', marginTop: '0.2rem' }}>
-                PAN Card
+                {t('printPanCardLabel')}
               </div>
             </div>
           )}
 
           <div style={{ textAlign: 'center' }}>
             <div style={{ borderTop: '1px solid #000', width: '150px', paddingTop: '0.25rem', marginTop: '3.2rem', fontSize: '0.8rem' }}>
-              Signature of Applicant
+              {t('printApplicantSig')}
             </div>
           </div>
         </div>
@@ -215,12 +218,12 @@ export default function PrintView() {
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '3.5rem', paddingTop: '1.25rem', borderTop: '1px dashed #666', fontSize: '0.88rem' }}>
           <div style={{ textAlign: 'center', width: '200px' }}>
             <div style={{ borderTop: '1px solid #000', paddingTop: '0.35rem' }}>
-              Signature of Chairman
+              {t('printChairmanSig')}
             </div>
           </div>
           <div style={{ textAlign: 'center', width: '200px' }}>
             <div style={{ borderTop: '1px solid #000', paddingTop: '0.35rem' }}>
-              Signature of Secretary
+              {t('printSecretarySig')}
             </div>
           </div>
         </div>

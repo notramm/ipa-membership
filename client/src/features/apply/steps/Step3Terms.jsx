@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Field, Input } from '../../../components/FormField.jsx';
-import { TERMS_AND_CONDITIONS, CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '@ipa/shared';
+import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '@ipa/shared';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext.jsx';
+import { LEGAL_CONTENT } from '../../../i18n/legal.js';
 
 export default function Step3Terms({ data, onBack, onNext, onClearError }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const terms = (LEGAL_CONTENT[lang] || LEGAL_CONTENT.en).terms;
   const {
     register,
     handleSubmit,
@@ -43,10 +45,10 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
           <h2 className="form-section__title">{t('termsSectionTitle')}</h2>
           <div className="terms-container" style={{ maxHeight: '280px', overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '1rem', background: 'var(--bg-subtle)', border: '1.5px solid var(--border)', borderRadius: 'var(--radius)' }}>
             <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.5rem' }}>
-              {TERMS_AND_CONDITIONS.title}
+              {terms.title}
             </h3>
             <ol style={{ paddingLeft: '1.25rem', margin: '0.5rem 0' }}>
-              {TERMS_AND_CONDITIONS.rules.map(r => (
+              {terms.rules.map(r => (
                 <li key={r.number} style={{ marginBottom: '0.5rem', fontSize: '0.86rem', lineHeight: '1.55', color: 'var(--text)' }}>
                   {r.text}
                 </li>
@@ -55,7 +57,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
             <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border)', paddingTop: '0.85rem' }}>
               <strong style={{ fontSize: '0.88rem', color: 'var(--secondary)' }}>{t('feeSectionTitle')}</strong>
               <p style={{ marginTop: '0.35rem', fontSize: '0.84rem', lineHeight: '1.5', color: 'var(--text)' }}>
-                {TERMS_AND_CONDITIONS.admissionFeeClause.intro}
+                {terms.admissionFeeIntro}
               </p>
               <div style={{ overflowX: 'auto', margin: '0.6rem 0' }}>
                 <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: '320px', fontSize: '0.82rem' }}>
@@ -70,23 +72,23 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
                   <tbody>
                     <tr>
                       <td style={{ border: '1px solid var(--border)', padding: '6px 8px', fontWeight: 600 }}>
-                        {TERMS_AND_CONDITIONS.admissionFeeClause.category}
+                        {terms.category}
                       </td>
                       <td style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center' }}>
-                        {TERMS_AND_CONDITIONS.admissionFeeClause.admissionFee}
+                        {terms.admissionFee}
                       </td>
                       <td style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center' }}>
-                        {TERMS_AND_CONDITIONS.admissionFeeClause.annualSubscription}
+                        {terms.annualSubscription}
                       </td>
                       <td style={{ border: '1px solid var(--border)', padding: '6px 8px', textAlign: 'center' }}>
-                        {TERMS_AND_CONDITIONS.admissionFeeClause.foreignMember}
+                        {terms.foreignMember}
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <p style={{ marginTop: '0.45rem', fontSize: '0.82rem', lineHeight: '1.5', color: 'var(--text)' }}>
-                {TERMS_AND_CONDITIONS.admissionFeeClause.subclause}
+                {terms.subclause}
               </p>
               <p style={{ marginTop: '0.4rem', fontStyle: 'italic', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 {t('feeDisplayNote')}
@@ -124,7 +126,7 @@ export default function Step3Terms({ data, onBack, onNext, onClearError }) {
         <div className="form-section">
           <h2 className="form-section__title">{t('declarationSectionTitle')}</h2>
           <p style={{ fontSize: '0.86rem', marginBottom: '0.85rem', lineHeight: '1.65', color: 'var(--text)', background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
-            {TERMS_AND_CONDITIONS.declarationText}
+            {terms.declarationText}
           </p>
 
           <div className="field">

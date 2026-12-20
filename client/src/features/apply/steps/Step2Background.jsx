@@ -57,16 +57,14 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
     handleSubmit,
     formState: { errors },
     setFocus,
-    watch
+    watch,
+    getValues
   } = useForm({
     defaultValues: {
       ...data,
-      references: (Array.isArray(data?.references) && data.references.length >= 2)
+      references: (Array.isArray(data?.references) && data.references.length > 0)
         ? data.references
-        : [
-            { name: '', contact: '' },
-            { name: '', contact: '' }
-          ]
+        : [{ name: '', contact: '' }]
     },
     mode: 'onChange'
   });
@@ -89,18 +87,22 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
   }, [errors, setFocus]);
 
   function handleFormSubmit(values) {
-    const formattedRefsText = values.references
-      ?.filter(r => r && (r.name || r.contact))
-      ?.map((r, i) => `${i + 1}. ${r.name.trim()} (${r.contact.trim()})`)
-      ?.join('\n') || '';
+    const nonEmptyRefs = (values.references || [])
+      .filter(r => r && (r.name?.trim() || r.contact?.trim()))
+      .map(r => ({ name: r.name.trim(), contact: r.contact.trim() }));
+
+    const formattedRefsText = nonEmptyRefs
+      .map((r, i) => `${i + 1}. ${r.name} (${r.contact})`)
+      .join('\n');
 
     onNext({
       ...values,
+      references: nonEmptyRefs,
       referencesText: formattedRefsText
     });
   }
 
-  const hasErrors = Object.keys(errors).length > 0 || fields.length < 2;
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
@@ -218,7 +220,7 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
           <div style={{ marginTop: '1.25rem', borderTop: '1px solid var(--primary-border)', paddingTop: '1.25rem' }}>
             <div style={{ marginBottom: '0.85rem' }}>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text)', margin: '0 0 0.25rem' }}>
-                {t('referencesTitle')} <span style={{ color: '#b91c1c' }}>*</span>
+                {t('referencesTitle')} <span className="text-muted" style={{ fontSize: '0.82rem', fontWeight: 400 }}>({t('optional')})</span>
               </h3>
               <p className="text-muted" style={{ margin: 0, fontSize: '0.82rem' }}>
                 {t('referencesHint')}
@@ -238,26 +240,23 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                   <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--secondary)' }}>
-                    {t('referenceItemTitle')}{index + 1} {index < 2 && <span style={{ color: '#b91c1c' }}>*</span>}
+                    {t('referenceItemTitle')}{index + 1}
                   </span>
-                  {fields.length > 2 && (
-                    <button
-                      type="button"
-                      className="btn btn--outline"
-                      onClick={() => remove(index)}
-                      style={{ padding: '0.2rem 0.55rem', fontSize: '0.75rem', color: '#b91c1c', borderColor: '#fca5a5' }}
-                      aria-label={`Remove reference ${index + 1}`}
-                    >
-                      {t('removeBtn')}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="btn btn--outline"
+                    onClick={() => remove(index)}
+                    style={{ padding: '0.2rem 0.55rem', fontSize: '0.75rem', color: '#b91c1c', borderColor: '#fca5a5' }}
+                    aria-label={`Remove reference ${index + 1}`}
+                  >
+                    {t('removeBtn')}
+                  </button>
                 </div>
 
                 <div className="field-row">
                   <Field
                     id={`ref-name-${index}`}
                     label={t('referenceNameLabel')}
-                    required
                     error={errors.references?.[index]?.name?.message}
                   >
                     <Input
@@ -265,9 +264,16 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                       placeholder={t('referenceNamePlaceholder')}
                       error={errors.references?.[index]?.name}
                       {...register(`references.${index}.name`, {
-                        required: 'Please enter reference name',
-                        minLength: { value: 2, message: 'Please enter at least 2 characters' },
-                        maxLength: { value: 120, message: 'Must be 120 characters or fewer' }
+                        deps: [`references.${index}.contact`],
+                        validate: (val) => {
+                          const trimmed = (val || '').trim();
+                          const contact = (getValues(`references.${index}.contact`) || '').trim();
+                          if (!trimmed && !contact) return true;
+                          if (!trimmed) return 'Please enter reference name';
+                          if (trimmed.length < 2) return 'Please enter at least 2 characters';
+                          if (trimmed.length > 120) return 'Must be 120 characters or fewer';
+                          return true;
+                        }
                       })}
                     />
                   </Field>
@@ -275,7 +281,6 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                   <Field
                     id={`ref-contact-${index}`}
                     label={t('referenceContactLabel')}
-                    required
                     error={errors.references?.[index]?.contact?.message}
                     hint={t('referenceContactHint')}
                   >
@@ -284,9 +289,16 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
                       placeholder={t('referenceContactPlaceholder')}
                       error={errors.references?.[index]?.contact}
                       {...register(`references.${index}.contact`, {
-                        required: 'Please enter reference contact number',
-                        minLength: { value: 5, message: 'Please enter a valid contact number' },
-                        maxLength: { value: 50, message: 'Must be 50 characters or fewer' }
+                        deps: [`references.${index}.name`],
+                        validate: (val) => {
+                          const trimmed = (val || '').trim();
+                          const name = (getValues(`references.${index}.name`) || '').trim();
+                          if (!trimmed && !name) return true;
+                          if (!trimmed) return 'Please enter reference contact number';
+                          if (trimmed.length < 5) return 'Please enter a valid contact number';
+                          if (trimmed.length > 50) return 'Must be 50 characters or fewer';
+                          return true;
+                        }
                       })}
                     />
                   </Field>
