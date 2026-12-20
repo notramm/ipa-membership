@@ -3,52 +3,6 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { Field, Input, Textarea } from '../../../components/FormField.jsx';
 import { useLanguage } from '../../../context/LanguageContext.jsx';
 
-const CURRENT_YEAR = new Date().getFullYear();
-
-function EducationRow({ label, boardKey, pctKey, yearKey, register, errors, t }) {
-  return (
-    <div className="field-row field-row--3">
-      <Field label={label} error={errors[boardKey]?.message}>
-        <Input
-          id={boardKey}
-          error={errors[boardKey]}
-          placeholder={t('schoolBoardPlaceholder')}
-          {...register(boardKey, { maxLength: { value: 150, message: 'Too long' } })}
-        />
-      </Field>
-      <Field label={t('percentageLabel')} error={errors[pctKey]?.message}>
-        <Input
-          id={pctKey}
-          type="number"
-          step="0.01"
-          min="0"
-          max="100"
-          error={errors[pctKey]}
-          placeholder="0–100"
-          {...register(pctKey, {
-            min: { value: 0, message: 'Percentage must be between 0 and 100' },
-            max: { value: 100, message: 'Percentage must be between 0 and 100' }
-          })}
-        />
-      </Field>
-      <Field label={t('yearLabel')} error={errors[yearKey]?.message}>
-        <Input
-          id={yearKey}
-          type="number"
-          min="1940"
-          max={CURRENT_YEAR}
-          error={errors[yearKey]}
-          placeholder="YYYY"
-          {...register(yearKey, {
-            min: { value: 1940, message: 'Min 1940' },
-            max: { value: CURRENT_YEAR, message: 'Cannot be future' }
-          })}
-        />
-      </Field>
-    </div>
-  );
-}
-
 export default function Step2Background({ data, onBack, onNext, onClearError }) {
   const { t } = useLanguage();
   const {
@@ -135,70 +89,6 @@ export default function Step2Background({ data, onBack, onNext, onClearError }) 
               })}
             />
           </Field>
-
-          <EducationRow
-            label={t('sscBoardLabel')}
-            boardKey="sscBoard" pctKey="sscPercent" yearKey="sscYear"
-            register={register} errors={errors} t={t}
-          />
-          <EducationRow
-            label={t('hscBoardLabel')}
-            boardKey="hscBoard" pctKey="hscPercent" yearKey="hscYear"
-            register={register} errors={errors} t={t}
-          />
-
-          <div className="field-row field-row--3">
-            <Field label={t('gradUniLabel')} error={errors.gradUniversity?.message}>
-              <Input
-                id="gradUniversity"
-                error={errors.gradUniversity}
-                placeholder={t('gradUniPlaceholder')}
-                {...register('gradUniversity', { maxLength: { value: 150, message: 'Too long' } })}
-              />
-            </Field>
-            <Field label={t('percentageLabel')} error={errors.gradPercent?.message}>
-              <Input
-                id="gradPercent"
-                type="number" step="0.01" min="0" max="100"
-                error={errors.gradPercent}
-                placeholder="0–100"
-                {...register('gradPercent', {
-                  min: { value: 0, message: 'Percentage must be between 0 and 100' },
-                  max: { value: 100, message: 'Percentage must be between 0 and 100' }
-                })}
-              />
-            </Field>
-            <Field label={t('yearLabel')} error={errors.gradYear?.message}>
-              <Input
-                id="gradYear"
-                type="number" min="1940" max={CURRENT_YEAR}
-                error={errors.gradYear}
-                placeholder="YYYY"
-                {...register('gradYear', {
-                  min: { value: 1940, message: 'Min 1940' },
-                  max: { value: CURRENT_YEAR, message: 'Cannot be future' }
-                })}
-              />
-            </Field>
-          </div>
-
-          <div className="field-row">
-            <Field label={t('gradDegreeLabel')} error={errors.gradDegree?.message}>
-              <Input
-                id="gradDegree"
-                error={errors.gradDegree}
-                placeholder={t('gradDegreePlaceholder')}
-                {...register('gradDegree', { maxLength: { value: 150, message: 'Too long' } })}
-              />
-            </Field>
-            <Field label={t('collegeNameLabel')} error={errors.collegeName?.message}>
-              <Input
-                id="collegeName"
-                error={errors.collegeName}
-                {...register('collegeName', { maxLength: { value: 150, message: 'Too long' } })}
-              />
-            </Field>
-          </div>
         </div>
 
         <div className="form-section">

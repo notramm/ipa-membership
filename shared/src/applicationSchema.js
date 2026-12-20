@@ -61,27 +61,6 @@ const optionalString = (maxLen) =>
     .nullable()
     .transform(v => (v === '' ? null : v));
 
-const optionalNumber = z.preprocess(
-  v => (v === '' || v === null || v === undefined ? null : v),
-  z.coerce
-    .number()
-    .min(0, { message: 'Must be between 0 and 100' })
-    .max(100, { message: 'Must be between 0 and 100' })
-    .optional()
-    .nullable()
-);
-
-const optionalYear = z.preprocess(
-  v => (v === '' || v === null || v === undefined ? null : v),
-  z.coerce
-    .number()
-    .int()
-    .min(LIMITS.MIN_YEAR, { message: `Year must be between ${LIMITS.MIN_YEAR} and current year` })
-    .max(new Date().getFullYear(), { message: `Year cannot be in the future` })
-    .optional()
-    .nullable()
-);
-
 export const step1Schema = z.object({
   fullName: z
     .string({ required_error: 'Please enter your full name' })
@@ -183,17 +162,6 @@ export const referenceItemSchema = z.object({
 export const step2Schema = z.object({
   officeAddressContact: optionalString(LIMITS.MAX_OFFICE_ADDRESS_LENGTH),
   educationalQualification: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  sscBoard: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  sscPercent: optionalNumber,
-  sscYear: optionalYear,
-  hscBoard: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  hscPercent: optionalNumber,
-  hscYear: optionalYear,
-  gradUniversity: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  gradPercent: optionalNumber,
-  gradDegree: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
-  gradYear: optionalYear,
-  collegeName: optionalString(LIMITS.MAX_GENERAL_TEXT_LENGTH),
   joinReason: z
     .string({ required_error: 'Please tell us your reason for joining' })
     .trim()

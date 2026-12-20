@@ -25,7 +25,7 @@ const FRIENDLY_FIELD_NAMES = {
   profession: 'Profession',
   nativePlace: 'Native Place',
   officeAddressContact: 'Office Address & Contact',
-  educationalQualification: 'Educational Qualification',
+  educationalQualification: 'Highest Education Qualification',
   joinReason: 'Reason for Joining',
   references: 'References',
   referencesText: 'References',

@@ -155,10 +155,6 @@ export default function PrintView() {
         <div className="print-grid">
           {d.officeAddressContact && <><div className="print-label">{t('officeAddressLabel')}:</div><div>{d.officeAddressContact}</div></>}
           {d.educationalQualification && <><div className="print-label">{t('eduQualificationLabel')}:</div><div>{d.educationalQualification}</div></>}
-          {d.sscBoard && <><div className="print-label">{t('adminSscBoard')}:</div><div>{d.sscBoard} {d.sscPercent ? `(${d.sscPercent}%)` : ''} {d.sscYear ? `[${d.sscYear}]` : ''}</div></>}
-          {d.hscBoard && <><div className="print-label">{t('adminHscBoard')}:</div><div>{d.hscBoard} {d.hscPercent ? `(${d.hscPercent}%)` : ''} {d.hscYear ? `[${d.hscYear}]` : ''}</div></>}
-          {d.gradUniversity && <><div className="print-label">{t('adminGradUni')}:</div><div>{d.gradUniversity} {d.gradDegree ? `, ${d.gradDegree}` : ''} {d.gradPercent ? `(${d.gradPercent}%)` : ''} {d.gradYear ? `[${d.gradYear}]` : ''}</div></>}
-          {d.collegeName && <><div className="print-label">{t('collegeNameLabel')}:</div><div>{d.collegeName}</div></>}
           <div className="print-label">{t('joinReasonLabel')}:</div><div>{d.joinReason}</div>
           {d.referencesText && <><div className="print-label">{t('referencesTitle')}:</div><div style={{ whiteSpace: 'pre-line' }}>{d.referencesText}</div></>}
         </div>

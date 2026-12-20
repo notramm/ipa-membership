@@ -507,17 +507,6 @@ export default function ApplicationDetail() {
             <tbody>
               <tr><th>{t('officeAddressLabel')}</th><td>{d.officeAddressContact || t('notProvided')}</td></tr>
               <tr><th>{t('eduQualificationLabel')}</th><td>{d.educationalQualification || t('notProvided')}</td></tr>
-              <tr><th>{t('adminSscBoard')}</th><td>{d.sscBoard || t('notProvided')}</td></tr>
-              <tr><th>{t('adminSscPercent')}</th><td>{d.sscPercent != null && d.sscPercent !== '' ? `${d.sscPercent}%` : t('notProvided')}</td></tr>
-              <tr><th>{t('adminSscYear')}</th><td>{d.sscYear || t('notProvided')}</td></tr>
-              <tr><th>{t('adminHscBoard')}</th><td>{d.hscBoard || t('notProvided')}</td></tr>
-              <tr><th>{t('adminHscPercent')}</th><td>{d.hscPercent != null && d.hscPercent !== '' ? `${d.hscPercent}%` : t('notProvided')}</td></tr>
-              <tr><th>{t('adminHscYear')}</th><td>{d.hscYear || t('notProvided')}</td></tr>
-              <tr><th>{t('adminGradUni')}</th><td>{d.gradUniversity || t('notProvided')}</td></tr>
-              <tr><th>{t('adminGradDegree')}</th><td>{d.gradDegree || t('notProvided')}</td></tr>
-              <tr><th>{t('adminGradPercent')}</th><td>{d.gradPercent != null && d.gradPercent !== '' ? `${d.gradPercent}%` : t('notProvided')}</td></tr>
-              <tr><th>{t('adminGradYear')}</th><td>{d.gradYear || t('notProvided')}</td></tr>
-              <tr><th>{t('collegeNameLabel')}</th><td>{d.collegeName || t('notProvided')}</td></tr>
               <tr><th>{t('joinReasonLabel')}</th><td>{d.joinReason || t('notProvided')}</td></tr>
               <tr><th>{t('adminRefLabel')}</th><td style={{ whiteSpace: 'pre-line' }}>{d.referencesText || t('notProvided')}</td></tr>
             </tbody>

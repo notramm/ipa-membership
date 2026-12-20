@@ -120,10 +120,6 @@ export default function ReviewStep({ data, files, onBack, onSubmit, loading, err
             <tbody>
               {d.officeAddressContact && <Row label={t('officeAddressLabel')} value={d.officeAddressContact} />}
               {d.educationalQualification && <Row label={t('eduQualificationLabel')} value={d.educationalQualification} />}
-              {d.sscBoard && <Row label={t('sscBoardLabel')} value={`${d.sscBoard}${d.sscPercent ? ` — ${d.sscPercent}%` : ''}${d.sscYear ? ` (${d.sscYear})` : ''}`} />}
-              {d.hscBoard && <Row label={t('hscBoardLabel')} value={`${d.hscBoard}${d.hscPercent ? ` — ${d.hscPercent}%` : ''}${d.hscYear ? ` (${d.hscYear})` : ''}`} />}
-              {d.gradUniversity && <Row label={t('gradUniLabel')} value={`${d.gradUniversity}${d.gradDegree ? `, ${d.gradDegree}` : ''}${d.gradYear ? ` (${d.gradYear})` : ''}`} />}
-              {d.collegeName && <Row label={t('collegeNameLabel')} value={d.collegeName} />}
               <Row label={t('joinReasonLabel')} value={d.joinReason} />
               {(() => {
                 const nonEmptyRefs = Array.isArray(d.references)
